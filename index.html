@@ -2779,15 +2779,24 @@ window.avaaKokoRuutuVertailu = function(btn) {
   const otsikko = kortti.querySelector('h3')?.textContent || '';
   const kehysKopio = kortti.querySelector('.vertailu-kehys').cloneNode(true);
   delete kehysKopio.dataset.kytketty;
-  kehysKopio.style.cssText = `position:relative;margin:auto;width:min(96vw,calc(88dvh * (${suhde})));aspect-ratio:${suhde};max-height:88dvh;border-radius:10px;overflow:hidden;user-select:none;touch-action:none;background:#000`;
-    kehysKopio.querySelectorAll('img, video').forEach(m => {
+    kehysKopio.style.cssText = `position:relative;margin:auto;width:min(96vw,calc(85dvh * (${suhde})));height:auto;aspect-ratio:${suhde};max-height:85dvh;border-radius:10px;overflow:hidden;user-select:none;touch-action:none;background:#000`;
+  kehysKopio.querySelectorAll('img, video').forEach(m => {
     m.style.objectFit = 'cover';
   });
   modal.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;color:#fff;font-size:.92rem;font-weight:700"><span>${otsikko}</span><button type="button" onclick="this.closest('#kokoRuutuVertailuModal').remove()" style="background:#b49b82;color:#11161d;border:none;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer">✕ Sulje</button></div>`;
   modal.appendChild(kehysKopio);
   document.body.appendChild(modal);
   const vid = kehysKopio.querySelector('video');
-  if (vid) vid.play().catch(() => {});
+  if (vid) {
+    vid.muted = true;
+    vid.defaultMuted = true;
+    vid.loop = true;
+    vid.playsInline = true;
+    vid.setAttribute('muted', '');
+    vid.setAttribute('playsinline', '');
+    vid.load();
+    vid.play().catch(() => {});
+  }
   kytkeLiukuriTapahtumat(modal);
 };
 function alustaVertailuLiukuri() {
