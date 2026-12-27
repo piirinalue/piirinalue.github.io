@@ -577,8 +577,7 @@ img[loading="lazy"]{aspect-ratio:16/9}
     <div class="alasivu-sisalto">
       <h2>Tekoälykuvia</h2>
       <p class="alasivu-kuvaus">Vertaa alkuperäistä valokuvaa ja tekoälyn luomaa liikkuvaa cinemagraph-versiota liukusäätimellä (vasemmalla alkuperäinen, oikealla tekoäly).</p>
-      <div id="vertailu-tekoaly" style="margin-bottom:24px;text-align:left"></div>
-      <div class="kuva-ruudukko" id="ruudukko-tekoaly"></div>
+            <div id="vertailu-tekoaly" style="margin-bottom:24px;text-align:left"></div>
       <button type="button" class="nappi" onclick="palaaEtusivulle()">← Takaisin etusivulle</button>
     </div>
   </section>
@@ -2825,8 +2824,14 @@ function alustaTekoalyVertailu() {
     { otsikko: '🗼 Vanha vesitorni iltavalaistuksessa', vasen: 'ilta5.JPG?v=2', oikea: 'cinemagraph_vesitorni.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
     { otsikko: '✨ Verstaan terassin valosarjat tuulessa', vasen: 'ilta11.JPG?v=2', oikea: 'cinemagraph_verstas.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
     { otsikko: '🪧 Piirin opastekyltti tuulessa', vasen: 'piirintie12.JPG', oikea: 'cinemagraph_kyltti.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
-    { otsikko: '🐿️ Oravanpolun lähtöpiste talvella', vasen: 'iso_valokeha.jpg', oikea: 'cinemagraph_oravapolku.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
-    { otsikko: '🏛️ Seurala iltatunnelmissa', vasen: '1 seurala.jpg', oikea: 'cinemagraph_seurala.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' }
+        { otsikko: '🐿️ Oravanpolun lähtöpiste talvella', vasen: 'iso_valokeha.jpg', oikea: 'cinemagraph_oravapolku.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
+    { otsikko: '🏛️ Seurala iltatunnelmissa', vasen: '1 seurala.jpg', oikea: 'cinemagraph_seurala.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
+    { otsikko: '💥 Vanha vesitorni sodan keskellä', vasen: 'piirintie8.JPG', oikea: 'cinemagraph_paras1.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '16/9' },
+    { otsikko: '🎆 Uudenvuoden juhlintaa Piirintie 11 -taloyhtiössä', vasen: 'piirintie1.JPG', oikea: 'cinemagraph_paras2.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '16/9' },
+    { otsikko: '🎄 Piirin joulunavaus ja parhaimmat joululaulut', vasen: 'joulu2026_3.JPG', oikea: 'cinemagraph_paras3.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
+    { otsikko: '🐕 Piirintie 11 – lemmikit ja naapurisopu', vasen: 'piirintie5.jpg', oikea: 'cinemagraph_paras4.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '16/9' },
+    { otsikko: '❄️ Kunnon talvipakkanen – lämpökeskus', vasen: 'ilta10_uusi.JPG', oikea: 'cinemagraph_paras5.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '16/9' },
+    { otsikko: '☀️ Ravintola Verstas & Teatteri Hysteria kesällä', vasen: '9.JPG', oikea: 'cinemagraph_paras6.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '16/9' }
   ];
   el.innerHTML = `<p style="color:#cbd5e1;font-size:.9rem;margin-bottom:14px;text-align:center">Vedä liukusäädintä sormella tai hiirellä (vasemmalla alkuperäinen kuva, oikealla tekoälyvideo):</p>` +
     parit.map(teeVertailuKorttiHtml).join('');
@@ -4158,7 +4163,7 @@ aloitaTaustaKierto();
 const uudetTiedot = [
   {
     pvm: '2026-12-27',
-    teksti: '🎬 Uusi toiminto: Alkuperäinen kuva vs. Tekoälyvideo -vertailuliukuri (9 kohdetta)',
+    teksti: '🎬 Uusi toiminto: Alkuperäinen kuva vs. Tekoälyvideo -vertailuliukuri (15 kohdetta)',
     salattu: false,
     toiminto: () => avaaSivu('tekoaly')
   },
