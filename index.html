@@ -4157,11 +4157,18 @@ aloitaTaustaKierto();
 // 1. KÄSIN HALLITTAVA LISTA (salatut uutuudet ja kokonaan uudet valikot)
 const uudetTiedot = [
   {
+    pvm: '2026-12-27',
+    teksti: '🎬 Uusi toiminto: Alkuperäinen kuva vs. Tekoälyvideo -vertailuliukuri (9 kohdetta)',
+    salattu: false,
+    toiminto: () => avaaSivu('tekoaly')
+  },
+  {
     pvm: '2026-12-25',
     teksti: '🗺️ Kartat uudistettu: kaikki kohteet numeroitu nastoihin ja lähipalvelut päivitetty',
     salattu: false,
     toiminto: () => avaaSivu('kartat')
   },
+
   {
     pvm: '2026-12-24',
     teksti: '🎄 Uusia joulukuvia Muksut-galleriassa (8 kpl)',
