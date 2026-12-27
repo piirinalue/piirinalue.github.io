@@ -2747,18 +2747,19 @@ function kytkeLiukuriTapahtumat(juuriEl) {
 }
 function teeVertailuKorttiHtml(p) {
   const onVideo = /\.mp4$/i.test(p.oikea);
+  const fit = onVideo ? 'contain' : 'cover';
   const oikeaMedia = onVideo
-    ? `<video autoplay loop muted playsinline preload="metadata" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;${p.oikeaTyyli || ''}" src="${p.oikea}"></video>`
-    : `<img src="${p.oikea}" alt="${p.oikeaTunniste}" loading="lazy" style="${p.oikeaTyyli || ''}">`;
+    ? `<video autoplay loop muted playsinline preload="metadata" style="position:absolute;inset:0;width:100%;height:100%;object-fit:${fit};background:#000;pointer-events:none;${p.oikeaTyyli || ''}" src="${p.oikea}"></video>`
+    : `<img src="${p.oikea}" alt="${p.oikeaTunniste}" loading="lazy" style="object-fit:${fit};${p.oikeaTyyli || ''}">`;
   return `
-    <div class="vertailu-kortti">
+    <div class="vertailu-kortti" data-suhde="${p.suhde || '16/9'}">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
         <h3 style="color:#b49b82;font-size:1rem;margin:0">${p.otsikko}</h3>
         <button type="button" onclick="avaaKokoRuutuVertailu(this)" style="background:rgba(15,20,28,.85);border:1px solid #b49b82;color:#e2c9af;border-radius:7px;padding:4px 9px;font-size:.75rem;font-weight:700;cursor:pointer;white-space:nowrap">⛶ Koko näyttö</button>
       </div>
-      <div class="vertailu-kehys" style="${p.suhde ? 'aspect-ratio:' + p.suhde + ';max-height:540px' : ''}">
+      <div class="vertailu-kehys" style="aspect-ratio:${p.suhde || '16/9'};background:#000">
         ${oikeaMedia}
-        <div class="vertailu-paallys"><img src="${p.vasen}" alt="${p.vasenTunniste}" loading="lazy" style="${p.vasenTyyli || ''}"></div>
+        <div class="vertailu-paallys" style="background:#000"><img src="${p.vasen}" alt="${p.vasenTunniste}" loading="lazy" style="object-fit:${fit};${p.vasenTyyli || ''}"></div>
         <span class="vertailu-tunniste" style="left:10px">${p.vasenTunniste}</span>
         <span class="vertailu-tunniste" style="right:10px">${p.oikeaTunniste}</span>
         <div class="vertailu-viiva"></div>
@@ -2772,15 +2773,16 @@ window.avaaKokoRuutuVertailu = function(btn) {
   if (!kortti) return;
   const vanha = document.getElementById('kokoRuutuVertailuModal');
   if (vanha) vanha.remove();
+  const suhde = kortti.dataset.suhde || '16/9';
   const modal = document.createElement('div');
   modal.id = 'kokoRuutuVertailuModal';
-  modal.style.cssText = 'position:fixed;inset:0;z-index:200000;background:#06080c;display:flex;flex-direction:column;padding:12px';
+  modal.style.cssText = 'position:fixed;inset:0;z-index:200000;background:#000;display:flex;flex-direction:column;padding:12px';
   const otsikko = kortti.querySelector('h3')?.textContent || '';
   const kehysKopio = kortti.querySelector('.vertailu-kehys').cloneNode(true);
   delete kehysKopio.dataset.kytketty;
-  kehysKopio.style.cssText = 'position:relative;flex:1;width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:10px;overflow:hidden;user-select:none;touch-action:none;background:#000';
+  kehysKopio.style.cssText = `position:relative;margin:auto;width:min(96vw,calc(88dvh * (${suhde})));aspect-ratio:${suhde};max-height:88dvh;border-radius:10px;overflow:hidden;user-select:none;touch-action:none;background:#000`;
   kehysKopio.querySelectorAll('img, video').forEach(m => {
-    m.style.objectFit = 'contain';
+    m.style.objectFit = 'fill';
   });
   modal.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;color:#fff;font-size:.92rem;font-weight:700"><span>${otsikko}</span><button type="button" onclick="this.closest('#kokoRuutuVertailuModal').remove()" style="background:#b49b82;color:#11161d;border:none;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer">✕ Sulje</button></div>`;
   modal.appendChild(kehysKopio);
@@ -2794,17 +2796,18 @@ function alustaVertailuLiukuri() {
   if (!el || el.dataset.ladattu) return;
   el.dataset.ladattu = '1';
   const parit = [
-    { otsikko: '🌉 Sairaalanojan puinen kaarisilta – Päivä vs. Iltaloiste', vasen: 'piirintie11.JPG', oikea: 'ilta9.JPG?v=2', vasenTunniste: '☀️ Päivä', oikeaTunniste: '🌙 Ilta' },
+    { otsikko: '🌉 Sairaalanojan puinen kaarisilta – Päivä vs. Iltaloiste', vasen: 'piirintie11.JPG', oikea: 'ilta9.JPG?v=2', vasenTunniste: '☀️ Päivä', oikeaTunniste: '🌙 Ilta', suhde: '16/10' },
     {
       otsikko: '🎭 Teatteri Hysteria & Ravintola Verstas – Päivä vs. Iltaloiste',
       vasen: 'piirintie7.JPG',
       oikea: 'IMG_1193.jpg',
       vasenTunniste: '☀️ Päivä',
       oikeaTunniste: '🌙 Ilta',
+      suhde: '16/10',
       vasenTyyli: 'transform:scale(1.06);transform-origin:25% 22%',
       oikeaTyyli: 'object-position:left center'
     },
-    { otsikko: '🏛️ Vanha vesitorni (1928) – Päivä vs. Iltaloiste', vasen: 'piirintie8.JPG', oikea: 'ilta5.JPG?v=2', vasenTunniste: '☀️ Päivä', oikeaTunniste: '🌙 Ilta' }
+    { otsikko: '🏛️ Vanha vesitorni (1928) – Päivä vs. Iltaloiste', vasen: 'piirintie8.JPG', oikea: 'ilta5.JPG?v=2', vasenTunniste: '☀️ Päivä', oikeaTunniste: '🌙 Ilta', suhde: '16/10' }
   ];
   el.innerHTML = `<p style="color:#cbd5e1;font-size:.9rem;margin-bottom:14px;text-align:center">Vedä liukusäädintä sormella tai hiirellä vasemmalle ja oikealle:</p>` +
     parit.map(teeVertailuKorttiHtml).join('');
@@ -2816,20 +2819,19 @@ function alustaTekoalyVertailu() {
   el.dataset.ladattu = '1';
   const parit = [
     { otsikko: '🖼️ Kehystämö (Piirintie 3) – valokyltin syttyminen', vasen: 'iso_kehystamo.jpg', oikea: 'cinemagraph_kehystamo.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/4' },
-    { otsikko: '🎭 Teatteri Hysteria & Ravintola Verstas – seinäkirjaimet', vasen: 'piirintie7.JPG', oikea: 'cinemagraph_hysteria.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly' },
-    { otsikko: '🏠 Piirintie 11 julkisivu – syystuuli ja iltapilvet', vasen: 'piirintie2.JPG', oikea: 'cinemagraph_piirintie11.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly' },
-    { otsikko: '🎅 Joulupukki Piirin joulunavauksessa', vasen: 'joulu2026_2.JPG', oikea: 'cinemagraph_joulupukki.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly' },
-    { otsikko: '🗼 Vanha vesitorni iltavalaistuksessa', vasen: 'ilta5.JPG?v=2', oikea: 'cinemagraph_vesitorni.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly' },
-    { otsikko: '✨ Verstaan terassin valosarjat tuulessa', vasen: 'ilta11.JPG?v=2', oikea: 'cinemagraph_verstas.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly' },
-    { otsikko: '🪧 Piirin opastekyltti tuulessa', vasen: 'piirintie12.JPG', oikea: 'cinemagraph_kyltti.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly' },
-    { otsikko: '🐿️ Oravanpolun lähtöpiste talvella', vasen: 'iso_valokeha.jpg', oikea: 'cinemagraph_oravapolku.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly' },
-    { otsikko: '🏛️ Seurala iltatunnelmissa', vasen: '1 seurala.jpg', oikea: 'cinemagraph_seurala.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly' }
+    { otsikko: '🎭 Teatteri Hysteria & Ravintola Verstas – seinäkirjaimet', vasen: 'piirintie7.JPG', oikea: 'cinemagraph_hysteria.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
+    { otsikko: '🏠 Piirintie 11 julkisivu – syystuuli ja iltapilvet', vasen: 'piirintie1.JPG', oikea: 'cinemagraph_piirintie11.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
+    { otsikko: '🎅 Joulupukki Piirin joulunavauksessa', vasen: 'joulu2026_2.JPG', oikea: 'cinemagraph_joulupukki.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
+    { otsikko: '🗼 Vanha vesitorni iltavalaistuksessa', vasen: 'ilta5.JPG?v=2', oikea: 'cinemagraph_vesitorni.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
+    { otsikko: '✨ Verstaan terassin valosarjat tuulessa', vasen: 'ilta11.JPG?v=2', oikea: 'cinemagraph_verstas.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
+    { otsikko: '🪧 Piirin opastekyltti tuulessa', vasen: 'piirintie12.JPG', oikea: 'cinemagraph_kyltti.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
+    { otsikko: '🐿️ Oravanpolun lähtöpiste talvella', vasen: 'iso_valokeha.jpg', oikea: 'cinemagraph_oravapolku.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
+    { otsikko: '🏛️ Seurala iltatunnelmissa', vasen: '1 seurala.jpg', oikea: 'cinemagraph_seurala.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' }
   ];
   el.innerHTML = `<p style="color:#cbd5e1;font-size:.9rem;margin-bottom:14px;text-align:center">Vedä liukusäädintä sormella tai hiirellä (vasemmalla alkuperäinen kuva, oikealla tekoälyvideo):</p>` +
     parit.map(teeVertailuKorttiHtml).join('');
   kytkeLiukuriTapahtumat(el);
 }
-
 
 let piiriKartta = null;
 function alustaPiiriKartta() {
