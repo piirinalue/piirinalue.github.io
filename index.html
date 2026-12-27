@@ -2756,9 +2756,9 @@ function teeVertailuKorttiHtml(p) {
         <h3 style="color:#b49b82;font-size:1rem;margin:0">${p.otsikko}</h3>
         <button type="button" onclick="avaaKokoRuutuVertailu(this)" style="background:rgba(15,20,28,.85);border:1px solid #b49b82;color:#e2c9af;border-radius:7px;padding:4px 9px;font-size:.75rem;font-weight:700;cursor:pointer;white-space:nowrap">⛶ Koko näyttö</button>
       </div>
-      <div class="vertailu-kehys" style="aspect-ratio:${p.suhde || '16/9'};background:#000">
+            <div class="vertailu-kehys" style="aspect-ratio:${p.suhde || '16/9'};background:#000">
         ${oikeaMedia}
-        <div class="vertailu-paallys" style="background:#000"><img src="${p.vasen}" alt="${p.vasenTunniste}" loading="lazy" style="object-fit:${onVideo ? 'fill' : 'cover'};${p.vasenTyyli || ''}"></div>
+        <div class="vertailu-paallys" style="background:#000"><img src="${p.vasen}" alt="${p.vasenTunniste}" loading="lazy" style="object-fit:cover;${p.vasenTyyli || ''}"></div>
         <span class="vertailu-tunniste" style="left:10px">${p.vasenTunniste}</span>
         <span class="vertailu-tunniste" style="right:10px">${p.oikeaTunniste}</span>
         <div class="vertailu-viiva"></div>
@@ -2817,10 +2817,10 @@ function alustaTekoalyVertailu() {
   const el = document.getElementById('vertailu-tekoaly');
   if (!el || el.dataset.ladattu) return;
   el.dataset.ladattu = '1';
-    const parit = [
-    { otsikko: '🖼️ Kehystämö (Piirintie 3) – valokyltin syttyminen', vasen: 'iso_kehystamo.jpg', oikea: 'cinemagraph_kehystamo.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '16/9' },
+      const parit = [
+    { otsikko: '🖼️ Kehystämö (Piirintie 3) – valokyltin syttyminen', vasen: '14 tp kehystamo.jpg', oikea: 'cinemagraph_kehystamo.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
     { otsikko: '🎭 Teatteri Hysteria & Ravintola Verstas – seinäkirjaimet', vasen: 'piirintie7.JPG', oikea: 'cinemagraph_hysteria.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
-    { otsikko: '🏠 Piirintie 11 julkisivu – syystuuli ja iltapilvet', vasen: 'piirintie2.JPG', oikea: 'cinemagraph_piirintie11.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
+    { otsikko: '🏠 Piirintie 11 julkisivu – syystuuli ja iltapilvet', vasen: 'piirintie6.jpg', oikea: 'cinemagraph_piirintie11.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
     { otsikko: '🎅 Joulupukki Piirin joulunavauksessa', vasen: 'joulu2026_2.JPG', oikea: 'cinemagraph_joulupukki.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
     { otsikko: '🗼 Vanha vesitorni iltavalaistuksessa', vasen: 'ilta5.JPG?v=2', oikea: 'cinemagraph_vesitorni.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
     { otsikko: '✨ Verstaan terassin valosarjat tuulessa', vasen: 'ilta11.JPG?v=2', oikea: 'cinemagraph_verstas.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
