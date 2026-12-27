@@ -2747,10 +2747,9 @@ function kytkeLiukuriTapahtumat(juuriEl) {
 }
 function teeVertailuKorttiHtml(p) {
   const onVideo = /\.mp4$/i.test(p.oikea);
-  const fit = onVideo ? 'contain' : 'cover';
   const oikeaMedia = onVideo
-    ? `<video autoplay loop muted playsinline preload="metadata" style="position:absolute;inset:0;width:100%;height:100%;object-fit:${fit};background:#000;pointer-events:none;${p.oikeaTyyli || ''}" src="${p.oikea}"></video>`
-    : `<img src="${p.oikea}" alt="${p.oikeaTunniste}" loading="lazy" style="object-fit:${fit};${p.oikeaTyyli || ''}">`;
+    ? `<video autoplay loop muted playsinline preload="metadata" onloadedmetadata="const k=this.closest('.vertailu-kehys');const c=this.closest('.vertailu-kortti');if(this.videoWidth&&this.videoHeight){const s=this.videoWidth+'/'+this.videoHeight;if(k)k.style.aspectRatio=s;if(c)c.dataset.suhde=s;}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:fill;background:#000;pointer-events:none;${p.oikeaTyyli || ''}" src="${p.oikea}"></video>`
+    : `<img src="${p.oikea}" alt="${p.oikeaTunniste}" loading="lazy" style="object-fit:cover;${p.oikeaTyyli || ''}">`;
   return `
     <div class="vertailu-kortti" data-suhde="${p.suhde || '16/9'}">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
@@ -2759,7 +2758,7 @@ function teeVertailuKorttiHtml(p) {
       </div>
       <div class="vertailu-kehys" style="aspect-ratio:${p.suhde || '16/9'};background:#000">
         ${oikeaMedia}
-        <div class="vertailu-paallys" style="background:#000"><img src="${p.vasen}" alt="${p.vasenTunniste}" loading="lazy" style="object-fit:${fit};${p.vasenTyyli || ''}"></div>
+        <div class="vertailu-paallys" style="background:#000"><img src="${p.vasen}" alt="${p.vasenTunniste}" loading="lazy" style="object-fit:${onVideo ? 'fill' : 'cover'};${p.vasenTyyli || ''}"></div>
         <span class="vertailu-tunniste" style="left:10px">${p.vasenTunniste}</span>
         <span class="vertailu-tunniste" style="right:10px">${p.oikeaTunniste}</span>
         <div class="vertailu-viiva"></div>
@@ -2768,6 +2767,7 @@ function teeVertailuKorttiHtml(p) {
     </div>
   `;
 }
+
 window.avaaKokoRuutuVertailu = function(btn) {
   const kortti = btn.closest('.vertailu-kortti');
   if (!kortti) return;
@@ -2817,10 +2817,10 @@ function alustaTekoalyVertailu() {
   const el = document.getElementById('vertailu-tekoaly');
   if (!el || el.dataset.ladattu) return;
   el.dataset.ladattu = '1';
-  const parit = [
-    { otsikko: '🖼️ Kehystämö (Piirintie 3) – valokyltin syttyminen', vasen: 'iso_kehystamo.jpg', oikea: 'cinemagraph_kehystamo.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/4' },
+    const parit = [
+    { otsikko: '🖼️ Kehystämö (Piirintie 3) – valokyltin syttyminen', vasen: 'iso_kehystamo.jpg', oikea: 'cinemagraph_kehystamo.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '16/9' },
     { otsikko: '🎭 Teatteri Hysteria & Ravintola Verstas – seinäkirjaimet', vasen: 'piirintie7.JPG', oikea: 'cinemagraph_hysteria.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
-    { otsikko: '🏠 Piirintie 11 julkisivu – syystuuli ja iltapilvet', vasen: 'piirintie1.JPG', oikea: 'cinemagraph_piirintie11.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
+    { otsikko: '🏠 Piirintie 11 julkisivu – syystuuli ja iltapilvet', vasen: 'piirintie2.JPG', oikea: 'cinemagraph_piirintie11.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
     { otsikko: '🎅 Joulupukki Piirin joulunavauksessa', vasen: 'joulu2026_2.JPG', oikea: 'cinemagraph_joulupukki.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
     { otsikko: '🗼 Vanha vesitorni iltavalaistuksessa', vasen: 'ilta5.JPG?v=2', oikea: 'cinemagraph_vesitorni.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
     { otsikko: '✨ Verstaan terassin valosarjat tuulessa', vasen: 'ilta11.JPG?v=2', oikea: 'cinemagraph_verstas.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
