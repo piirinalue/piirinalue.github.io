@@ -2757,7 +2757,7 @@ function teeVertailuKorttiHtml(p) {
       </div>
                   <div class="vertailu-kehys" style="aspect-ratio:${p.suhde || '16/9'};background:#000">
         ${oikeaMedia}
-        <div class="vertailu-paallys" style="background:#000"><img src="${p.vasen}" alt="${p.vasenTunniste}" loading="lazy" style="object-fit:${onVideo ? 'fill' : 'cover'};${p.vasenTyyli || ''}"></div>
+                <div class="vertailu-paallys" style="background:#000"><img src="${p.vasen}" alt="${p.vasenTunniste}" loading="lazy" onerror="kokeilePaate(this)" style="object-fit:${onVideo ? 'fill' : 'cover'};${p.vasenTyyli || ''}"></div>
         <span class="vertailu-tunniste" style="left:10px">${p.vasenTunniste}</span>
         <span class="vertailu-tunniste" style="right:10px">${p.oikeaTunniste}</span>
         <div class="vertailu-viiva"></div>
@@ -2828,7 +2828,7 @@ function alustaTekoalyVertailu() {
     { otsikko: '🏛️ Seurala iltatunnelmissa', vasen: '1 seurala.jpg', oikea: 'cinemagraph_seurala.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
         { otsikko: '💥 Vanha vesitorni sodan keskellä', vasen: 'piirintie8.JPG', oikea: 'cinemagraph_paras1.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '16/9' },
     { otsikko: '🎆 Uudenvuoden juhlintaa Piirintie 11 -taloyhtiössä', vasen: 'IMG_0067.JPG', oikea: 'cinemagraph_paras2.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '16/9' },
-    { otsikko: '🎄 Piirin joulunavaus ja parhaimmat joululaulut', vasen: 'ilta4.JPG?v=2', oikea: 'cinemagraph_paras3.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
+       { otsikko: '🎄 Piirin joulunavaus ja parhaimmat joululaulut', vasen: 'piirin kirkko 2.jpg', oikea: 'cinemagraph_paras3.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '3/2' },
     { otsikko: '🐕 Piirintie 11 – lemmikit ja naapurisopu', vasen: 'piirintie5.jpg', oikea: 'cinemagraph_paras4.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '16/9' },
     { otsikko: '❄️ Kunnon talvipakkanen – lämpökeskus', vasen: '7 (2).JPG', oikea: 'cinemagraph_paras5.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '16/9' },
     { otsikko: '☀️ Ravintola Verstas & Teatteri Hysteria kesällä', vasen: '9.JPG', oikea: 'cinemagraph_paras6.mp4', vasenTunniste: '📷 Alkuperäinen', oikeaTunniste: '🎬 Tekoäly', suhde: '16/9' }
