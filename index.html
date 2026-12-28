@@ -2772,33 +2772,84 @@ window.avaaKokoRuutuVertailu = function(btn) {
   if (!kortti) return;
   const vanha = document.getElementById('kokoRuutuVertailuModal');
   if (vanha) vanha.remove();
+
+  document.querySelectorAll('#vertailu-tekoaly video').forEach(v => v.pause());
+
   const suhde = kortti.dataset.suhde || '16/9';
+  const otsikko = kortti.querySelector('h3')?.textContent || '';
+  const alkupKehys = kortti.querySelector('.vertailu-kehys');
+  const alkupImg = alkupKehys.querySelector('.vertailu-paallys img');
+  const alkupVid = alkupKehys.querySelector('video');
+  const alkupOikeaImg = !alkupVid ? alkupKehys.querySelector(':scope > img') : null;
+  const tunnisteet = alkupKehys.querySelectorAll('.vertailu-tunniste');
+
+  const suljeKokoRuutu = () => {
+    const m = document.getElementById('kokoRuutuVertailuModal');
+    if (m) {
+      const mv = m.querySelector('video');
+      if (mv) {
+        mv.pause();
+        mv.removeAttribute('src');
+        mv.load();
+      }
+      m.remove();
+    }
+    document.querySelectorAll('#vertailu-tekoaly video').forEach(v => v.play().catch(() => {}));
+  };
+
   const modal = document.createElement('div');
   modal.id = 'kokoRuutuVertailuModal';
-  modal.style.cssText = 'position:fixed;inset:0;z-index:200000;background:#000;display:flex;flex-direction:column;padding:12px';
-  const otsikko = kortti.querySelector('h3')?.textContent || '';
-  const kehysKopio = kortti.querySelector('.vertailu-kehys').cloneNode(true);
-  delete kehysKopio.dataset.kytketty;
-    kehysKopio.style.cssText = `position:relative;margin:auto;width:min(96vw,calc(85dvh * (${suhde})));height:auto;aspect-ratio:${suhde};max-height:85dvh;border-radius:10px;overflow:hidden;user-select:none;touch-action:none;background:#000`;
-  kehysKopio.querySelectorAll('img, video').forEach(m => {
-    m.style.objectFit = 'cover';
-  });
-  modal.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;color:#fff;font-size:.92rem;font-weight:700"><span>${otsikko}</span><button type="button" onclick="this.closest('#kokoRuutuVertailuModal').remove()" style="background:#b49b82;color:#11161d;border:none;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer">✕ Sulje</button></div>`;
-  modal.appendChild(kehysKopio);
-  document.body.appendChild(modal);
-  const vid = kehysKopio.querySelector('video');
-  if (vid) {
-    vid.muted = true;
-    vid.defaultMuted = true;
-    vid.loop = true;
-    vid.playsInline = true;
-    vid.setAttribute('muted', '');
-    vid.setAttribute('playsinline', '');
-    vid.load();
-    vid.play().catch(() => {});
+  modal.style.cssText = 'position:fixed;inset:0;z-index:200000;background:#000;display:flex;flex-direction:column;justify-content:center;padding:12px';
+  modal.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;color:#fff;font-size:.92rem;font-weight:700">
+      <span>${otsikko}</span>
+      <button type="button" class="kr-sulje" style="background:#b49b82;color:#11161d;border:none;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer">✕ Sulje</button>
+    </div>
+    <div class="vertailu-kehys" style="position:relative;width:100%;max-width:1100px;margin:0 auto;aspect-ratio:${suhde};max-height:82vh;border-radius:10px;overflow:hidden;user-select:none;touch-action:none;background:#000">
+      <div class="vertailu-paallys" style="background:#000"></div>
+      <span class="vertailu-tunniste" style="left:10px">${tunnisteet[0]?.textContent || ''}</span>
+      <span class="vertailu-tunniste" style="right:10px">${tunnisteet[1]?.textContent || ''}</span>
+      <div class="vertailu-viiva"></div>
+      <div class="vertailu-kahva">↔</div>
+    </div>
+  `;
+  modal.querySelector('.kr-sulje').onclick = suljeKokoRuutu;
+
+  const uusiKehys = modal.querySelector('.vertailu-kehys');
+  const uusiPaallys = modal.querySelector('.vertailu-paallys');
+
+  if (alkupVid) {
+    const v = document.createElement('video');
+    v.src = alkupVid.currentSrc || alkupVid.getAttribute('src');
+    v.preload = 'auto';
+    v.autoplay = true;
+    v.loop = true;
+    v.muted = true;
+    v.defaultMuted = true;
+    v.playsInline = true;
+    v.setAttribute('muted', '');
+    v.setAttribute('playsinline', '');
+    v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;background:#000;' + (alkupVid.getAttribute('style') || '');
+    v.addEventListener('loadeddata', () => v.play().catch(() => {}), { once: true });
+    uusiKehys.insertBefore(v, uusiPaallys);
+    v.load();
+    v.play().catch(() => {});
+  } else if (alkupOikeaImg) {
+    const imgO = alkupOikeaImg.cloneNode(true);
+    imgO.style.objectFit = 'cover';
+    uusiKehys.insertBefore(imgO, uusiPaallys);
   }
+
+  if (alkupImg) {
+    const imgV = alkupImg.cloneNode(true);
+    imgV.style.objectFit = 'cover';
+    uusiPaallys.appendChild(imgV);
+  }
+
+  document.body.appendChild(modal);
   kytkeLiukuriTapahtumat(modal);
 };
+
 function alustaVertailuLiukuri() {
   const el = document.getElementById('vertailu-piirintie11');
   if (!el || el.dataset.ladattu) return;
