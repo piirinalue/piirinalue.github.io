@@ -2841,19 +2841,16 @@ window.avaaKokoRuutuVertailu = function(btn) {
     v.setAttribute('muted', '');
     v.setAttribute('playsinline', '');
             v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;background:#000';
-    v.addEventListener('loadedmetadata', () => {
+        v.addEventListener('loadedmetadata', () => {
       if (v.videoWidth && v.videoHeight) {
-        const s = `${v.videoWidth}/${v.videoHeight}`;
         const sl = v.videoWidth / v.videoHeight;
-        const ns = window.innerWidth / Math.max(1, window.innerHeight * 0.82);
-        uusiKehys.style.aspectRatio = s;
-        if (sl >= ns) {
-          uusiKehys.style.width = '96vw';
-          uusiKehys.style.height = 'auto';
-        } else {
-          uusiKehys.style.height = '82vh';
-          uusiKehys.style.width = Math.round(window.innerHeight * 0.82 * sl) + 'px';
-        }
+        const maxW = window.innerWidth * 0.96;
+        const maxH = window.innerHeight * 0.82;
+        const w = Math.round(Math.min(maxW, maxH * sl));
+        const h = Math.round(w / sl);
+        uusiKehys.style.aspectRatio = `${v.videoWidth}/${v.videoHeight}`;
+        uusiKehys.style.width = w + 'px';
+        uusiKehys.style.height = h + 'px';
       }
     }, { once: true });
     v.addEventListener('loadeddata', () => v.play().catch(() => {}), { once: true });
