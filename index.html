@@ -2806,14 +2806,19 @@ window.avaaKokoRuutuVertailu = function(btn) {
         <div class="vertailu-paallys" style="background:#000"></div>
         <span class="vertailu-tunniste" style="left:10px;top:10px">${tunnisteet[0]?.textContent || ''}</span>
         <span class="vertailu-tunniste" style="right:10px;top:10px">${tunnisteet[1]?.textContent || ''}</span>
-        <button type="button" class="kr-sulje" style="position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:15;background:rgba(17,22,29,.88);color:#fff;border:1px solid #b49b82;border-radius:8px;padding:6px 14px;font-size:.82rem;font-weight:800;cursor:pointer">✕ Sulje</button>
+        <button type="button" class="kr-sulje" onpointerdown="event.stopPropagation()" style="position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(17,22,29,.92);color:#fff;border:1px solid #b49b82;border-radius:8px;padding:6px 14px;font-size:.82rem;font-weight:800;cursor:pointer">✕ Sulje</button>
         <div class="vertailu-viiva"></div>
         <div class="vertailu-kahva">↔</div>
       </div>
       <div style="color:#e2e8f0;font-size:.9rem;font-weight:700;margin-top:8px;text-align:center">${otsikko}</div>
     </div>
   `;
+  modal.style.webkitTouchCallout = 'none';
+  modal.oncontextmenu = e => e.preventDefault();
   modal.querySelector('.kr-sulje').onclick = suljeKokoRuutu;
+  modal.onclick = e => {
+    if (!e.target.closest('.vertailu-kehys')) suljeKokoRuutu();
+  };
 
   const uusiKehys = modal.querySelector('.vertailu-kehys');
   const uusiPaallys = modal.querySelector('.vertailu-paallys');
