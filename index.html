@@ -2840,7 +2840,22 @@ window.avaaKokoRuutuVertailu = function(btn) {
     v.playsInline = true;
     v.setAttribute('muted', '');
     v.setAttribute('playsinline', '');
-    v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;background:#000;' + (alkupVid.getAttribute('style') || '');
+        v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;background:#000;' + (alkupVid.getAttribute('style') || '');
+    v.addEventListener('loadedmetadata', () => {
+      if (v.videoWidth && v.videoHeight) {
+        const s = `${v.videoWidth}/${v.videoHeight}`;
+        const sl = v.videoWidth / v.videoHeight;
+        const ns = window.innerWidth / Math.max(1, window.innerHeight * 0.84);
+        uusiKehys.style.aspectRatio = s;
+        if (sl >= ns) {
+          uusiKehys.style.width = '96vw';
+          uusiKehys.style.height = 'auto';
+        } else {
+          uusiKehys.style.height = '84vh';
+          uusiKehys.style.width = 'auto';
+        }
+      }
+    }, { once: true });
     v.addEventListener('loadeddata', () => v.play().catch(() => {}), { once: true });
     uusiKehys.insertBefore(v, uusiPaallys);
     v.load();
