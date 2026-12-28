@@ -538,7 +538,8 @@ img[loading="lazy"]{aspect-ratio:16/9}
 
       </div>
 
-      <button type="button" class="takaisin-nappi" onclick="palaaEtusivulle()" style="margin-top:22px">← Takaisin etusivulle</button>
+    <button type="button" class="nappi" onclick="palaaEtusivulle()" style="margin-top:22px">← Takaisin etusivulle</button>
+
     </div>
   </section>
 
@@ -2000,6 +2001,17 @@ let reittiViiva = null;
 let gpsSeurantaId = null;
 let omaSijaintiPiste = null;
 let reittiWakeLock = null;
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return;
+  try {
+    if (gpsSeurantaId !== null && !reittiWakeLock) {
+      reittiWakeLock = await navigator.wakeLock.request('screen');
+    }
+    if (kierrosAktiivinen && !kierrosWakeLock) {
+      kierrosWakeLock = await navigator.wakeLock.request('screen');
+    }
+  } catch (e) {}
+});
 function lopetaReittiSeuranta() {
   if (reittiWakeLock) {
     try { reittiWakeLock.release(); } catch (e) {}
@@ -2464,6 +2476,7 @@ function lopetaVisaAani() {
 }
 
 function puhuVisaTeksti(teksti, valmisCb) {
+  if (typeof window.hiljennaBottiHeti === 'function') window.hiljennaBottiHeti();
   if (!visaAaniPaalla || !('speechSynthesis' in window)) {
     const t = setTimeout(() => { if (valmisCb) valmisCb(); }, Math.min(2400, Math.max(900, teksti.length * 40)));
     visaAjastimet.push(t);
@@ -3150,6 +3163,7 @@ function alustaPiiriKartta() {
 
 let aktiivinenOpasNappi = null;
 function soitaAaniOpas(nimi, tiedosto, nappi) {
+  if (typeof window.hiljennaBottiHeti === 'function') window.hiljennaBottiHeti();
   const soitin = document.getElementById('piiri-audio-soitin');
   if (!soitin) return;
   const sama = aktiivinenOpasNappi === nappi && !soitin.paused;
@@ -5094,8 +5108,28 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
     }, kestoMs);
   }
 
-    function puhuBottina(teksti) {
-    if (window.kierrosAktiivinen || bottiPiilotettu || !puhePaalla || !('speechSynthesis' in window)) return;
+      window.onkoMuuAaniKaynnissa = function() {
+    if (window.kierrosAktiivinen) return true;
+    const visaAuki = document.getElementById('visaAaniKytkin') !== null;
+    if (visaAuki) return true;
+    const opasSoitin = document.getElementById('piiri-audio-soitin');
+    if (opasSoitin && !opasSoitin.paused && !opasSoitin.ended) return true;
+    const muutAudiot = Array.from(document.querySelectorAll('audio')).some(a => !a.paused && !a.ended);
+    if (muutAudiot) return true;
+    if (window.kuusiAudioAktiivinen) return true;
+    if (('speechSynthesis' in window) && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) return true;
+    return false;
+  };
+  window.hiljennaBottiHeti = function() {
+    lopetaVihellys();
+    const kupla = document.getElementById('pbPuhekupla');
+    if (kupla) kupla.style.display = 'none';
+    if (typeof window.hiljennaJouluBotti === 'function') window.hiljennaJouluBotti();
+    if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch (e) {}
+  };
+  document.addEventListener('play', () => window.hiljennaBottiHeti(), true);
+  function puhuBottina(teksti) {
+    if (window.onkoMuuAaniKaynnissa() || bottiPiilotettu || !puhePaalla || !('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(teksti);
@@ -6075,7 +6109,9 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
     return kayttajaKlikannut || (navigator.userActivation && navigator.userActivation.hasBeenActive);
   }
 
-    function onkoVapaa() {
+      window.hiljennaJouluBotti = () => hiljennaJoulu(true);
+  function onkoVapaa() {
+    if (typeof window.onkoMuuAaniKaynnissa === 'function' && window.onkoMuuAaniKaynnissa()) return false;
     if (window.kierrosAktiivinen || jouluPiilotettu || getComputedStyle(nappi).display === 'none') return false;
     if (ikkuna && getComputedStyle(ikkuna).display === 'flex') return false;
     if (Date.now() - viimeToimintoMs < MIN_VALI_MS) return false;
@@ -6238,12 +6274,15 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
       ], { duration: 4500, delay: i * 35, easing: 'ease-in-out', fill: 'none' });
     });
     if (!jouluAaniPaalla) return;
-    if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch (e) {}
+        if (typeof window.hiljennaBottiHeti === 'function') window.hiljennaBottiHeti();
     pysaytaBiisit();
     kuusiAudio = new Audio('./' + kuusiBiisit[kuusiVuoro % kuusiBiisit.length]);
     kuusiVuoro++;
     kuusiAudio.volume = 0.65;
-    kuusiAudio.play().catch(() => {});
+    window.kuusiAudioAktiivinen = true;
+    kuusiAudio.onended = () => { window.kuusiAudioAktiivinen = false; };
+    kuusiAudio.onpause = () => { window.kuusiAudioAktiivinen = false; };
+    kuusiAudio.play().catch(() => { window.kuusiAudioAktiivinen = false; });
   });
 
   const vanhaLumi = document.getElementById('piiriLumisade');
