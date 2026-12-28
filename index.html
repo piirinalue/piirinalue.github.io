@@ -874,8 +874,13 @@ async function tarkistaSalasana() {
     if (Array.isArray(osaViliUusi) && Array.isArray(galleriat.vili)) {
       galleriat.vili = galleriat.vili.concat(osaViliUusi);
     }
-    const osa20261228 = JSON.parse(await puraAES(SALATTU_2026_12_28, syote));
+        const osa20261228 = JSON.parse(await puraAES(SALATTU_2026_12_28, syote));
     if (osa20261228 && Array.isArray(osa20261228.muksut) && Array.isArray(galleriat.muksut)) {
+      if (osa20261228.muksut.length >= 3) {
+        const tmpTeksti = osa20261228.muksut[0].teksti;
+        osa20261228.muksut[0].teksti = osa20261228.muksut[2].teksti;
+        osa20261228.muksut[2].teksti = tmpTeksti;
+      }
       galleriat.muksut = galleriat.muksut.concat(osa20261228.muksut);
     }
     if (osa20261228 && Array.isArray(osa20261228.mina) && Array.isArray(galleriat.mina)) {
