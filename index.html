@@ -5632,9 +5632,42 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
       });
       const taulukkoId = 'pbSaaTaulukko_' + Date.now();
       const fmiTaulukko = `<div id="${taulukkoId}" style="margin-top:8px;background:#ffffff;color:#1e293b;border-radius:10px;overflow:hidden;border:1px solid #cbd5e1;font-family:sans-serif"><div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#f8fafc;border-bottom:1px solid #e2e8f0"><strong style="font-size:.78rem;color:#0f172a">📊 ${kohdeNimi} – Lähipäivät</strong><button type="button" onclick="avaaIsoSaaTaulukko('${taulukkoId}')" style="background:#1e3a8a;color:#fff;border:none;border-radius:6px;padding:3px 7px;font-size:.66rem;font-weight:700;cursor:pointer">🔍 Suurenna</button></div><div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:.66rem;text-align:center"><thead><tr style="background:#1e3a8a;color:#fff">${ryhmat.map(r => `<th colspan="${r.n}" style="padding:4px 5px;border-right:1px solid rgba(255,255,255,.35);text-align:left;font-weight:700">${r.pv}</th>`).join('')}</tr><tr style="background:#eff6ff;color:#1e3a8a">${sarakkeet.map(s => `<th style="padding:3px 4px;border-right:1px solid #dbeafe;font-weight:700">${s.h}</th>`).join('')}</tr></thead><tbody><tr>${sarakkeet.map(s => `<td style="padding:4px 3px;font-size:.95rem;border-right:1px solid #f1f5f9">${s.ikoni}</td>`).join('')}</tr><tr>${sarakkeet.map(s => `<td style="padding:2px 3px;font-weight:700;color:${s.temp < 0 ? '#1d4ed8' : '#dc2626'};border-right:1px solid #f1f5f9">${s.temp}°</td>`).join('')}</tr><tr>${sarakkeet.map(s => `<td style="padding:2px 3px;border-right:1px solid #f1f5f9"><span style="display:inline-block;background:${s.tuntuu < 0 ? '#3b82f6' : '#64748b'};color:#fff;border-radius:4px;padding:1px 3px;font-size:.6rem">${s.tuntuu}°</span></td>`).join('')}</tr><tr style="background:#f8fafc"><td colspan="${sarakkeet.length}" style="padding:2px 6px;text-align:left;font-weight:700;color:#475569;font-size:.62rem">Tuuli (puuskat) m/s</td></tr><tr>${sarakkeet.map(s => `<td style="padding:2px 3px;border-right:1px solid #f1f5f9;color:#1e3a8a"><span style="display:inline-block;transform:rotate(${s.suunta}deg)">↑</span></td>`).join('')}</tr><tr>${sarakkeet.map(s => `<td style="padding:1px 3px;font-weight:700;border-right:1px solid #f1f5f9">${s.tuuli}</td>`).join('')}</tr><tr>${sarakkeet.map(s => `<td style="padding:1px 3px;color:#64748b;font-size:.6rem;border-right:1px solid #f1f5f9">(${s.puuska})</td>`).join('')}</tr><tr style="background:#f8fafc"><td colspan="${sarakkeet.length}" style="padding:2px 6px;text-align:left;font-weight:700;color:#475569;font-size:.62rem">Sateen tod.näk. % / mm</td></tr><tr>${sarakkeet.map(s => `<td style="padding:2px 3px;border-right:1px solid #f1f5f9">${s.sadePros < 10 ? '<10%' : s.sadePros + '%'}</td>`).join('')}</tr><tr>${sarakkeet.map(s => `<td style="padding:2px 3px;font-weight:700;color:#1e3a8a;border-right:1px solid #f1f5f9">${s.sadeMm}</td>`).join('')}</tr></tbody></table></div>${varoitus ? `<div style="padding:5px 8px;background:#fef3c7;color:#92400e;font-size:.68rem;font-weight:600">${varoitus}</div>` : ''}</div>`;
-      const korttiHtml = onEnnuste
+            const keliKamerat = [
+        { id: 'C1050101', nimi: 'Tie 67/Vt 19 Nurmo – Lapualle', lat: 62.8256, lon: 22.9056, kunnat: ['seinäjoki', 'nurmo'] },
+        { id: 'C1050102', nimi: 'Tie 67/Vt 19 Nurmo – Seinäjoelle', lat: 62.8256, lon: 22.9056, kunnat: [] },
+        { id: 'C1052901', nimi: 'Tie 18 Munakka – Seinäjoelle', lat: 62.8631, lon: 22.7694, kunnat: ['munakka', 'ylistaro'] },
+        { id: 'C1053401', nimi: 'Vt 19 Ilmajoki, Rengonkylä – Seinäjoelle', lat: 62.6953, lon: 22.7647, kunnat: ['ilmajoki', 'rengonkylä'] },
+        { id: 'C1053701', nimi: 'Kt 67 Ilmajoki – Seinäjoelle', lat: 62.7289, lon: 22.5836, kunnat: ['kurikka'] },
+        { id: 'C1050201', nimi: 'Vt 19 Lapua, Ränkimäki – Seinäjoelle', lat: 62.9514, lon: 22.9936, kunnat: ['lapua'] },
+        { id: 'C1051401', nimi: 'Tie 18 Alavus, Sääskiniemi', lat: 62.5892, lon: 23.5917, kunnat: ['alavus'] },
+        { id: 'C1051901', nimi: 'Tie 66 Kuortane, Mäyry', lat: 62.7858, lon: 23.4883, kunnat: ['kuortane'] },
+        { id: 'C1050801', nimi: 'Vt 19 Kauhava', lat: 63.1014, lon: 23.0486, kunnat: ['kauhava'] },
+        { id: 'C1052401', nimi: 'Kt 67 Kauhajoki', lat: 62.4214, lon: 22.1783, kunnat: ['kauhajoki'] },
+        { id: 'C1052101', nimi: 'Vt 3 Jalasjärvi', lat: 62.4911, lon: 22.7603, kunnat: ['jalasjärvi', 'peräseinäjoki'] },
+        { id: 'C1053101', nimi: 'Vt 18 Laihia', lat: 62.9761, lon: 22.0114, kunnat: ['laihia', 'vaasa'] },
+        { id: 'C0450701', nimi: 'Vt 3 Tampere, Lakalaiva', lat: 61.4644, lon: 23.7736, kunnat: ['tampere'] },
+        { id: 'C0150201', nimi: 'Kehä I Helsinki, Leppävaara', lat: 60.2186, lon: 24.8122, kunnat: ['helsinki', 'espoo', 'vantaa'] },
+        { id: 'C1250101', nimi: 'Vt 4 Oulu, Kontinkangas', lat: 65.0086, lon: 25.5153, kunnat: ['oulu'] },
+        { id: 'C0950101', nimi: 'Vt 4 Jyväskylä, Palokka', lat: 62.2889, lon: 25.7336, kunnat: ['jyväskylä'] },
+        { id: 'C0250101', nimi: 'Vt 1 Turku, Ravattula', lat: 60.4631, lon: 22.3414, kunnat: ['turku'] }
+      ];
+      const hakuKunta = kohdeNimi.toLowerCase();
+      let valittuKamera = keliKamerat.find(k => k.kunnat.some(n => hakuKunta.includes(n)));
+      if (!valittuKamera) {
+        let pieninEro = Infinity;
+        keliKamerat.forEach(k => {
+          const ero = Math.hypot(k.lat - lat, k.lon - lon);
+          if (ero < pieninEro) { pieninEro = ero; valittuKamera = k; }
+        });
+      }
+            const kameraUrl = 'https://weathercam.digitraffic.' + 'fi/' + valittuKamera.id + '.jpg?t=' + Math.floor(Date.now() / 60000);
+      const kameraTurvaNimi = ('Kelikamera: ' + valittuKamera.nimi).replace(/'/g, "\\'");
+      const kaikkiKameratUrl = 'https://liikennetilanne.fintraffic.' + 'fi/kelikamerat/';
+      const kameraHtml = `<div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(180,155,130,.3)"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;font-size:.73rem;color:#cbd5e1"><span>📷 ${valittuKamera.nimi}</span><a href="${kaikkiKameratUrl}" target="_blank" rel="noopener" style="color:#e2c9af;text-decoration:underline;white-space:nowrap">Kaikki kamerat ↗</a></div><button type="button" onclick="avaaYksittainenKuva('${kameraUrl}','${kameraTurvaNimi}')" style="display:block;width:100%;padding:0;background:#0f172a;border:1px solid rgba(180,155,130,.45);border-radius:8px;overflow:hidden;cursor:pointer"><img src="${kameraUrl}" alt="${kameraTurvaNimi}" loading="lazy" onerror="this.closest('div').style.display='none'" style="width:100%;max-height:135px;object-fit:cover;display:block"></button></div>`;
+
+      const korttiHtml = (onEnnuste
         ? fmiTaulukko
-        : `<div style="margin-top:8px;padding:9px 10px;background:rgba(15,20,28,.88);border:1px solid rgba(180,155,130,.45);border-radius:10px;display:flex;align-items:center;gap:10px"><div style="font-size:2rem;line-height:1">${nytIkoni}</div><div style="flex:1;min-width:0"><div style="font-size:.78rem;font-weight:700;color:#e2c9af">${kohdeNimi} nyt: ${nytTemp} °C (tuntuu ${nytTuntuu}°)</div><div style="font-size:.74rem;color:#e2e8f0">${nytTeksti}, tuuli ${nytTuuli} (${nytPuuska}) m/s</div>${varoitus ? `<div style="margin-top:3px;font-size:.71rem;color:#fbbf24">${varoitus}</div>` : ''}</div></div>`;
+        : `<div style="margin-top:8px;padding:9px 10px;background:rgba(15,20,28,.88);border:1px solid rgba(180,155,130,.45);border-radius:10px;display:flex;align-items:center;gap:10px"><div style="font-size:2rem;line-height:1">${nytIkoni}</div><div style="flex:1;min-width:0"><div style="font-size:.78rem;font-weight:700;color:#e2c9af">${kohdeNimi} nyt: ${nytTemp} °C (tuntuu ${nytTuntuu}°)</div><div style="font-size:.74rem;color:#e2e8f0">${nytTeksti}, tuuli ${nytTuuli} (${nytPuuska}) m/s</div>${varoitus ? `<div style="margin-top:3px;font-size:.71rem;color:#fbbf24">${varoitus}</div>` : ''}</div></div>`) + kameraHtml;
             const sadeHetket = [];
       d.hourly.time.forEach((iso, idx) => {
         const [pvmStr, kloStr] = iso.split('T');
@@ -5768,15 +5801,34 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
           : d.vastaus.replace(/</g, '&lt;').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>');
                                 const mopoPoliisiHtml = poimiMopoPoliisiKuva(teksti);
         const onMoottoripyoraAihe = Boolean(aktiivinenBottiAihe) || /(kaasuti|suuti|gasgas|gas\s*gas|gassu|enduro|enska|ktm|kotari|husqvarna|husse|beta|neula|mäntä|sylinteri|2t-öljy|piikki|tehari|paisari|änär|kevari|crossi|mopo|virity|poliisi|ratsia)/i.test(teksti);
+                const poimiKohdeKortti = q => {
+          const ql = q.toLowerCase();
+          if (/(joupiska|jouppilanvuor|rinne|rinteese|laskettel)/i.test(ql)) {
+            return `<div style="margin-top:8px;padding:8px 10px;background:rgba(15,20,28,.88);border:1px solid rgba(180,155,130,.45);border-radius:10px;font-size:.76rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">🎿 Joupiskan rinnekamerat (Live 1 & 2)</div><div style="color:#cbd5e1;margin-bottom:6px">Katso rinteiden ja hissialueen lumitilanne reaaliajassa:</div><div style="display:flex;gap:6px;flex-wrap:wrap"><a href="https://joupiska.fi" target="_blank" rel="noopener" style="background:#b49b82;color:#11161d;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">Joupiska LIVE ↗</a><a href="https://click2stream.com" target="_blank" rel="noopener" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid #b49b82;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">Suora striimi 1 ↗</a></div></div>`;
+          }
+          if (/(ruuhikosk|golf)/i.test(ql)) {
+            return `<div style="margin-top:8px;padding:8px 10px;background:rgba(15,20,28,.88);border:1px solid rgba(180,155,130,.45);border-radius:10px;font-size:.76rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">⛳ Ruuhikoski Golf – Live-maisemakamera</div><a href="https://ruuhikoskigolf.fi" target="_blank" rel="noopener" style="display:inline-block;background:#b49b82;color:#11161d;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">Avaa kamera ↗</a></div>`;
+          }
+          const vaarat = [
+            { ehto: /(ideapark|jouppi|jouppiin|suupohjantie)/i, nimi: 'Törnäväntien & Suupohjantien risteys', lat: 62.7851, lon: 22.8286, tilasto: '⚠️ Kolaririski ruuhkassa (klo 15.15–17.00): yleisin kolari on vasemmalle kääntyvän ja suoraan ajavan törmäys sekä peräänajot. Lisäksi 25–30 % taajaman peltikolareista sattuu markettien parkkipaikoilla.' },
+            { ehto: /(prisma|päivölä|citymarket|minimani|hyllykallio)/i, nimi: 'Päivölän turbokiertoliittymä (Pohjanportti)', lat: 62.7894, lon: 22.8632, tilasto: '⚠️ Monikaistainen turbokiertoliittymä: eniten kaistanvaihto- ja kylkikosketusvahinkoja. Valitse kaista opasteista 200–300 m ennen ympyrää äläkä vaihda kaistaa ympyrässä.' },
+            { ehto: /(lapua|nurmo|teppo|pohjan valtatie|vt\s*19)/i, nimi: 'Vt 19 Pohjan valtatie & Tepon risteys', lat: 62.8165, lon: 22.8935, tilasto: '⚠️ Tilastollisesti eniten vakavia onnettomuuksia ja ulosajoja Seinäjoella (raskas liikenne + liittymät). Osuudella on kiinteitä peltipoliiseja sekä Kivisaari–Atria-työmaa.' }
+          ];
+          const v = vaarat.find(x => x.ehto.test(ql));
+          if (!v) return '';
+          return piirraPieniKarttaKortti(v.nimi, v.lat, v.lon, `<span style="color:#fbbf24;font-weight:700">${v.nimi}</span><div style="color:#cbd5e1;margin-top:3px;line-height:1.35">${v.tilasto}</div>`);
+        };
+        const kohdeKorttiHtml = poimiKohdeKortti(teksti);
         const saaHtml = (saaTulos && !onMoottoripyoraAihe) ? saaTulos.korttiHtml : '';
         const gasgasHtml = poimiGasgasKuva(teksti);
-        const karttaHtml = (kuvaHtml || saaHtml || gasgasHtml || mopoPoliisiHtml) ? '' : await teePiiriKarttaKortti(teksti, d.vastaus);
+        const karttaHtml = (kuvaHtml || saaHtml || gasgasHtml || mopoPoliisiHtml || kohdeKorttiHtml) ? '' : await teePiiriKarttaKortti(teksti, d.vastaus);
         if (omaVuoro !== pbViestiVuoro) return;
-        const huumoriEstetty = Boolean(kuvaHtml) || Boolean(saaHtml) || Boolean(gasgasHtml) || Boolean(mopoPoliisiHtml) || Boolean(karttaHtml) || /(kuva|näytä|etsi|löydän|löytyy|miltä näyttää)/i.test(teksti);
+        const huumoriEstetty = Boolean(kuvaHtml) || Boolean(saaHtml) || Boolean(gasgasHtml) || Boolean(mopoPoliisiHtml) || Boolean(karttaHtml) || Boolean(kohdeKorttiHtml) || /(kuva|näytä|etsi|löydän|löytyy|miltä näyttää)/i.test(teksti);
         const huumoriHtml = poimiHuumoriKuva(teksti, huumoriEstetty);
         const kokoHtml = (kuvaHtml
           ? (onRuuhkaVirhe ? kuvaHtml : `${kuvaHtml}<div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(180,155,130,.28)">Lisätietoa ja muita lähteitä: ${loppuTeksti}</div>`)
-          : loppuTeksti) + gasgasHtml + mopoPoliisiHtml + saaHtml + karttaHtml + huumoriHtml;
+          : loppuTeksti) + gasgasHtml + mopoPoliisiHtml + saaHtml + kohdeKorttiHtml + karttaHtml + huumoriHtml;
+
         const perusAani = kuvaHtml ? (onRuuhkaVirhe ? 'Tarkoititko jotakin näistä sivuston kuvista?' : 'Tarkoititko jotakin näistä sivuston kuvista? ' + d.vastaus) : loppuTeksti;
         lisaaViesti(kokoHtml, 'botti', huumoriHtml ? `${perusAani} Ootkos nähäny tätä kuvaa? Heh heh!` : perusAani);
         return;
