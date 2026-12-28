@@ -2797,20 +2797,20 @@ window.avaaKokoRuutuVertailu = function(btn) {
     document.querySelectorAll('#vertailu-tekoaly video').forEach(v => v.play().catch(() => {}));
   };
 
-  const modal = document.createElement('div');
+    const modal = document.createElement('div');
   modal.id = 'kokoRuutuVertailuModal';
-  modal.style.cssText = 'position:fixed;inset:0;z-index:200000;background:#000;display:flex;flex-direction:column;justify-content:center;padding:12px';
+  modal.style.cssText = 'position:fixed;inset:0;z-index:200000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px';
   modal.innerHTML = `
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;color:#fff;font-size:.92rem;font-weight:700">
-      <span>${otsikko}</span>
-      <button type="button" class="kr-sulje" style="background:#b49b82;color:#11161d;border:none;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer">✕ Sulje</button>
-    </div>
-    <div class="vertailu-kehys" style="position:relative;width:100%;max-width:1100px;margin:0 auto;aspect-ratio:${suhde};max-height:82vh;border-radius:10px;overflow:hidden;user-select:none;touch-action:none;background:#000">
-      <div class="vertailu-paallys" style="background:#000"></div>
-      <span class="vertailu-tunniste" style="left:10px">${tunnisteet[0]?.textContent || ''}</span>
-      <span class="vertailu-tunniste" style="right:10px">${tunnisteet[1]?.textContent || ''}</span>
-      <div class="vertailu-viiva"></div>
-      <div class="vertailu-kahva">↔</div>
+    <div style="width:100%;max-width:98vw;display:flex;flex-direction:column;align-items:center">
+      <div class="vertailu-kehys" style="position:relative;width:100%;aspect-ratio:${suhde};max-height:86vh;overflow:hidden;user-select:none;touch-action:none;background:#000">
+        <div class="vertailu-paallys" style="background:#000"></div>
+        <span class="vertailu-tunniste" style="left:10px;top:10px">${tunnisteet[0]?.textContent || ''}</span>
+        <span class="vertailu-tunniste" style="right:10px;top:10px">${tunnisteet[1]?.textContent || ''}</span>
+        <button type="button" class="kr-sulje" style="position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:15;background:rgba(17,22,29,.88);color:#fff;border:1px solid #b49b82;border-radius:8px;padding:6px 14px;font-size:.82rem;font-weight:800;cursor:pointer">✕ Sulje</button>
+        <div class="vertailu-viiva"></div>
+        <div class="vertailu-kahva">↔</div>
+      </div>
+      <div style="color:#e2e8f0;font-size:.9rem;font-weight:700;margin-top:8px;text-align:center">${otsikko}</div>
     </div>
   `;
   modal.querySelector('.kr-sulje').onclick = suljeKokoRuutu;
