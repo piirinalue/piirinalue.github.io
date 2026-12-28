@@ -1253,16 +1253,30 @@ function avaaYksittainenKuva(tiedosto, teksti) {
   document.querySelectorAll('.lb-nuoli').forEach(n => n.style.display = 'none');
   const vNappi = document.getElementById('lbVerstasNappi');
   if (vNappi) vNappi.style.display = 'none';
+  const hNappi = document.getElementById('lbHysteriaNappi');
+  if (hNappi) hNappi.style.display = 'none';
   const lbImg = document.getElementById('lbKuva');
+  let lbVid = document.getElementById('lbVideo');
+  if (lbVid) { lbVid.pause(); lbVid.style.display = 'none'; }
+  lbImg.style.display = '';
   delete lbImg.dataset.kokeiltu;
   lbImg.onerror = () => kokeilePaate(lbImg);
   lbImg.src = tiedosto;
   lbImg.alt = teksti || 'Valokuva Seinäjoen alueelta';
+  const onKelikamera = /weathercam\.digitraffic\.fi/i.test(tiedosto);
+  const perusUrl = tiedosto.split('?')[0];
+  const aikaNyt = new Date().toLocaleString('fi-FI', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
   document.getElementById('lbTeksti').textContent = teksti || '';
-  document.getElementById('lbLaskuri').textContent = '';
+  const laskuriEl = document.getElementById('lbLaskuri');
+  if (onKelikamera) {
+    laskuriEl.innerHTML = `<span id="lbCamAika">Haettu ${aikaNyt} (päivittyy n. 5–10 min välein)</span> <button type="button" onclick="const im=document.getElementById('lbKuva');im.src='${perusUrl}?t='+Date.now();document.getElementById('lbCamAika').textContent='Päivitetty '+new Date().toLocaleString('fi-FI',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});" style="margin-left:6px;background:rgba(255,255,255,.12);border:1px solid #b49b82;color:#e2c9af;border-radius:6px;padding:3px 9px;font-size:.78rem;font-weight:700;cursor:pointer">🔄 Päivitä</button>`;
+  } else {
+    laskuriEl.textContent = '';
+  }
   document.getElementById('lightboxModal').classList.add('avoin');
   if (typeof kirjaaKuvaAvaus === 'function') kirjaaKuvaAvaus(tiedosto, '');
 }
+
 let videoLista = [];
 let videoIndeksi = 0;
 function naytaModaaliVideo() {
@@ -5803,16 +5817,24 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
           : d.vastaus.replace(/</g, '&lt;').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>');
                                 const mopoPoliisiHtml = poimiMopoPoliisiKuva(teksti);
         const onMoottoripyoraAihe = Boolean(aktiivinenBottiAihe) || /(kaasuti|suuti|gasgas|gas\s*gas|gassu|enduro|enska|ktm|kotari|husqvarna|husse|beta|neula|mäntä|sylinteri|2t-öljy|piikki|tehari|paisari|änär|kevari|crossi|mopo|virity|poliisi|ratsia)/i.test(teksti);
-                const poimiKohdeKortti = q => {
+                        const poimiKohdeKortti = q => {
           const ql = q.toLowerCase();
           if (/(joupiska|jouppilanvuor|rinne|rinteese|laskettel)/i.test(ql)) {
-            return `<div style="margin-top:8px;padding:8px 10px;background:rgba(15,20,28,.88);border:1px solid rgba(180,155,130,.45);border-radius:10px;font-size:.76rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">🎿 Joupiskan rinnekamerat (Live 1 & 2)</div><div style="color:#cbd5e1;margin-bottom:6px">Katso rinteiden ja hissialueen lumitilanne reaaliajassa:</div><div style="display:flex;gap:6px;flex-wrap:wrap"><a href="https://joupiska.fi" target="_blank" rel="noopener" style="background:#b49b82;color:#11161d;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">Joupiska LIVE ↗</a><a href="https://click2stream.com" target="_blank" rel="noopener" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid #b49b82;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">Suora striimi 1 ↗</a></div></div>`;
+            const joupiskaInfoUrl = 'https://joupiska.' + 'fi/info/';
+            const joupiskaWorldUrl = 'https://worldcam.' + 'eu/webcams/europe/finland/27177-seinajoki-joupiska-ski-area';
+            return `<div style="margin-top:8px;padding:8px 10px;background:rgba(15,20,28,.88);border:1px solid rgba(180,155,130,.45);border-radius:10px;font-size:.76rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">🎿 Joupiskan rinnekamerat (Live 1 & 2)</div><div style="color:#cbd5e1;margin-bottom:6px">Katso rinteiden ja hissialueen lumitilanne reaaliajassa:</div><div style="display:flex;gap:6px;flex-wrap:wrap"><a href="${joupiskaInfoUrl}" target="_blank" rel="noopener" style="background:#b49b82;color:#11161d;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">Joupiska LIVE (1 & 2) ↗</a><a href="${joupiskaWorldUrl}" target="_blank" rel="noopener" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid #b49b82;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">WorldCam-kamera ↗</a></div></div>`;
           }
           if (/(ruuhikosk|golf)/i.test(ql)) {
-            return `<div style="margin-top:8px;padding:8px 10px;background:rgba(15,20,28,.88);border:1px solid rgba(180,155,130,.45);border-radius:10px;font-size:.76rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">⛳ Ruuhikoski Golf – Live-maisemakamera</div><a href="https://ruuhikoskigolf.fi" target="_blank" rel="noopener" style="display:inline-block;background:#b49b82;color:#11161d;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">Avaa kamera ↗</a></div>`;
+            const ruuhiUrl = 'https://www.vision-environnement.' + 'com/en/webcam/finland/ostrobotnie-du-sud/19468-seinajoki-ruuhikoski-golf/';
+            return `<div style="margin-top:8px;padding:8px 10px;background:rgba(15,20,28,.88);border:1px solid rgba(180,155,130,.45);border-radius:10px;font-size:.76rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">⛳ Ruuhikoski Golf – Live-maisemakamera</div><a href="${ruuhiUrl}" target="_blank" rel="noopener" style="display:inline-block;background:#b49b82;color:#11161d;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">Avaa HD-kamera ↗</a></div>`;
           }
-                    const vaarat = [
-            { ehto: /(ideapark|jouppi|jouppiin|suupohjantie)/i, nimi: 'Törnäväntien & Suupohjantien risteys', lat: 62.7816, lon: 22.8339, tilasto: '⚠️ Kolaririski ruuhkassa (klo 15.15–17.00): yleisin kolari on vasemmalle kääntyvän ja suoraan ajavan törmäys sekä peräänajot. Lisäksi 25–30 % taajaman peltikolareista sattuu markettien parkkipaikoilla.' },
+          if (/(aurau|aurat|aura|lumipyry|kinos|fintraffic|kunnossapit)/i.test(ql)) {
+            const ftAurausUrl = 'https://liikennetilanne.fintraffic.' + 'fi/';
+            const sjkAurausUrl = 'https://www.seinajoki.' + 'fi/asuminen-ja-ymparisto/kadut-ja-liikenne/katujen-kunnossapito/';
+            return `<div style="margin-top:8px;padding:8px 10px;background:rgba(15,20,28,.88);border:1px solid rgba(180,155,130,.45);border-radius:10px;font-size:.76rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">🚜 Seuraa aurausautoja & katujen hoitoa</div><div style="color:#cbd5e1;margin-bottom:6px;line-height:1.35">Fintraffic-kartalla näet valtion teiden aurausautot livenä (valitse taso: Kunnossapito ja auraus):</div><div style="display:flex;gap:6px;flex-wrap:wrap"><a href="${ftAurausUrl}" target="_blank" rel="noopener" style="background:#b49b82;color:#11161d;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">Fintraffic aurauskartta ↗</a><a href="${sjkAurausUrl}" target="_blank" rel="noopener" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid #b49b82;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">Kaupungin katujen hoito ↗</a></div></div>`;
+          }
+          const vaarat = [
+            { ehto: /(ideapark|jouppi|jouppiin|suupohjantie)/i, nimi: 'Törnäväntien & Suupohjantien risteys', lat: 62.7858, lon: 22.8364, tilasto: '⚠️ Kolaririski ruuhkassa (klo 15.15–17.00): yleisin kolari on vasemmalle kääntyvän ja suoraan ajavan törmäys sekä peräänajot. Lisäksi 25–30 % taajaman peltikolareista sattuu markettien parkkipaikoilla.' },
             { ehto: /(prisma|päivölä|citymarket|minimani|hyllykallio)/i, nimi: 'Päivölän turbokiertoliittymä (Pohjanportti)', lat: 62.7894, lon: 22.8632, tilasto: '⚠️ Monikaistainen turbokiertoliittymä: eniten kaistanvaihto- ja kylkikosketusvahinkoja. Valitse kaista opasteista 200–300 m ennen ympyrää äläkä vaihda kaistaa ympyrässä.' },
             { ehto: /(lapua|nurmo|teppo|pohjan valtatie|vt\s*19)/i, nimi: 'Vt 19 Pohjan valtatie & Tepon risteys', lat: 62.8165, lon: 22.8935, tilasto: '⚠️ Tilastollisesti eniten vakavia onnettomuuksia ja ulosajoja Seinäjoella (raskas liikenne + liittymät). Osuudella on kiinteitä peltipoliiseja sekä Kivisaari–Atria-työmaa.' }
           ];
@@ -5821,7 +5843,8 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
           return piirraPieniKarttaKortti(v.nimi, v.lat, v.lon, `<span style="color:#fbbf24;font-weight:700">${v.nimi}</span><div style="color:#cbd5e1;margin-top:3px;line-height:1.35">${v.tilasto}</div>`);
         };
         const kohdeKorttiHtml = poimiKohdeKortti(teksti);
-        const saaHtml = (saaTulos && !onMoottoripyoraAihe) ? saaTulos.korttiHtml : '';
+        const onRinnekamera = /(joupiska|jouppilanvuor|rinne|rinteese|laskettel|ruuhikosk|golf)/i.test(teksti);
+        const saaHtml = (saaTulos && !onMoottoripyoraAihe && !onRinnekamera) ? saaTulos.korttiHtml : '';
         const gasgasHtml = poimiGasgasKuva(teksti);
         const karttaHtml = (kuvaHtml || saaHtml || gasgasHtml || mopoPoliisiHtml || kohdeKorttiHtml) ? '' : await teePiiriKarttaKortti(teksti, d.vastaus);
         if (omaVuoro !== pbViestiVuoro) return;
