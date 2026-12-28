@@ -2775,7 +2775,13 @@ window.avaaKokoRuutuVertailu = function(btn) {
 
   document.querySelectorAll('#vertailu-tekoaly video').forEach(v => v.pause());
 
-  const suhde = kortti.dataset.suhde || '16/9';
+    const suhde = kortti.dataset.suhde || '16/9';
+  const osat = suhde.split('/').map(Number);
+  const suhdeLuku = (osat[0] && osat[1]) ? (osat[0] / osat[1]) : (16 / 9);
+  const nayttoSuhde = window.innerWidth / Math.max(1, window.innerHeight * 0.84);
+  const mitoitusTyyli = suhdeLuku >= nayttoSuhde
+    ? `width:96vw;height:auto;max-height:84vh;aspect-ratio:${suhde}`
+    : `height:84vh;width:auto;max-width:96vw;aspect-ratio:${suhde}`;
   const otsikko = kortti.querySelector('h3')?.textContent || '';
   const alkupKehys = kortti.querySelector('.vertailu-kehys');
   const alkupImg = alkupKehys.querySelector('.vertailu-paallys img');
@@ -2797,12 +2803,12 @@ window.avaaKokoRuutuVertailu = function(btn) {
     document.querySelectorAll('#vertailu-tekoaly video').forEach(v => v.play().catch(() => {}));
   };
 
-    const modal = document.createElement('div');
+  const modal = document.createElement('div');
   modal.id = 'kokoRuutuVertailuModal';
   modal.style.cssText = 'position:fixed;inset:0;z-index:200000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px';
   modal.innerHTML = `
-        <div style="width:100%;max-width:98vw;display:flex;flex-direction:column;align-items:center">
-      <div class="vertailu-kehys" style="position:relative;width:auto;height:84vh;max-width:96vw;max-height:84vh;aspect-ratio:${suhde};overflow:hidden;user-select:none;touch-action:none;background:#000">
+    <div style="width:100%;max-width:98vw;display:flex;flex-direction:column;align-items:center">
+      <div class="vertailu-kehys" style="position:relative;${mitoitusTyyli};overflow:hidden;user-select:none;touch-action:none;background:#000">
         <div class="vertailu-paallys" style="background:#000"></div>
         <span class="vertailu-tunniste" style="left:10px;top:10px">${tunnisteet[0]?.textContent || ''}</span>
         <span class="vertailu-tunniste" style="right:10px;top:10px">${tunnisteet[1]?.textContent || ''}</span>
