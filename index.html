@@ -594,8 +594,8 @@ img[loading="lazy"]{aspect-ratio:16/9}
         <button type="button" id="btn-tek-sairaalamuseo" class="nappi nappi-toinen" onclick="naytaTekemistaKohde('sairaalamuseo')">🏛️ Sairaalamuseo</button>
         <button type="button" id="btn-tek-verstas" class="nappi nappi-toinen" onclick="naytaTekemistaKohde('verstas')">🍽️ Ravintola Verstas</button>
         <button type="button" id="btn-tek-visa" class="nappi nappi-toinen" onclick="avaaPiiriVisa()">🧠 Piiri-visa</button>
+        <button type="button" id="btn-tek-kuvavisa" class="nappi nappi-toinen" onclick="avaaKuvaVisa()">🖼️ Kuva-visa</button>
         </div>
-
 
             <div id="kyrkosjarvi-alavalikko" style="display:none;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 20px;padding:12px;background:rgba(255,255,255,0.05);border-radius:12px;border:1px solid rgba(180,155,130,0.3)">
         <button type="button" id="btn-tek-kalastus" class="nappi nappi-toinen" style="padding:8px 12px;font-size:.8rem" onclick="naytaTekemistaKohde('kalastus')">🎣 Kalastus</button>
@@ -2212,20 +2212,139 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-function nollaaTekemistaNakyma() {
+let kuvaVisaAjastin = null;
+function lopetaKuvaVisaAjastin() {
+  if (kuvaVisaAjastin) { clearInterval(kuvaVisaAjastin); kuvaVisaAjastin = null; }
+}
+const kuvaVisaKysymykset = [
+  {
+    k: '1. Mikä Piirin rakennus tästä iltakuvasta paljastuu?',
+    puhe: 'Ensimmäinen kuva! Mikä Piirin rakennus tästä iltakuvasta paljastuu? Kuuntele vaihtoehdot, niin luukut alkavat aueta!',
+    kuva: 'piirin kirkko 2.jpg',
+    luukut: Array.of(0, 2, 6, 3, 8, 7, 5, 4, 1),
+    v: ['Piirin kirkko', 'Seurala', 'Hallintola'],
+    o: 0,
+    s: 'Piirin kirkko iltavalaistuksessa! Valmistunut 1950 siunauskappeliksi ja vihitty kirkoksi 1964.'
+  },
+  {
+    k: '2. Mikä historiallinen maamerkki kohoaa puiden lomasta?',
+    puhe: 'Toinen kuva! Mikä historiallinen maamerkki tästä kuvasta paljastuu?',
+    kuva: 'piirintie8.JPG',
+    luukut: Array.of(0, 2, 6, 8, 3, 5, 7, 1, 4),
+    v: ['Palvelukoti Kallio', 'Vanha vesitorni (1928)', 'Sairaalamuseo'],
+    o: 1,
+    s: 'Piirin vanha punatiilinen vesitorni, joka rakennettiin vuonna 1928.'
+  },
+  {
+    k: '3. Mikä rakennus loistaa iltavalaistuksessa?',
+    puhe: 'Kolmas kuva! Mikä historiallinen puurakennus loistaa tässä kuvassa?',
+    kuva: '1 seurala.jpg',
+    luukut: Array.of(0, 2, 1, 6, 8, 7, 3, 5, 4),
+    v: ['Ravintola Verstas', 'Steiner-koulu', 'Seurala (Seuralantie 1)'],
+    o: 2,
+    s: 'Seurala (1928) on arkkitehti Axel Mörnen suunnittelema juhla- ja tapahtumarakennus Piirin portilla.'
+  },
+  {
+    k: '4. Mikä tuttu kulkureitti tästä kuvasta aukeaa?',
+    puhe: 'Neljäs kuva! Mikä tuttu kulkureitti Piirin puistosta paljastuu?',
+    kuva: 'piirintie11.JPG',
+    luukut: Array.of(0, 2, 1, 6, 8, 3, 5, 7, 4),
+    v: ['Sairaalanojan puinen kaarisilta', 'Oravapolun Satulato', 'Kyrkösjärven laituri'],
+    o: 0,
+    s: 'Sairaalanojan eli puistokanavan puinen kaarisilta Piirin puistoalueella.'
+  },
+  {
+    k: '5. Mikä rakennus sijaitsee Kyrkösjärven rannalla?',
+    puhe: 'Viides kuva! Mikä hirsinen luontotalo sijaitsee Kyrkösjärven uimarannan ja Oravapolun tuntumassa?',
+    kuva: 'iso_kapalikko.jpg',
+    luukut: Array.of(0, 2, 1, 6, 8, 7, 3, 5, 4),
+    v: ['Luontotalo Käpälikkö', 'Sirius-kota', 'Järvilaavu'],
+    o: 0,
+    s: 'Luontotalo Käpälikkö osoitteessa Kyrkösvuorentie 26.'
+  },
+  {
+    k: '6. Missä Piirin rakennuksessa esitellään terveydenhuollon historiaa?',
+    puhe: 'Kuudes ja viimeinen kuva! Mikä Piirin rakennus tässä paljastuu?',
+    kuva: 'sairaalamuseo1.JPG',
+    luukut: Array.of(0, 2, 1, 6, 8, 7, 3, 5, 4),
+    v: ['Piirintie 11', 'Törnävän Sairaalamuseo', 'Hostel Bjorkenheim'],
+    o: 1,
+    s: 'Törnävän Sairaalamuseo, jossa on noin 40 näyttelyhuonetta sairaanhoidon historiasta.'
+  }
+];
 
+let kvIdx = 0, kvPisteet = 0, kvAlkuMs = 0, kvKaynnissa = false, kvVastattu = false, kvAvatut = 0;
+function paljastaKaikkiLuukut() {
+  for (let i = 0; i < 9; i++) {
+    const l = document.getElementById('kv-luukku-' + i);
+    if (l) { l.style.opacity = '0'; l.style.pointerEvents = 'none'; }
+  }
+}
+function paivitaKvKello(kulunutSek) {
+  const kelloEl = document.getElementById('kvKelloTeksti');
+  const pisteEl = document.getElementById('kvPisteEnnuste');
+  const palkkiEl = document.getElementById('kvAikaPalkki');
+  if (kelloEl) kelloEl.textContent = `⏱️ ${kulunutSek.toFixed(1).replace('.', ',')} s / 30,0 s`;
+  const tarjolla = kulunutSek < 10 ? 3 : (kulunutSek < 20 ? 2 : (kulunutSek < 30 ? 1 : 0));
+  const vari = tarjolla === 3 ? '#4ade80' : (tarjolla === 2 ? '#facc15' : (tarjolla === 1 ? '#fb923c' : '#f87171'));
+  if (pisteEl) {
+    pisteEl.textContent = tarjolla > 0 ? `Tarjolla nyt: ${tarjolla} ${tarjolla === 1 ? 'piste' : 'pistettä'}` : 'Aika loppui (0 pistettä)';
+    pisteEl.style.color = vari;
+  }
+  if (palkkiEl) {
+    palkkiEl.style.width = Math.max(0, 100 - (kulunutSek / 30) * 100) + '%';
+    palkkiEl.style.background = vari;
+  }
+}
+function kaynnistaKvLuukutJaKello() {
+  if (kvKaynnissa || kvVastattu) return;
+  kvKaynnissa = true;
+  ['A', 'B', 'C'].forEach(k => {
+    const b = document.getElementById('kv-btn-' + k);
+    if (b) { b.style.opacity = '1'; b.style.transform = 'translateY(0)'; b.style.pointerEvents = 'auto'; }
+  });
+  const ohita = document.getElementById('kvOhitaNappi');
+  if (ohita) ohita.style.display = 'none';
+    const q = kuvaVisaKysymykset[kvIdx];
+  const jarjestys = q.luukut || Array.of(0, 2, 6, 8, 1, 7, 3, 5, 4);
+  kvAlkuMs = performance.now();
+  kvAvatut = 0;
+  const avaaSeuraava = () => {
+    if (kvAvatut < 9) {
+      const l = document.getElementById('kv-luukku-' + jarjestys[kvAvatut]);
+      if (l) { l.style.opacity = '0'; l.style.pointerEvents = 'none'; }
+      kvAvatut++;
+    }
+  };
+  avaaSeuraava();
+  lopetaKuvaVisaAjastin();
+  kuvaVisaAjastin = setInterval(() => {
+    if (kvVastattu) { lopetaKuvaVisaAjastin(); return; }
+    const kulunut = (performance.now() - kvAlkuMs) / 1000;
+    const tavoiteLuukut = Math.min(9, 1 + Math.floor(kulunut / 3.3));
+    while (kvAvatut < tavoiteLuukut) avaaSeuraava();
+    if (kulunut >= 30) {
+      paivitaKvKello(30);
+      lopetaKuvaVisaAjastin();
+      vastaaKuvaVisa(-1);
+      return;
+    }
+    paivitaKvKello(kulunut);
+  }, 100);
+}
+function nollaaTekemistaNakyma() {
   if (typeof lopetaVisaAani === 'function') lopetaVisaAani();
+  if (typeof lopetaKuvaVisaAjastin === 'function') lopetaKuvaVisaAjastin();
   const alavalikko = document.getElementById('kyrkosjarvi-alavalikko');
   const kortti = document.getElementById('tekemista-kortti');
   const yht = document.getElementById('tekemista-yhteenveto');
   if (alavalikko) alavalikko.style.display = 'none';
   if (kortti) kortti.style.display = 'none';
   if (yht) yht.style.display = 'block';
-  ['kyrkosjarvi', 'sairaalamuseo', 'verstas', 'visa', 'kalastus', 'patikointi', 'uimaranta', 'frisbeegolf', 'kapalikko'].forEach(id => {
+  ['kyrkosjarvi', 'sairaalamuseo', 'verstas', 'visa', 'kuvavisa', 'kalastus', 'patikointi', 'uimaranta', 'frisbeegolf', 'kapalikko'].forEach(id => {
     const b = document.getElementById('btn-tek-' + id);
     if (b) b.classList.add('nappi-toinen');
   });
-
 }
 
 function naytaTekemistaValikko(ryhma) {
@@ -2247,14 +2366,104 @@ function naytaTekemistaValikko(ryhma) {
   }
 }
 
-function naytaTekemistaKohde(avain) {
-  const k = tekemistaKohteet[avain];
-  if (!k) return;
-
+window.avaaKuvaVisa = function() {
+  lopetaVisaAani();
+  lopetaKuvaVisaAjastin();
   const yht = document.getElementById('tekemista-yhteenveto');
   if (yht) yht.style.display = 'none';
-
-  ['kyrkosjarvi', 'sairaalamuseo', 'verstas', 'visa', 'kalastus', 'patikointi', 'uimaranta', 'frisbeegolf', 'kapalikko'].forEach(id => {
+  const ala = document.getElementById('kyrkosjarvi-alavalikko');
+  if (ala) ala.style.display = 'none';
+  ['kyrkosjarvi', 'sairaalamuseo', 'verstas', 'visa', 'kuvavisa'].forEach(id => {
+    const b = document.getElementById('btn-tek-' + id);
+    if (b) b.classList.add('nappi-toinen');
+  });
+  const kvBtn = document.getElementById('btn-tek-kuvavisa');
+  if (kvBtn) kvBtn.classList.remove('nappi-toinen');
+  const kortti = document.getElementById('tekemista-kortti');
+  kortti.innerHTML = `<h3 style="margin:0 0 8px;color:#b49b82;font-size:1.2rem">🖼️ 9 luukun Kuva-visa</h3><p style="margin:0 0 10px;color:#e2e8f0;font-size:.94rem;line-height:1.5">Juontaja esittää kysymyksen ja kolme vaihtoehtoa. Sen jälkeen kello käynnistyy ja mustan peiton alta alkaa aueta luukku kerrallaan!</p><div style="background:rgba(255,255,255,.05);border:1px solid rgba(180,155,130,.35);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:.86rem;color:#cbd5e1;line-height:1.5">⚡ <strong>Alle 10 s:</strong> 3 pistettä &nbsp;|&nbsp; ⏱️ <strong>Alle 20 s:</strong> 2 pistettä &nbsp;|&nbsp; 🐢 <strong>Alle 30 s:</strong> 1 piste</div><button type="button" class="nappi" style="width:100%;padding:12px;font-size:.92rem" onclick="aloitaKuvaVisa()">▶ Aloita Kuva-visa (${kuvaVisaKysymykset.length} kuvaa)</button>`;
+  kortti.style.display = 'block';
+  kortti.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+};
+window.aloitaKuvaVisa = function() {
+  lopetaVisaAani();
+  lopetaKuvaVisaAjastin();
+  kvIdx = 0;
+  kvPisteet = 0;
+  naytaKuvaVisaKysymys();
+};
+window.naytaKuvaVisaKysymys = function() {
+  lopetaVisaAani();
+  lopetaKuvaVisaAjastin();
+  kvKaynnissa = false;
+  kvVastattu = false;
+  const esitysNyt = visaEsitysId;
+  const kortti = document.getElementById('tekemista-kortti');
+  const yhteensa = kuvaVisaKysymykset.length;
+  const maxPisteet = yhteensa * 3;
+  if (kvIdx >= yhteensa) {
+    const pros = Math.round((kvPisteet / maxPisteet) * 100);
+    const arvonimi = pros >= 80 ? '🏆 Huippunopea Piirin haukansilmä!'
+      : pros >= 50 ? '🌟 Tarkka silmä ja hyvä Piirin tuntemus!'
+      : '🧭 Hyvä harjoitus – kokeile uudelleen parantaaksesi aikaa!';
+    kortti.innerHTML = `<h3 style="margin:0 0 8px;color:#b49b82;font-size:1.2rem">🎉 Kuva-visa suoritettu!</h3><p style="font-size:1.15rem;font-weight:700;color:#fff;margin:0 0 6px">Tuloksesi: ${kvPisteet} / ${maxPisteet} pistettä (${pros} %)</p><p style="color:#e2c9af;font-weight:600;margin:0 0 16px">${arvonimi}</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="nappi" style="padding:9px 14px;font-size:.82rem" onclick="aloitaKuvaVisa()">🔄 Pelaa uudelleen</button><button type="button" class="nappi nappi-toinen" style="padding:9px 14px;font-size:.82rem" onclick="avaaKuvaVisa()">Takaisin ohjeisiin</button></div>`;
+    puhuVisaTeksti(`Kuva-visa on päättynyt! Sait ${kvPisteet} pistettä maksimista ${maxPisteet}.`);
+    return;
+  }
+  const q = kuvaVisaKysymykset[kvIdx];
+  const kirjaimet = ['A', 'B', 'C'];
+  const luukutHtml = Array.from({ length: 9 }, (_, i) => `<div id="kv-luukku-${i}" style="background:#05070a;border:1px solid rgba(180,155,130,.28);transition:opacity .45s ease"></div>`).join('');
+  kortti.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:.82rem;color:#b49b82;font-weight:700"><span>🖼️ Kuva-visa · Kuva ${kvIdx + 1} / ${yhteensa} · Pisteet: ${kvPisteet}</span><button type="button" id="visaAaniKytkin" onclick="vaihdaVisaAani()" style="background:rgba(255,255,255,.1);border:1px solid #b49b82;color:#fff;padding:4px 10px;border-radius:8px;font-size:.78rem;cursor:pointer">${visaAaniPaalla ? '🔊 Ääni päällä' : '🔇 Ääni pois'}</button></div><div style="background:rgba(0,0,0,.35);border:1px solid rgba(180,155,130,.35);border-radius:10px;padding:8px 10px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;font-size:.82rem;font-weight:700;margin-bottom:5px"><span id="kvKelloTeksti" style="color:#e2e8f0">🎧 Kuuntele kysymys...</span><span id="kvPisteEnnuste" style="color:#4ade80">Tarjolla: 3 pistettä</span></div><div style="height:6px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden"><div id="kvAikaPalkki" style="height:100%;width:100%;background:#4ade80;transition:width .1s linear"></div></div></div><div style="position:relative;width:100%;aspect-ratio:16/10;max-height:330px;background:#05070a;border-radius:10px;overflow:hidden;border:1px solid rgba(180,155,130,.45);margin-bottom:12px"><img src="${q.kuva}" alt="Arvaa kohde" style="width:100%;height:100%;object-fit:cover;display:block"><div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)">${luukutHtml}</div></div><h3 style="margin:0 0 12px;color:#fff;font-size:1.05rem;line-height:1.4">${q.k}</h3><div id="kvVaihtoehdot" style="display:flex;flex-direction:column;gap:8px">${q.v.map((teksti, i) => `<button type="button" id="kv-btn-${kirjaimet[i]}" onclick="vastaaKuvaVisa(${i})" style="display:flex;align-items:center;gap:10px;text-align:left;padding:11px 14px;background:rgba(255,255,255,.07);border:1px solid rgba(180,155,130,.4);border-radius:10px;color:#fff;font-size:.95rem;cursor:pointer;opacity:0;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease;pointer-events:none"><strong style="color:#e2c9af;min-width:22px">${kirjaimet[i]}:</strong><span>${teksti}</span></button>`).join('')}</div><button type="button" id="kvOhitaNappi" onclick="lopetaVisaAani();kaynnistaKvLuukutJaKello()" style="margin-top:10px;background:none;border:none;color:#94a3b8;font-size:.8rem;text-decoration:underline;cursor:pointer">⚡ Aloita heti (ohita juonto)</button><div id="kvPalaute" style="display:none;margin-top:12px;padding:10px 12px;border-radius:8px;font-size:.88rem;line-height:1.45"></div>`;
+  const naytaVaihtoehto = idx => {
+    if (visaEsitysId !== esitysNyt || kvKaynnissa) return;
+    if (idx >= q.v.length) {
+      kaynnistaKvLuukutJaKello();
+      return;
+    }
+    const kirjain = kirjaimet[idx];
+    const btn = document.getElementById('kv-btn-' + kirjain);
+    if (btn) { btn.style.opacity = '1'; btn.style.transform = 'translateY(0)'; btn.style.pointerEvents = 'none'; }
+    const aaniKirjain = kirjain === 'A' ? 'aa' : kirjain === 'B' ? 'bee' : 'see';
+    puhuVisaTeksti(`Vaihtoehto ${aaniKirjain}, ${q.v[idx]}`, () => naytaVaihtoehto(idx + 1));
+  };
+  puhuVisaTeksti(q.puhe, () => naytaVaihtoehto(0));
+};
+window.vastaaKuvaVisa = function(valittuIdx) {
+  if (kvVastattu) return;
+  kvVastattu = true;
+  lopetaVisaAani();
+  lopetaKuvaVisaAjastin();
+  paljastaKaikkiLuukut();
+  const kulunut = kvKaynnissa ? Math.min(30, (performance.now() - kvAlkuMs) / 1000) : 30;
+  const q = kuvaVisaKysymykset[kvIdx];
+  const napit = document.querySelectorAll('#kvVaihtoehdot button');
+  napit.forEach((btn, i) => {
+    btn.disabled = true;
+    btn.style.opacity = '1';
+    btn.style.pointerEvents = 'none';
+    btn.style.cursor = 'default';
+    if (i === q.o) { btn.style.background = 'rgba(34,197,94,.25)'; btn.style.borderColor = '#22c55e'; }
+    else if (i === valittuIdx) { btn.style.background = 'rgba(239,68,68,.25)'; btn.style.borderColor = '#ef4444'; }
+  });
+  const oikein = valittuIdx === q.o;
+  const saadutPisteet = !oikein ? 0 : (kulunut < 10 ? 3 : (kulunut < 20 ? 2 : (kulunut < 30 ? 1 : 0)));
+  kvPisteet += saadutPisteet;
+  const palaute = document.getElementById('kvPalaute');
+  if (palaute) {
+    palaute.style.display = 'block';
+    palaute.style.background = oikein ? 'rgba(34,197,94,.14)' : 'rgba(239,68,68,.14)';
+    palaute.style.border = oikein ? '1px solid rgba(34,197,94,.4)' : '1px solid rgba(239,68,68,.4)';
+    const ots = valittuIdx === -1 ? '⏰ Aika loppui! (0 pistettä)' : (oikein ? `✅ Oikein ajassa ${kulunut.toFixed(1).replace('.', ',')} s! (+${saadutPisteet} ${saadutPisteet === 1 ? 'piste' : 'pistettä'})` : '❌ Väärin! (0 pistettä)');
+    palaute.innerHTML = `<strong>${ots}</strong> ${q.s}<br><button type="button" class="nappi" style="margin-top:10px;padding:8px 14px;font-size:.82rem" onclick="kvIdx++;naytaKuvaVisaKysymys()">${kvIdx + 1 < kuvaVisaKysymykset.length ? 'Seuraava kuva →' : 'Katso loppupisteet →'}</button>`;
+  }
+  puhuVisaTeksti(oikein ? `Oikein! Sait ${saadutPisteet} pistettä. ${q.s}` : `Väärin meni. ${q.s}`);
+};
+function naytaTekemistaKohde(avain) {
+  lopetaKuvaVisaAjastin();
+  const k = tekemistaKohteet[avain];
+  if (!k) return;
+  const yht = document.getElementById('tekemista-yhteenveto');
+  if (yht) yht.style.display = 'none';
+  ['kyrkosjarvi', 'sairaalamuseo', 'verstas', 'visa', 'kuvavisa', 'kalastus', 'patikointi', 'uimaranta', 'frisbeegolf', 'kapalikko'].forEach(id => {
     const b = document.getElementById('btn-tek-' + id);
     if (b) b.classList.add('nappi-toinen');
   });
