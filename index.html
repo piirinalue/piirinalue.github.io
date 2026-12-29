@@ -416,7 +416,7 @@ img[loading="lazy"]{aspect-ratio:16/9}
                   <button type="button" id="uuttaJulkinenNappi" onclick="avaaUuttaModal('julkinen')" class="saa" style="display:none;cursor:pointer;border:1px solid #b49b82;background:rgba(180,155,130,.28)">🆕 Uutta</button>
       <button type="button" id="top5KuvatNappi" onclick="avaaTop5Modal()" class="saa" style="cursor:pointer;border:1px solid #b49b82;background:rgba(15,20,28,.65)">🔥 Top 5 kuvat</button>
     </div>
-    <div id="uvLahtolaskuriRivi" style="display:none;align-items:center;justify-content:center;gap:8px;margin:2px auto 10px;padding:2px 6px;font-weight:800;font-size:.92rem;color:#fde68a;text-shadow:0 2px 10px rgba(0,0,0,.95);letter-spacing:.3px">
+        <div id="uvLahtolaskuriRivi" style="display:none;align-items:center;justify-content:center;gap:5px;margin:2px auto 10px;padding:2px 4px;font-weight:800;font-size:clamp(.72rem,3.3vw,.92rem);white-space:nowrap;color:#fde68a;text-shadow:0 2px 10px rgba(0,0,0,.95);letter-spacing:.2px">
       <span id="uvTikkuVasen" style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;flex-shrink:0"><svg viewBox="0 0 36 36" width="24" height="24" style="overflow:visible"><line x1="6" y1="30" x2="22" y2="14" stroke="#cbd5e1" stroke-width="2.4" stroke-linecap="round"/><circle cx="23" cy="13" r="5" fill="#fde047" opacity=".55"><animate attributeName="r" values="3.5;6.5;3.5" dur="0.7s" repeatCount="indefinite"/></circle><polygon points="23,4 25,11 32,13 25,15 23,22 21,15 14,13 21,11" fill="#fef9c3"><animateTransform attributeName="transform" type="rotate" from="0 23 13" to="360 23 13" dur="2.2s" repeatCount="indefinite"/></polygon></svg></span>
       <span id="uvLahtolaskuriTeksti"></span>
       <span id="uvTikkuOikea" style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;flex-shrink:0"><svg viewBox="0 0 36 36" width="24" height="24" style="overflow:visible"><line x1="30" y1="30" x2="14" y2="14" stroke="#cbd5e1" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="13" r="5" fill="#fde047" opacity=".55"><animate attributeName="r" values="6.5;3.5;6.5" dur="0.7s" repeatCount="indefinite"/></circle><polygon points="13,4 15,11 22,13 15,15 13,22 11,15 4,13 11,11" fill="#fef9c3"><animateTransform attributeName="transform" type="rotate" from="360 13 13" to="0 13 13" dur="2.2s" repeatCount="indefinite"/></polygon></svg></span>
@@ -5623,9 +5623,13 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
     if (/(gasgas|gas gas|gassu|ec\s*125|ec\s*250|ec\s*300)/i.test(q)) {
       if (aktiivinenBottiAihe !== 'gasgas') gasgasNahdyt.clear();
       aktiivinenBottiAihe = 'gasgas';
-    } else if (/(ktm|kotari|husqvarna|husse|beta|peetta|tm\s*en|temmi)/i.test(q)) {
+        } else if (/(ktm|kotari|husqvarna|husse|beta|peetta|tm\s*en|temmi)/i.test(q)) {
       aktiivinenBottiAihe = 'muu_pyora';
-        } else if (/(seurala|verstas|hysteria|vesitorni|sairaalamuseo|piirintie|kirkko|tori|paviljonki|käpälikkö|oravapolku|kyrkösjärv|sää|ennuste|vitsi|nimipäiv|koskenala|provinssi|seinäjo)/i.test(q)) {
+    } else if (Date.now() < new Date('2027-01-07T00:00:00+02:00').getTime() && /(raket|pommi|ilotulit|tähtisäde|paukku|paukut)/i.test(q)) {
+      aktiivinenBottiAihe = 'uv_raketti';
+    } else if (Date.now() < new Date('2027-01-07T00:00:00+02:00').getTime() && /(ruoka|ruokaa|ruuat|pöperö|herkku|herkkuja|sipsi|jäätelö|nakki|nakit|perunasalaat|skumppa|sisätil|illanistujais)/i.test(q)) {
+      aktiivinenBottiAihe = 'uv_ruoka';
+        } else if (/(seurala|verstas|hysteria|vesitorni|sairaalamuseo|piirintie|kirkko|tori|paviljonki|käpälikkö|oravapolku|kyrkösjärv|sää|ennuste|vitsi|nimipäiv|provinssi|seinäjo)/i.test(q)) {
       aktiivinenBottiAihe = '';
     }
     return aktiivinenBottiAihe;
@@ -6047,11 +6051,15 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
         ? 'SÄÄOHJE: Käyttäjä kysyy säätä. Vastaa tarkasti yllä olevan HAETTU SÄÄTIETO -kohdan luvuilla, tuulella ja tuntikohtaisella sade-ennusteella (kerro kellonaika, jos vesi-, räntä- tai lumisadetta on luvassa, sekä liukkausvaroitus jos annettu). Jos kyseessä on muu paikkakunta kuin Seinäjoki, pidä se pääasiana ja mainitse Seinäjoki korkeintaan yhdellä lyhyellä vertailulauseella annetun vertailutiedon pohjalta. '
         : `Ulkolämpötila Seinäjoella juuri nyt: ${tuoreSaa}. `;
             paivitaBottiAihe(teksti);
-      const aiheMuistiOhje = aktiivinenBottiAihe === 'gasgas'
+            const aiheMuistiOhje = aktiivinenBottiAihe === 'gasgas'
         ? 'KESKUSTELUN NYKYINEN AIHE: GASGAS EC -enduropyörä. Pidä tämä aihe muistissa (myös sanoilla "tämä", "siitä", "paljonko se maksaa", "entä huolto") kunnes käyttäjä kysyy selvästi eri aiheesta. Jos käyttäjä pyytää kuvia tästä pyörästä, vastaa myöntävästi (kuvakortit liitetään automaattisesti vastauksesi alle) äläkä koskaan sano ettei sinulla ole kuvia. '
         : (aktiivinenBottiAihe === 'muu_pyora'
             ? 'KESKUSTELUN NYKYINEN AIHE: Enduro-/moottoripyöräkeskustelu. Jatka tästä aiheesta kunnes käyttäjä vaihtaa aihetta. '
-            : '');
+            : (aktiivinenBottiAihe === 'uv_raketti'
+                ? 'KESKUSTELUN NYKYINEN AIHE: Uudenvuoden raketit, pommit ja ilotulitteet. Jos käyttäjä kysyy videota näistä, vastaa myöntävästi (videokortti uv_raketti.mp4 liitetään automaattisesti vastauksesi alle) äläkä koskaan sano ettei sinulla ole videota. '
+                : (aktiivinenBottiAihe === 'uv_ruoka'
+                    ? 'KESKUSTELUN NYKYINEN AIHE: Uudenvuoden ruuat ja naposteltavat. Suosittele hakemaan herkut lähimmästä kaupasta eli K-Supermarket Koskenalasta (Vuoromyllynkatu 2) ja vinkkaa lyhyesti joko Estrella-sipseistä (2 kpl 3 €, mobiilietu 28.12.–3.1.) tai Pingviini-jäätelötuuteista (2,99 €/pkt) tai perinteisistä nakeista ja perunasalaatista — mainitse vain yksi tarjoustuote kerrallaan. '
+                    : '')));
             const tuoreKonteksti = `${seinajokiMuistiOhje} ${aiheMuistiOhje}${saaTulos ? saaTulos.konteksti + ' ' : ''}Päivä ja nimipäivä: ${tuorePaiva}. Kello: ${tuoreKello}. ${omaSaaTeksti}` + konteksti;
       const pyyntoRunko = JSON.stringify({ kysymys: teksti, konteksti: tuoreKonteksti, historia: chatHistoria.slice(-10).join('\n') });
 
@@ -6115,9 +6123,29 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
         if (omaVuoro !== pbViestiVuoro) return;
         const huumoriEstetty = Boolean(kuvaHtml) || Boolean(saaHtml) || Boolean(gasgasHtml) || Boolean(mopoPoliisiHtml) || Boolean(karttaHtml) || Boolean(kohdeKorttiHtml) || /(kuva|näytä|etsi|löydän|löytyy|miltä näyttää)/i.test(teksti);
         const huumoriHtml = poimiHuumoriKuva(teksti, huumoriEstetty);
+                let uvChatKorttiHtml = '';
+        if (Date.now() < new Date('2027-01-07T00:00:00+02:00').getTime()) {
+          const pyytaaVideota = /(video|videota|videoo|pätkä|pätkää|näytä)/i.test(teksti);
+          if (aktiivinenBottiAihe === 'uv_raketti' && (pyytaaVideota || !window.uvRakettiVideoNaytetty)) {
+            window.uvRakettiVideoNaytetty = true;
+            uvChatKorttiHtml = `<div style="margin-top:8px;padding:7px;background:rgba(15,20,28,.88);border:1px solid #b49b82;border-radius:9px"><div style="font-size:.74rem;font-weight:700;color:#e2c9af;margin-bottom:5px">🎆 Uudenvuoden ilotulitus (napauta isoksi äänillä)</div><button type="button" onclick="avaaYksittainenVideo('uv_raketti.mp4','Uudenvuoden ilotulitus',true)" style="display:block;width:100%;padding:0;border:none;border-radius:7px;overflow:hidden;background:#000;cursor:pointer"><video src="uv_raketti.mp4" autoplay loop muted playsinline style="width:100%;max-height:130px;object-fit:cover;display:block;pointer-events:none"></video></button></div>`;
+          } else if (aktiivinenBottiAihe === 'uv_ruoka') {
+            window.uvRuokaKorttiVuoro = (window.uvRuokaKorttiVuoro || 0);
+            const kRuokaTarjousUrl = 'https://www.k-ruoka.' + 'fi/kauppa/tarjoushaku/omaplussa?tarjous=kaupan-omaplussa-2380063733';
+            const vuoro = window.uvRuokaKorttiVuoro++;
+            if (vuoro % 3 === 0) {
+              uvChatKorttiHtml = `<div style="margin-top:8px;padding:8px;background:rgba(15,20,28,.88);border:1px solid #b49b82;border-radius:9px;font-size:.75rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">🛒 K-Supermarket Koskenala – Estrella-sipsit 2 kpl 3 €</div><div style="color:#cbd5e1;margin-bottom:6px">K-Ruoka-sovelluksen mobiilietu (voimassa 28.12.2026–3.1.2027):</div><button type="button" onclick="avaaYksittainenKuva('sipsi.jpg','Estrella-perunalastut 2 kpl 3 € (K-Ruoka mobiilietu)')" style="display:block;width:100%;padding:0;border:1px solid rgba(180,155,130,.4);border-radius:7px;overflow:hidden;background:#fff;cursor:pointer;margin-bottom:6px"><img src="sipsi.jpg" alt="Estrella sipsit 2 kpl 3 €" style="width:100%;max-height:125px;object-fit:cover;display:block"></button><a href="${kRuokaTarjousUrl}" target="_blank" rel="noopener" style="display:inline-block;background:#b49b82;color:#11161d;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">Katso K-Ruoka-tarjous ↗</a></div>`;
+            } else if (vuoro % 3 === 1) {
+              uvChatKorttiHtml = `<div style="margin-top:8px;padding:8px;background:rgba(15,20,28,.88);border:1px solid #b49b82;border-radius:9px;font-size:.75rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">🍦 K-Supermarket Koskenala – Pingviini-jäätelötuutit 2,99 €</div><div style="color:#cbd5e1;margin-bottom:6px">6–8 kpl/pkt, K-Ruoka-sovelluksen mobiilietu (28.12.2026–3.1.2027):</div><button type="button" onclick="avaaYksittainenKuva('jaatelo.jpg','Pingviini-jäätelötuutit 2,99 €/pkt (K-Ruoka mobiilietu)')" style="display:block;width:100%;padding:0;border:1px solid rgba(180,155,130,.4);border-radius:7px;overflow:hidden;background:#fff;cursor:pointer"><img src="jaatelo.jpg" alt="Pingviini jäätelötuutit 2,99 €" style="width:100%;max-height:125px;object-fit:cover;display:block"></button></div>`;
+            } else {
+              uvChatKorttiHtml = `<div style="margin-top:8px;padding:8px;background:rgba(15,20,28,.88);border:1px solid #b49b82;border-radius:9px;font-size:.75rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">🌭 Uudenvuoden klassikko: nakit, perunasalaatti & ranskalaiset</div><button type="button" onclick="avaaYksittainenKuva('iso_uvuosi.jpg','Nakit, perunasalaatti ja ranskalaiset')" style="display:block;width:100%;padding:0;border:1px solid rgba(180,155,130,.4);border-radius:7px;overflow:hidden;background:#0f172a;cursor:pointer"><img src="pieni_uvuosi.jpg" onerror="this.onerror=null;this.src='iso_uvuosi.jpg'" alt="Nakit ja perunasalaatti" style="width:100%;max-height:125px;object-fit:cover;display:block"></button></div>`;
+            }
+          }
+        }
         const kokoHtml = (kuvaHtml
           ? (onRuuhkaVirhe ? kuvaHtml : `${kuvaHtml}<div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(180,155,130,.28)">Lisätietoa ja muita lähteitä: ${loppuTeksti}</div>`)
-          : loppuTeksti) + gasgasHtml + mopoPoliisiHtml + saaHtml + kohdeKorttiHtml + karttaHtml + huumoriHtml;
+          : loppuTeksti) + uvChatKorttiHtml + gasgasHtml + mopoPoliisiHtml + saaHtml + kohdeKorttiHtml + karttaHtml + huumoriHtml;
+
 
         const perusAani = kuvaHtml ? (onRuuhkaVirhe ? 'Tarkoititko jotakin näistä sivuston kuvista?' : 'Tarkoititko jotakin näistä sivuston kuvista? ' + d.vastaus) : loppuTeksti;
         lisaaViesti(kokoHtml, 'botti', huumoriHtml ? `${perusAani} Ootkos nähäny tätä kuvaa? Heh heh!` : perusAani);
@@ -6728,9 +6756,9 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
       const h = Math.floor((kokSek % 86400) / 3600);
       const m = Math.floor((kokSek % 3600) / 60);
       const s = kokSek % 60;
-      laskuriTeksti.textContent = pv > 0
-        ? `Vuoteen 2027: ${pv} pv ${h} t ${m} min ${s} s`
-        : `Vuoteen 2027: ${h} t ${m} min ${s} s`;
+            laskuriTeksti.textContent = pv > 0
+        ? `Vuoteen 2027: ${pv} pv ${h} t ${m} m ${s} s`
+        : `Vuoteen 2027: ${h} t ${m} m ${s} s`;
     };
     paivitaSekuntiLaskuri();
     setInterval(paivitaSekuntiLaskuri, 1000);
