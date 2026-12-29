@@ -5833,9 +5833,33 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
     const onEnnuste = /(ennuste|huomenna|ylihuomenna|viikonlop|lähipäiv|tuleva|ensi viik)/i.test(korjattuTeksti);
     const sanat = (korjattuTeksti.match(/\b([a-zåäöA-ZÅÄÖ\-]{3,28})\b/g) || []).reverse();
     const ohitaSanat = ['sää', 'säät', 'säätä', 'säästä', 'lämpö', 'lämpötila', 'aste', 'asteita', 'astetta', 'pakkas', 'pakkasta', 'lunta', 'lumi', 'räntä', 'räntää', 'sataa', 'sade', 'aurinko', 'paistaa', 'tuuli', 'tuulee', 'liukas', 'liukasta', 'jää', 'jäätä', 'ajokeli', 'ennuste', 'ennusteen', 'tänään', 'huomenna', 'ylihuomenna', 'viikonloppu', 'viikonloppuna', 'lähipäivinä', 'onko', 'paljonko', 'mikä', 'mitä', 'millainen', 'millanen', 'minkälainen', 'hyvä', 'hyvää', 'huono', 'huonoa', 'kiva', 'kaunis', 'kylmä', 'lämmin', 'tuleeko', 'tuleekohan', 'sataako', 'paistaako', 'seinäjoella', 'seinäjoen', 'seinäjoelle', 'seinäjoki', 'piirillä', 'piirin', 'kyrkösjärvellä', 'suomessa', 'nyt', 'vielä', 'vai', 'tai', 'ja', 'on', 'se', 'missä', 'koska', 'kuinka', 'entä', 'entäs', 'miltä', 'näyttää', 'siellä', 'sielä', 'täällä', 'täälä', 'tuolla', 'tuala', 'sinne', 'tänne', 'keli', 'keliä', 'olosuhde', 'olosuhteet'];
-        let kohdeNimi = 'Seinäjoki';
-    let lat = 62.7903, lon = 22.8403;
-    const onSeinajoki = /(seinäjo|piirillä|piirin|kyrkösjärv)/i.test(korjattuTeksti);
+            const suoraPaikat = [
+      { ehto: /espoo/i, nimi: 'Espoo', lat: 60.2055, lon: 24.6559 },
+      { ehto: /helsing|helsink/i, nimi: 'Helsinki', lat: 60.1699, lon: 24.9384 },
+      { ehto: /vantaa/i, nimi: 'Vantaa', lat: 60.2934, lon: 25.0378 },
+      { ehto: /tampere/i, nimi: 'Tampere', lat: 61.4978, lon: 23.7610 },
+      { ehto: /turku|turus/i, nimi: 'Turku', lat: 60.4518, lon: 22.2666 },
+      { ehto: /oulu/i, nimi: 'Oulu', lat: 65.0121, lon: 25.4651 },
+      { ehto: /jyväskyl/i, nimi: 'Jyväskylä', lat: 62.2426, lon: 25.7473 },
+      { ehto: /kuopio/i, nimi: 'Kuopio', lat: 62.8924, lon: 27.6770 },
+      { ehto: /lahti|lahde/i, nimi: 'Lahti', lat: 60.9827, lon: 25.6612 },
+      { ehto: /vaasa/i, nimi: 'Vaasa', lat: 63.0951, lon: 21.6165 },
+      { ehto: /kokkola/i, nimi: 'Kokkola', lat: 63.8385, lon: 23.1307 },
+      { ehto: /lapua/i, nimi: 'Lapua', lat: 62.9693, lon: 23.0088 },
+      { ehto: /ilmajo/i, nimi: 'Ilmajoki', lat: 62.7324, lon: 22.5724 },
+      { ehto: /kurik/i, nimi: 'Kurikka', lat: 62.6168, lon: 22.4024 },
+      { ehto: /kauhav/i, nimi: 'Kauhava', lat: 63.1016, lon: 23.0637 },
+      { ehto: /alavu/i, nimi: 'Alavus', lat: 62.5862, lon: 23.6184 },
+      { ehto: /kuortan/i, nimi: 'Kuortane', lat: 62.8056, lon: 23.5061 },
+      { ehto: /kauhajo/i, nimi: 'Kauhajoki', lat: 62.4317, lon: 22.1794 },
+      { ehto: /jalasjärv/i, nimi: 'Jalasjärvi', lat: 62.4906, lon: 22.7592 },
+      { ehto: /ähtär/i, nimi: 'Ähtäri', lat: 62.5503, lon: 24.0695 }
+    ];
+    const suoraOsuma = suoraPaikat.find(p => p.ehto.test(korjattuTeksti));
+    let kohdeNimi = suoraOsuma ? suoraOsuma.nimi : 'Seinäjoki';
+    let lat = suoraOsuma ? suoraOsuma.lat : 62.7903;
+    let lon = suoraOsuma ? suoraOsuma.lon : 22.8403;
+    const onSeinajoki = !suoraOsuma && /(seinäjo|piirillä|piirin|kyrkösjärv)/i.test(korjattuTeksti);
     if (onSeinajoki) { window.viimeSaaPaikka = null; window.odottaaSaaTarkennusta = false; }
     let loydettyKunta = '';
     if (!onSeinajoki && window.kunnatSanakirja) {
