@@ -5691,10 +5691,18 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
   }
 
 
-            let pbViestiVuoro = 0;
+                        let pbViestiVuoro = 0;
    lomake.addEventListener('submit', () => {
      pbViestiVuoro++;
-     if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch (e) {}
+     if (puhePaalla && 'speechSynthesis' in window) {
+       try {
+         window.speechSynthesis.cancel();
+         const heratys = new SpeechSynthesisUtterance(' ');
+         heratys.lang = 'fi-FI';
+         heratys.volume = 0;
+         window.speechSynthesis.speak(heratys);
+       } catch (e) {}
+     }
      const kupla = document.getElementById('pbPuhekupla');
      if (kupla) kupla.style.display = 'none';
    }, true);
