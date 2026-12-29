@@ -5089,8 +5089,23 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
     div.className = 'pb-m ' + (kuka === 'mina' ? 'pb-mina' : 'pb-botti');
     div.innerHTML = html;
     viestit.appendChild(div);
-    if (kuka === 'botti' && div.offsetHeight > viestit.clientHeight * 0.72) {
+        if (kuka === 'botti' && div.offsetHeight > viestit.clientHeight * 0.72) {
       div.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      let kayttajaKoski = false;
+      const pysayta = () => { kayttajaKoski = true; };
+      viestit.addEventListener('pointerdown', pysayta, { once: true, passive: true });
+      viestit.addEventListener('wheel', pysayta, { once: true, passive: true });
+      viestit.addEventListener('touchstart', pysayta, { once: true, passive: true });
+      setTimeout(() => {
+        if (kayttajaKoski) return;
+        const loppuY = viestit.scrollHeight - viestit.clientHeight;
+        const liuku = () => {
+          if (kayttajaKoski || viestit.scrollTop >= loppuY - 2) return;
+          viestit.scrollTop += 1.2;
+          requestAnimationFrame(liuku);
+        };
+        requestAnimationFrame(liuku);
+      }, 2400);
     } else {
       viestit.scrollTop = viestit.scrollHeight;
     }
@@ -5819,9 +5834,11 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
     if (/(kaasuti|suuti|gasgas|gas\s*gas|gassu|enduro|enska|ktm|kotari|husqvarna|husse|neula|mäntä|sylinteri|2t-öljy|osake|osakke|kurssi|pörssi|lätkä|jääkiek)/i.test(teksti)) {
       return null;
     }
-            const onAikaJatkoSaa = (Date.now() - (window.viimeSaaAika || 0) < 180000) && /^(?:entä|entäs|mites|miten|no|ja)?\s*(?:huomenna|ylihuomenna|tänään|viikonloppu\w*|maanantai\w*|tiistai\w*|keskiviik\w*|torstai\w*|perjantai\w*|lauantai\w*|sunnuntai\w*)[!.?]*$/i.test(teksti.trim());
+                const tuoreSaaKetju = (Date.now() - (window.viimeSaaAika || 0)) < 180000;
+    const onAikaJatkoSaa = tuoreSaaKetju && /^(?:entä|entäs|mites|miten|no|ja)?\s*(?:huomenna|ylihuomenna|tänään|viikonloppu\w*|maanantai\w*|tiistai\w*|keskiviik\w*|torstai\w*|perjantai\w*|lauantai\w*|sunnuntai\w*)[!.?]*$/i.test(teksti.trim());
+    const onPaikkaJatkoSaa = tuoreSaaKetju && /^(?:entä|entäs|mites|miten|no|ja)\s+[a-zåäöA-ZÅÄÖ\-]{3,28}[!.?]*$/i.test(teksti.trim());
     const onTarkennusSaa = window.odottaaSaaTarkennusta && /^(?:tarkoitin|tarkootin|ei\s+vaan|siis)?\s*[a-zåäöA-ZÅÄÖ\-]{3,28}[!.?]*$/i.test(teksti.trim());
-    if (!onAikaJatkoSaa && !onTarkennusSaa && !/(sää|säät|lämpö|aste|pakkas|lunta|lumi|räntä|räntää|sataa|sade|vettä|vetta|aurinko|paistaa|tuuli|tuule|liukas|jää|ajokeli|ennuste|keli|kelit|keliä)/i.test(teksti)) {
+    if (!onAikaJatkoSaa && !onPaikkaJatkoSaa && !onTarkennusSaa && !/(sää|säät|lämpö|aste|pakkas|lunta|lumi|räntä|räntää|sataa|sade|vettä|vetta|aurinko|paistaa|tuuli|tuule|liukas|jää|ajokeli|ennuste|keli|kelit|keliä)/i.test(teksti)) {
       window.odottaaSaaTarkennusta = false;
       return null;
     }
