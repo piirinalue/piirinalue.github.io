@@ -5054,11 +5054,21 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
 
 
 
-  function puhu(teksti) {
+    function puhu(teksti) {
     if (!puhePaalla || !('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
-      const puhdas = teksti.replace(/<[^>]+>/g, '').replace(/[*_#`~]/g, '').replace(/[🤖🔊🔇🏛️🐿️🎭🛒🎸😂”„"–]/g, ' ').replace(/portahat/gi, 'portaat');
+      const puhdas = teksti
+        .replace(/\[[^\]]*\]/g, '')
+        .replace(/<[^>]+>/g, '')
+        .replace(/[*_#`~]/g, '')
+        .replace(/(\d+)[,.](\d{2})\s*€/g, '$1 euroa $2 senttiä')
+        .replace(/(\d+)\s*€/g, '$1 euroa')
+        .replace(/\bkpl\b/gi, 'kappaletta')
+        .replace(/\bpkt\b/gi, 'paketti')
+        .replace(/deekarikymmentäyhdeksän/gi, 'yhdeksänkymmentäyhdeksän senttiä')
+        .replace(/[🤖🔊🔇🏛️🐿️🎭🛒🎸😂”„"–]/g, ' ')
+        .replace(/portahat/gi, 'portaat');
       const u = new SpeechSynthesisUtterance(puhdas);
       u.lang = 'fi-FI';
       u.rate = 1.0;
@@ -5525,9 +5535,9 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
 
               const BOTTIPOLKU = 'https://' + 'piiri-botti.markus-pellonpaa.workers' + '.dev/';
   const chatHistoria = [];
-  function etsiSivustonKuvat(teksti) {
+    function etsiSivustonKuvat(teksti) {
     if (typeof galleriat !== 'object' || !galleriat) return [];
-        const turhat = ['mikä', 'missä', 'kuva', 'kuvia', 'kuvaa', 'hieno', 'jossa', 'joissa', 'joka', 'jotka', 'onko', 'mistä', 'tämä', 'tuota', 'näytä', 'etsi', 'löytyykö', 'löytyy', 'miltä', 'näyttää', 'haluan', 'nähdä', 'piirin', 'seinäjoen'];
+        const turhat = Array.of('mikä', 'missä', 'kuva', 'kuvia', 'kuvaa', 'hieno', 'jossa', 'joissa', 'joka', 'jotka', 'onko', 'mistä', 'tämä', 'tuota', 'näytä', 'etsi', 'löytyykö', 'löytyy', 'miltä', 'näyttää', 'haluan', 'nähdä', 'piirin', 'seinäjoen', 'tarjous', 'tarjoukset', 'tarjouksia', 'sipsi', 'sipsit', 'jäätelö', 'ruoka', 'raketti');
     const sanat = teksti.toLowerCase().replace(/[^a-zåäö0-9\s]/gi, '').split(/\s+/).filter(s => s.length >= 4 && !turhat.includes(s));
     if (!sanat.length) return [];
     const sallitut = ['piirintie11', 'piirintieIlta', 'ymparisto', 'ymparistoIlta', 'joulunavaus2026', 'sairaalamuseo', 'seurala', 'nukketeatteri', 'piirikehittyy', 'verstas', 'tekoaly', 'kapalikko', 'oravapolku', 'luontopolku', 'esteeton', 'talvireitti'];
@@ -5799,11 +5809,14 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
     if (/(kaasuti|suuti|gasgas|gas\s*gas|gassu|enduro|enska|ktm|kotari|husqvarna|husse|neula|mäntä|sylinteri|2t-öljy|osake|osakke|kurssi|pörssi|lätkä|jääkiek)/i.test(teksti)) {
       return null;
     }
-    if (!/(sää|säät|lämpö|aste|pakkas|lunta|lumi|räntä|räntää|sataa|sade|aurinko|paistaa|tuuli|tuule|liukas|jää|ajokeli|ennuste|keli|kelit|keliä)/i.test(teksti)) {
+        const onTarkennusSaa = window.odottaaSaaTarkennusta && /^(?:tarkoitin|tarkootin|ei\s+vaan|siis)?\s*[a-zåäöA-ZÅÄÖ\-]{3,28}[!.?]*$/i.test(teksti.trim());
+    if (!onTarkennusSaa && !/(sää|säät|lämpö|aste|pakkas|lunta|lumi|räntä|räntää|sataa|sade|aurinko|paistaa|tuuli|tuule|liukas|jää|ajokeli|ennuste|keli|kelit|keliä)/i.test(teksti)) {
+      window.odottaaSaaTarkennusta = false;
       return null;
     }
-    const onEnnuste = /(ennuste|huomenna|ylihuomenna|viikonlop|lähipäiv|tuleva|ensi viik)/i.test(teksti);
-    const sanat = (teksti.match(/\b([a-zåäöA-ZÅÄÖ\-]{3,28})\b/g) || []).reverse();
+    const korjattuTeksti = teksti.replace(/\bepsoo/gi, 'Espoo').replace(/\bseinäjk/gi, 'Seinäjoki').replace(/\btampeer/gi, 'Tampere');
+    const onEnnuste = /(ennuste|huomenna|ylihuomenna|viikonlop|lähipäiv|tuleva|ensi viik)/i.test(korjattuTeksti);
+    const sanat = (korjattuTeksti.match(/\b([a-zåäöA-ZÅÄÖ\-]{3,28})\b/g) || []).reverse();
     const ohitaSanat = ['sää', 'säät', 'säätä', 'säästä', 'lämpö', 'lämpötila', 'aste', 'asteita', 'astetta', 'pakkas', 'pakkasta', 'lunta', 'lumi', 'räntä', 'räntää', 'sataa', 'sade', 'aurinko', 'paistaa', 'tuuli', 'tuulee', 'liukas', 'liukasta', 'jää', 'jäätä', 'ajokeli', 'ennuste', 'ennusteen', 'tänään', 'huomenna', 'ylihuomenna', 'viikonloppu', 'viikonloppuna', 'lähipäivinä', 'onko', 'paljonko', 'mikä', 'mitä', 'millainen', 'millanen', 'minkälainen', 'hyvä', 'hyvää', 'huono', 'huonoa', 'kiva', 'kaunis', 'kylmä', 'lämmin', 'tuleeko', 'tuleekohan', 'sataako', 'paistaako', 'seinäjoella', 'seinäjoen', 'seinäjoelle', 'seinäjoki', 'piirillä', 'piirin', 'kyrkösjärvellä', 'suomessa', 'nyt', 'vielä', 'vai', 'tai', 'ja', 'on', 'se', 'missä', 'koska', 'kuinka', 'entä', 'entäs', 'miltä', 'näyttää', 'siellä', 'sielä', 'täällä', 'täälä', 'tuolla', 'tuala', 'sinne', 'tänne', 'keli', 'keliä', 'olosuhde', 'olosuhteet'];
     if (!window.kunnatSanakirja) {
       try {
@@ -5811,16 +5824,16 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
         if (kRes.ok) window.kunnatSanakirja = await kRes.json();
       } catch (e) {}
     }
-    let kohdeNimi = 'Seinäjoki';
+        let kohdeNimi = 'Seinäjoki';
     let lat = 62.7903, lon = 22.8403;
-    const onSeinajoki = /(seinäjo|piirillä|piirin|kyrkösjärv)/i.test(teksti);
-    if (onSeinajoki) window.viimeSaaPaikka = null;
+    const onSeinajoki = /(seinäjo|piirillä|piirin|kyrkösjärv)/i.test(korjattuTeksti);
+    if (onSeinajoki) { window.viimeSaaPaikka = null; window.odottaaSaaTarkennusta = false; }
     let loydettyKunta = '';
     if (!onSeinajoki && window.kunnatSanakirja) {
       const avaimet = Object.keys(window.kunnatSanakirja).sort((a, b) => b.length - a.length);
       for (const s of sanat) {
         const ps = s.toLowerCase();
-        if (ohitaSanat.includes(ps)) continue;
+        if (ohitaSanat.includes(ps) || /^(tarkoitin|tarkootin|vaan|siis)$/i.test(ps)) continue;
         const osuma = avaimet.find(av => ps.startsWith(av));
         if (osuma) {
           loydettyKunta = window.kunnatSanakirja[osuma];
@@ -5828,7 +5841,9 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
         }
       }
     }
-    const ehdokas = onSeinajoki ? null : (loydettyKunta || sanat.find(s => !ohitaSanat.includes(s.toLowerCase())));
+    const ehdokas = onSeinajoki ? null : (loydettyKunta || sanat.find(s => !ohitaSanat.includes(s.toLowerCase()) && !/^(tarkoitin|tarkootin|vaan|siis)$/i.test(s)));
+    window.odottaaSaaTarkennusta = Boolean(ehdokas && !loydettyKunta);
+    if (loydettyKunta) window.odottaaSaaTarkennusta = false;
     if (!onSeinajoki && !ehdokas && window.viimeSaaPaikka) {
       kohdeNimi = window.viimeSaaPaikka.nimi;
       lat = window.viimeSaaPaikka.lat;
@@ -6138,17 +6153,26 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
             window.uvRakettiVideoNaytetty = true;
             uvChatKorttiHtml = `<div style="margin-top:8px;padding:7px;background:rgba(15,20,28,.88);border:1px solid #b49b82;border-radius:9px"><div style="font-size:.74rem;font-weight:700;color:#e2c9af;margin-bottom:5px">🎆 Uudenvuoden ilotulitus (napauta isoksi äänillä)</div><button type="button" onclick="avaaYksittainenVideo('uv_raketti.mp4','Uudenvuoden ilotulitus',true)" style="display:block;width:100%;padding:0;border:none;border-radius:7px;overflow:hidden;background:#000;cursor:pointer"><video src="uv_raketti.mp4" autoplay loop muted playsinline style="width:100%;max-height:130px;object-fit:cover;display:block;pointer-events:none"></video></button></div>`;
           } else if (aktiivinenBottiAihe === 'uv_ruoka') {
-            window.uvRuokaKorttiVuoro = (window.uvRuokaKorttiVuoro || 0);
-            const kRuokaTarjousUrl = 'https://www.k-ruoka.' + 'fi/kauppa/tarjoushaku/omaplussa?tarjous=kaupan-omaplussa-2380063733';
-            const vuoro = window.uvRuokaKorttiVuoro++;
-            if (vuoro % 3 === 0) {
-              uvChatKorttiHtml = `<div style="margin-top:8px;padding:8px;background:rgba(15,20,28,.88);border:1px solid #b49b82;border-radius:9px;font-size:.75rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">🛒 K-Supermarket Koskenala – Estrella-sipsit 2 kpl 3 €</div><div style="color:#cbd5e1;margin-bottom:6px">K-Ruoka-sovelluksen mobiilietu (voimassa 28.12.2026–3.1.2027):</div><button type="button" onclick="avaaYksittainenKuva('sipsi.jpg','Estrella-perunalastut 2 kpl 3 € (K-Ruoka mobiilietu)')" style="display:block;width:100%;padding:0;border:1px solid rgba(180,155,130,.4);border-radius:7px;overflow:hidden;background:#fff;cursor:pointer;margin-bottom:6px"><img src="sipsi.jpg" alt="Estrella sipsit 2 kpl 3 €" style="width:100%;max-height:125px;object-fit:cover;display:block"></button><a href="${kRuokaTarjousUrl}" target="_blank" rel="noopener" style="display:inline-block;background:#b49b82;color:#11161d;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">Katso K-Ruoka-tarjous ↗</a></div>`;
-            } else if (vuoro % 3 === 1) {
-              uvChatKorttiHtml = `<div style="margin-top:8px;padding:8px;background:rgba(15,20,28,.88);border:1px solid #b49b82;border-radius:9px;font-size:.75rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">🍦 K-Supermarket Koskenala – Pingviini-jäätelötuutit 2,99 €</div><div style="color:#cbd5e1;margin-bottom:6px">6–8 kpl/pkt, K-Ruoka-sovelluksen mobiilietu (28.12.2026–3.1.2027):</div><button type="button" onclick="avaaYksittainenKuva('jaatelo.jpg','Pingviini-jäätelötuutit 2,99 €/pkt (K-Ruoka mobiilietu)')" style="display:block;width:100%;padding:0;border:1px solid rgba(180,155,130,.4);border-radius:7px;overflow:hidden;background:#fff;cursor:pointer"><img src="jaatelo.jpg" alt="Pingviini jäätelötuutit 2,99 €" style="width:100%;max-height:125px;object-fit:cover;display:block"></button></div>`;
-            } else {
-              uvChatKorttiHtml = `<div style="margin-top:8px;padding:8px;background:rgba(15,20,28,.88);border:1px solid #b49b82;border-radius:9px;font-size:.75rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">🌭 Uudenvuoden klassikko: nakit, perunasalaatti & ranskalaiset</div><button type="button" onclick="avaaYksittainenKuva('iso_uvuosi.jpg','Nakit, perunasalaatti ja ranskalaiset')" style="display:block;width:100%;padding:0;border:1px solid rgba(180,155,130,.4);border-radius:7px;overflow:hidden;background:#0f172a;cursor:pointer"><img src="pieni_uvuosi.jpg" onerror="this.onerror=null;this.src='iso_uvuosi.jpg'" alt="Nakit ja perunasalaatti" style="width:100%;max-height:125px;object-fit:cover;display:block"></button></div>`;
+                        const nytAika = Date.now();
+            const sipsiVoimassa = nytAika < new Date('2027-01-01T00:00:00+02:00').getTime();
+            const jaateloVoimassa = nytAika < new Date('2027-01-04T00:00:00+02:00').getTime();
+            const yleinenTarjousUrl = 'https://www.k-ruoka.' + 'fi/kauppa/tarjoushaku';
+            const omaPlussaUrl = 'https://www.k-ruoka.' + 'fi/kauppa/tarjoushaku/omaplussa?tarjous=kaupan-omaplussa-2380063733';
+            const korttiLista = Array.of();
+            if (sipsiVoimassa) {
+              korttiLista.push(`<div style="margin-top:8px;padding:8px;background:rgba(15,20,28,.88);border:1px solid #b49b82;border-radius:9px;font-size:.75rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">🛒 K-Supermarket Koskenala – Estrella-sipsit 2 kpl 3 €</div><div style="color:#cbd5e1;margin-bottom:6px">K-Ruoka-sovelluksen mobiilietu (voimassa 31.12.2026 asti):</div><button type="button" onclick="avaaYksittainenKuva('sipsi.jpg','Estrella-perunalastut 2 kpl 3 € (voimassa 31.12.2026 asti)')" style="display:block;width:100%;padding:0;border:1px solid rgba(180,155,130,.4);border-radius:7px;overflow:hidden;background:#fff;cursor:pointer;margin-bottom:6px"><img src="sipsi.jpg" alt="Estrella sipsit 2 kpl 3 €" style="width:100%;max-height:125px;object-fit:cover;display:block"></button><a href="${omaPlussaUrl}" target="_blank" rel="noopener" style="display:inline-block;background:#b49b82;color:#11161d;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">Katso K-Ruoka-tarjous ↗</a></div>`);
             }
+            if (jaateloVoimassa) {
+              korttiLista.push(`<div style="margin-top:8px;padding:8px;background:rgba(15,20,28,.88);border:1px solid #b49b82;border-radius:9px;font-size:.75rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">🍦 K-Supermarket Koskenala – Pingviini-jäätelötuutit 2,99 €</div><div style="color:#cbd5e1;margin-bottom:6px">6–8 kpl/pkt, K-Ruoka-sovelluksen mobiilietu (voimassa 3.1.2027 asti):</div><button type="button" onclick="avaaYksittainenKuva('jaatelo.jpg','Pingviini-jäätelötuutit 2,99 €/pkt (voimassa 3.1.2027 asti)')" style="display:block;width:100%;padding:0;border:1px solid rgba(180,155,130,.4);border-radius:7px;overflow:hidden;background:#fff;cursor:pointer;margin-bottom:6px"><img src="jaatelo.jpg" alt="Pingviini jäätelötuutit 2,99 €" style="width:100%;max-height:125px;object-fit:cover;display:block"></button><a href="${yleinenTarjousUrl}" target="_blank" rel="noopener" style="display:inline-block;background:#b49b82;color:#11161d;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">Kaikki K-Ruoka-tarjoukset ↗</a></div>`);
+            }
+            korttiLista.push(`<div style="margin-top:8px;padding:8px;background:rgba(15,20,28,.88);border:1px solid #b49b82;border-radius:9px;font-size:.75rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">🌭 Uudenvuoden klassikko: nakit, perunasalaatti & ranskalaiset</div><button type="button" onclick="avaaYksittainenKuva('iso_uvuosi.jpg','Nakit, perunasalaatti ja ranskalaiset')" style="display:block;width:100%;padding:0;border:1px solid rgba(180,155,130,.4);border-radius:7px;overflow:hidden;background:#0f172a;cursor:pointer;margin-bottom:6px"><img src="pieni_uvuosi.jpg" onerror="this.onerror=null;this.src='iso_uvuosi.jpg'" alt="Nakit ja perunasalaatti" style="width:100%;max-height:125px;object-fit:cover;display:block"></button><a href="${yleinenTarjousUrl}" target="_blank" rel="noopener" style="display:inline-block;background:#b49b82;color:#11161d;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">K-Ruoka tarjoushaku ↗</a></div>`);
+                        window.uvRuokaKorttiVuoro = (window.uvRuokaKorttiVuoro || 0);
+            uvChatKorttiHtml = korttiLista[window.uvRuokaKorttiVuoro % korttiLista.length];
+            window.uvRuokaKorttiVuoro++;
           }
+        } else if (/(tarjou|alennu|mobiilietu|plussa)/i.test(teksti)) {
+          const yleinenTarjousUrl = 'https://www.k-ruoka.' + 'fi/kauppa/tarjoushaku';
+          uvChatKorttiHtml = `<div style="margin-top:8px;padding:8px;background:rgba(15,20,28,.88);border:1px solid #b49b82;border-radius:9px;font-size:.75rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">🛒 K-Supermarket Koskenala – Ajankohtaiset edut</div><div style="color:#cbd5e1;margin-bottom:6px">Katso tämän viikon tarjoukset ja OmaPlussa-edut suoraan K-Ruoka-palvelusta:</div><a href="${yleinenTarjousUrl}" target="_blank" rel="noopener" style="display:inline-block;background:#b49b82;color:#11161d;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">Avaa K-Ruoka tarjoushaku ↗</a></div>`;
         }
         const kokoHtml = (kuvaHtml
           ? (onRuuhkaVirhe ? kuvaHtml : `${kuvaHtml}<div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(180,155,130,.28)">Lisätietoa ja muita lähteitä: ${loppuTeksti}</div>`)
