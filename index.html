@@ -5096,16 +5096,18 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
       viestit.addEventListener('pointerdown', pysayta, { once: true, passive: true });
       viestit.addEventListener('wheel', pysayta, { once: true, passive: true });
       viestit.addEventListener('touchstart', pysayta, { once: true, passive: true });
-      setTimeout(() => {
+            setTimeout(() => {
         if (kayttajaKoski) return;
         const loppuY = viestit.scrollHeight - viestit.clientHeight;
+        let tarkkaTop = viestit.scrollTop;
         const liuku = () => {
           if (kayttajaKoski || viestit.scrollTop >= loppuY - 2) return;
-          viestit.scrollTop += 1.2;
+          tarkkaTop += 0.45;
+          viestit.scrollTop = tarkkaTop;
           requestAnimationFrame(liuku);
         };
         requestAnimationFrame(liuku);
-      }, 2400);
+      }, 3600);
     } else {
       viestit.scrollTop = viestit.scrollHeight;
     }
@@ -6237,12 +6239,15 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
           const yleinenTarjousUrl = 'https://www.k-ruoka.' + 'fi/kauppa/tarjoushaku';
           uvChatKorttiHtml = `<div style="margin-top:8px;padding:8px;background:rgba(15,20,28,.88);border:1px solid #b49b82;border-radius:9px;font-size:.75rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">🛒 K-Supermarket Koskenala – Ajankohtaiset edut</div><div style="color:#cbd5e1;margin-bottom:6px">Katso tämän viikon tarjoukset ja OmaPlussa-edut suoraan K-Ruoka-palvelusta:</div><a href="${yleinenTarjousUrl}" target="_blank" rel="noopener" style="display:inline-block;background:#b49b82;color:#11161d;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">Avaa K-Ruoka tarjoushaku ↗</a></div>`;
         }
+                const siistiLoppu = (onRuuhkaVirhe && uvChatKorttiHtml)
+          ? (aktiivinenBottiAihe === 'uv_raketti'
+              ? 'No tottakai mulla on! Tästä alta pääset kattelemmaan ilotulitusvideota.'
+              : 'No nythän sattu sopivasti! Kurkkaappa tuosta alta K-Supermarket Koskenalan herkut.')
+          : loppuTeksti;
         const kokoHtml = (kuvaHtml
-          ? (onRuuhkaVirhe ? kuvaHtml : `${kuvaHtml}<div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(180,155,130,.28)">Lisätietoa ja muita lähteitä: ${loppuTeksti}</div>`)
-          : loppuTeksti) + uvChatKorttiHtml + gasgasHtml + mopoPoliisiHtml + saaHtml + kohdeKorttiHtml + karttaHtml + huumoriHtml;
-
-
-        const perusAani = kuvaHtml ? (onRuuhkaVirhe ? 'Tarkoititko jotakin näistä sivuston kuvista?' : 'Tarkoititko jotakin näistä sivuston kuvista? ' + d.vastaus) : loppuTeksti;
+          ? (onRuuhkaVirhe ? kuvaHtml : `${kuvaHtml}<div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(180,155,130,.28)">Lisätietoa ja muita lähteitä: ${siistiLoppu}</div>`)
+          : siistiLoppu) + uvChatKorttiHtml + gasgasHtml + mopoPoliisiHtml + saaHtml + kohdeKorttiHtml + karttaHtml + huumoriHtml;
+        const perusAani = kuvaHtml ? (onRuuhkaVirhe ? 'Tarkoititko jotakin näistä sivuston kuvista?' : 'Tarkoititko jotakin näistä sivuston kuvista? ' + d.vastaus) : siistiLoppu;
         lisaaViesti(kokoHtml, 'botti', huumoriHtml ? `${perusAani} Ootkos nähäny tätä kuvaa? Heh heh!` : perusAani);
         return;
       }
