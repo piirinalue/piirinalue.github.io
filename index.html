@@ -5367,7 +5367,7 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
     }, kestoMs);
   }
 
-      window.onkoMuuAaniKaynnissa = function() {
+    window.onkoMuuAaniKaynnissa = function() {
     if (window.kierrosAktiivinen) return true;
     const visaAuki = document.getElementById('visaAaniKytkin') !== null;
     if (visaAuki) return true;
@@ -5375,7 +5375,7 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
     if (opasSoitin && !opasSoitin.paused && !opasSoitin.ended) return true;
     const muutAudiot = Array.from(document.querySelectorAll('audio')).some(a => !a.paused && !a.ended);
     if (muutAudiot) return true;
-    if (window.kuusiAudioAktiivinen) return true;
+    if (window.kuusiAudioAktiivinen || window.rakettiAudioAktiivinen) return true;
     if (('speechSynthesis' in window) && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) return true;
     return false;
   };
@@ -6312,108 +6312,104 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
   const nappi = document.getElementById('piiriBottiNappi');
   const ikkuna = document.getElementById('piiriBottiIkkuna');
   const pbPaa = document.getElementById('pbPaa');
-  const pbAntenni = document.getElementById('pbAntenni');
   const mykistaBtn = document.getElementById('pbMykista');
   const piilotaBtn = document.getElementById('pbPiilotaKuva');
   const pbLomake = document.getElementById('pbLomake');
   const etusivu = document.getElementById('etusivuNakyma');
   if (!nappi || !pbPaa) return;
-
   const MIN_VALI_MS = 45000;
-  let jouluAaniPaalla = true;
-  let jouluPiilotettu = false;
-  let jouluKuplaAjastin = null;
-  let jouluAudioCtx = null;
-  let bottiAudio = null;
-  let kuusiAudio = null;
+  let uvAaniPaalla = true;
+  let uvPiilotettu = false;
+  let uvKuplaAjastin = null;
+  let uvAudioCtx = null;
+  let rakettiAudio = null;
+  let rakettiFadeAjastin = null;
   let kayttajaKlikannut = navigator.userActivation ? navigator.userActivation.hasBeenActive : false;
   let viimeToimintoMs = Date.now();
-
   ['pointerdown', 'keydown', 'touchstart'].forEach(ev => {
     window.addEventListener(ev, () => {
       kayttajaKlikannut = true;
-      if (jouluAudioCtx && jouluAudioCtx.state === 'suspended') {
-        jouluAudioCtx.resume().catch(() => {});
+      if (uvAudioCtx && uvAudioCtx.state === 'suspended') {
+        uvAudioCtx.resume().catch(() => {});
       }
     }, { once: true, passive: true });
   });
-
   function pysaytaBiisit() {
-    if (bottiAudio) {
-      try { bottiAudio.pause(); bottiAudio.currentTime = 0; } catch (e) {}
-    }
-    if (kuusiAudio) {
-      try { kuusiAudio.pause(); kuusiAudio.currentTime = 0; } catch (e) {}
+    clearInterval(rakettiFadeAjastin);
+    window.rakettiAudioAktiivinen = false;
+    if (rakettiAudio) {
+      try { rakettiAudio.pause(); rakettiAudio.currentTime = 0; } catch (e) {}
     }
   }
-
-  function hiljennaJoulu(nollaaAjastin = true) {
-    clearTimeout(jouluKuplaAjastin);
+  function hiljennaUv(nollaaAjastin = true) {
+    clearTimeout(uvKuplaAjastin);
     const kupla = document.getElementById('pbPuhekupla');
     if (kupla && kupla.dataset.joulu === '1') {
       kupla.style.display = 'none';
       delete kupla.dataset.joulu;
     }
-    if (jouluAudioCtx) {
-      try { jouluAudioCtx.close(); } catch (e) {}
-      jouluAudioCtx = null;
+    if (uvAudioCtx) {
+      try { uvAudioCtx.close(); } catch (e) {}
+      uvAudioCtx = null;
     }
     pysaytaBiisit();
     if (nollaaAjastin) viimeToimintoMs = Date.now();
   }
-
-  nappi.addEventListener('click', () => hiljennaJoulu(true), true);
-  if (pbLomake) pbLomake.addEventListener('submit', () => hiljennaJoulu(true), true);
+  nappi.addEventListener('click', () => hiljennaUv(true), true);
+  if (pbLomake) pbLomake.addEventListener('submit', () => hiljennaUv(true), true);
   if (mykistaBtn) {
     mykistaBtn.addEventListener('click', () => {
       setTimeout(() => {
-        jouluAaniPaalla = (mykistaBtn.textContent || '').includes('🔊');
-        if (!jouluAaniPaalla) hiljennaJoulu(false);
+        uvAaniPaalla = (mykistaBtn.textContent || '').includes('🔊');
+        if (!uvAaniPaalla) hiljennaUv(false);
       }, 25);
     });
   }
   if (piilotaBtn) {
     piilotaBtn.addEventListener('click', () => {
-      jouluPiilotettu = true;
-      hiljennaJoulu(false);
+      uvPiilotettu = true;
+      hiljennaUv(false);
     });
   }
-
   const svgNs = pbPaa.namespaceURI;
   const teeSvg = (tagi, attr) => {
     const el = document.createElementNS(svgNs, tagi);
     Object.entries(attr).forEach(([k, v]) => el.setAttribute(k, v));
     return el;
   };
-
-  const antenniViiva = pbPaa.querySelector('line[y2="8"]');
-  if (antenniViiva) antenniViiva.style.display = 'none';
-  if (pbAntenni) pbAntenni.style.display = 'none';
   const vanhaLakki = document.getElementById('pbTonttulakki');
   if (vanhaLakki) vanhaLakki.remove();
-  const lakki = teeSvg('g', { id: 'pbTonttulakki' });
-  lakki.appendChild(teeSvg('path', {
-    d: 'M 19 25 Q 48 -14 82 14 Q 88 19 90 25 Q 74 22 68 18 Q 48 16 21 25 Z',
-    fill: '#dc2626', stroke: '#991b1b', 'stroke-width': '1.8', 'stroke-linejoin': 'round'
+  const vanhatSuojat = document.getElementById('pbUvSuojaimet');
+  if (vanhatSuojat) vanhatSuojat.remove();
+  const suojaimet = teeSvg('g', { id: 'pbUvSuojaimet' });
+  suojaimet.appendChild(teeSvg('path', {
+    d: 'M 14 48 Q 14 13 50 13 Q 86 13 86 48',
+    fill: 'none', stroke: '#1e293b', 'stroke-width': '4.5', 'stroke-linecap': 'round'
   }));
-  lakki.appendChild(teeSvg('rect', {
-    x: '16', y: '19', width: '68', height: '9', rx: '4.5',
-    fill: '#f8fafc', stroke: '#cbd5e1', 'stroke-width': '1.2'
-  }));
-  lakki.appendChild(teeSvg('circle', {
-    cx: '90', cy: '25', r: '5.5',
-    fill: '#f8fafc', stroke: '#cbd5e1', 'stroke-width': '1.2'
-  }));
-  pbPaa.appendChild(lakki);
+  suojaimet.appendChild(teeSvg('rect', { x: '7', y: '37', width: '11', height: '28', rx: '5.5', fill: '#ef4444', stroke: '#991b1b', 'stroke-width': '1.6' }));
+  suojaimet.appendChild(teeSvg('rect', { x: '82', y: '37', width: '11', height: '28', rx: '5.5', fill: '#ef4444', stroke: '#991b1b', 'stroke-width': '1.6' }));
+  suojaimet.appendChild(teeSvg('rect', { x: '25', y: '34', width: '23', height: '19', rx: '5', fill: 'rgba(125,211,252,.22)', stroke: '#facc15', 'stroke-width': '2.2' }));
+  suojaimet.appendChild(teeSvg('rect', { x: '52', y: '34', width: '23', height: '19', rx: '5', fill: 'rgba(125,211,252,.22)', stroke: '#facc15', 'stroke-width': '2.2' }));
+  suojaimet.appendChild(teeSvg('line', { x1: '48', y1: '42', x2: '52', y2: '42', stroke: '#facc15', 'stroke-width': '2.5' }));
+  pbPaa.appendChild(suojaimet);
+  function teeLahtolaskentaTeksti() {
+    const tavoite = new Date('2027-01-01T00:00:00+02:00').getTime();
+    const eroMs = tavoite - Date.now();
+    if (eroMs <= 0) return 'Hyvää uutta vuotta 2027 koko Piirin väelle!';
+    const kokonaisTunnit = Math.floor(eroMs / 3600000);
+    const pv = Math.floor(kokonaisTunnit / 24);
+    const h = kokonaisTunnit % 24;
+    if (pv >= 1) return `Enää ${pv} ${pv === 1 ? 'päivä' : 'päivää'} ja ${h} tuntia, että vuosi vaihtuu!`;
+    if (h >= 1) return `Enää ${h} tuntia, että vuosi vaihtuu!`;
+    const min = Math.max(1, Math.floor(eroMs / 60000));
+    return `Enää ${min} minuuttia, että vuosi vaihtuu!`;
+  }
   const kysymykset = [
-    { kupla: 'Ookko sää ollu kiltisti?', puhe: 'Ookko sää ollu kiltisti?' },
-    { kupla: 'Onko tonttuja näkyny tai jäläkiä lumis?', puhe: 'Onko tonttuja näkyny tai jälkiä lumessa?' },
-    { kupla: 'Oottako te jo päässy kinkun kimppuhun?', puhe: 'Oottako te jo päässy kinkun kimppuun?' },
-    { kupla: 'Mistä metästä te näin komian kuusen löysittä?', puhe: 'Mistä metästä te näin komian kuusen löysittä?' },
-    { kupla: 'Onko siälä teirän perällä yhtää lunta maas?', puhe: 'Onko siellä teirän perällä yhtään lunta maassa?' },
-    { kupla: 'Käyttäkö te aattona hautausmaalla viämäs kynttilöitä?', puhe: 'Käyttäkö te aattona hautausmaalla viemässä kynttilöitä?' },
-    { kupla: 'Teittäkö te laatikot ihan itte vai haitteko kaupasta valamiina?', puhe: 'Teittäkö te laatikot ihan itte vai haitteko kaupasta valmiina?' },
-    { kupla: 'Viäläkö teirän huushollis käy pukki vai joko ne on siitä kasvanu ohi?', puhe: 'Vieläkö teirän huushollissa käy pukki vai joko ne on siitä kasvanu ohi?' }
+    { kupla: 'Hyvää uutta vuotta! Ootko miettiny tai teitkö uudenvuodenlupauksia?', puhe: 'Hyvää uutta vuotta! Ootko miettiny tai teitkö uudenvuodenlupauksia?' },
+    { kupla: 'Onko ilotulitteet jo hankittuna, vai tykkäätkö niistä?', puhe: 'Onko ilotulitteet jo hankittuna, vai tykkäätkö niistä?' },
+    { kupla: '🐾 Muistakaahan, että kaikki eläimet ei raketeista tykkää — ne pelkäävät niitä!', puhe: 'Muistakaahan, että kaikki eläimet ei raketeista tykkää, ne pelkäävät niitä!' },
+    { kupla: '🌭 Nakit, perunasalaatti ja ranskalaiset on uudenvuoden ykkösruoka vauvasta vaariin!', puhe: 'Nakit, perunasalaatti ja ranskalaiset perunat on suomalaisen uudenvuoden ykkösruoka vauvasta vaariin! Joko on kattila kuumana?' },
+    { kupla: '🍕 Nuorten illanistujaisissa maistuu sipsit, dipit, tortillat, nachot, pizzat ja wingsit!', puhe: 'Nuorten illanistujaisissa maistuu sipsit, dipit, tortillat, nachot, pizzat ja wingsit! Mitä teillä on tarjolla?' }
   ];
   let kysymysJono = [];
   function seuraavaKysymys() {
@@ -6426,25 +6422,21 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
     }
     return kysymysJono.pop();
   }
-
   function aktiivinen() {
     return kayttajaKlikannut || (navigator.userActivation && navigator.userActivation.hasBeenActive);
   }
-
-      window.hiljennaJouluBotti = () => hiljennaJoulu(true);
+  window.hiljennaJouluBotti = () => hiljennaUv(true);
   function onkoVapaa() {
     if (typeof window.onkoMuuAaniKaynnissa === 'function' && window.onkoMuuAaniKaynnissa()) return false;
-    if (window.kierrosAktiivinen || jouluPiilotettu || getComputedStyle(nappi).display === 'none') return false;
+    if (window.kierrosAktiivinen || uvPiilotettu || getComputedStyle(nappi).display === 'none') return false;
     if (ikkuna && getComputedStyle(ikkuna).display === 'flex') return false;
     if (Date.now() - viimeToimintoMs < MIN_VALI_MS) return false;
-    if (bottiAudio && !bottiAudio.paused && !bottiAudio.ended) return false;
-    if (kuusiAudio && !kuusiAudio.paused && !kuusiAudio.ended) return false;
+    if (rakettiAudio && !rakettiAudio.paused && !rakettiAudio.ended) return false;
     if (Array.from(document.querySelectorAll('audio')).some(a => !a.paused && !a.ended)) return false;
     if (('speechSynthesis' in window) && window.speechSynthesis.speaking) return false;
     return true;
   }
-
-  function naytaKupla(teksti, kestoMs = 4500) {
+  function naytaKupla(teksti, kestoMs = 4800) {
     let kupla = document.getElementById('pbPuhekupla');
     if (!kupla) {
       kupla = document.createElement('div');
@@ -6454,17 +6446,16 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
     kupla.textContent = teksti;
     kupla.dataset.joulu = '1';
     kupla.style.display = 'block';
-    clearTimeout(jouluKuplaAjastin);
-    jouluKuplaAjastin = setTimeout(() => {
+    clearTimeout(uvKuplaAjastin);
+    uvKuplaAjastin = setTimeout(() => {
       if (kupla.dataset.joulu === '1') {
         kupla.style.display = 'none';
         delete kupla.dataset.joulu;
       }
     }, kestoMs);
   }
-
-  function puhuJoulu(teksti, pitch = 1.24, rate = 1.04) {
-    if (!aktiivinen() || !jouluAaniPaalla || !('speechSynthesis' in window)) return;
+  function puhuUv(teksti, pitch = 1.24, rate = 1.04) {
+    if (!aktiivinen() || !uvAaniPaalla || !('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
       window.speechSynthesis.resume();
@@ -6477,135 +6468,137 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
       window.speechSynthesis.speak(u);
     } catch (e) {}
   }
-  function vihellaKulkuset() {
-    if (!aktiivinen() || !jouluAaniPaalla) return;
+
+    function soitaRakettiPamaus() {
+    if (!aktiivinen() || !uvAaniPaalla) return;
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
-      if (jouluAudioCtx) try { jouluAudioCtx.close(); } catch (e) {}
+      if (uvAudioCtx) try { uvAudioCtx.close(); } catch (e) {}
       const ctx = new Ctx();
-      jouluAudioCtx = ctx;
+      uvAudioCtx = ctx;
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-      const nuotit = [
-        { hz: 659.25, k: 1 }, { hz: 659.25, k: 1 }, { hz: 659.25, k: 2 },
-        { hz: 659.25, k: 1 }, { hz: 659.25, k: 1 }, { hz: 659.25, k: 2 },
-        { hz: 659.25, k: 1 }, { hz: 783.99, k: 1 }, { hz: 523.25, k: 1.5 }, { hz: 587.33, k: 0.5 }, { hz: 659.25, k: 3 },
-        { hz: 0, k: 0.5 }, { hz: 698.46, k: 1 }, { hz: 698.46, k: 1 }, { hz: 698.46, k: 1.5 }, { hz: 698.46, k: 0.5 },
-        { hz: 698.46, k: 1 }, { hz: 659.25, k: 1 }, { hz: 659.25, k: 1 }, { hz: 659.25, k: 0.5 }, { hz: 659.25, k: 0.5 },
-        { hz: 659.25, k: 1 }, { hz: 587.33, k: 1 }, { hz: 587.33, k: 1 }, { hz: 659.25, k: 1 }, { hz: 587.33, k: 2 }, { hz: 783.99, k: 2 }
-      ];
-      let t = ctx.currentTime + 0.05;
-      nuotit.forEach(({ hz, k }) => {
-        const sek = k * 0.23;
-        if (hz > 0) {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(hz * 0.985, t);
-          osc.frequency.exponentialRampToValueAtTime(hz, t + 0.03);
-          gain.gain.setValueAtTime(0.001, t);
-          gain.gain.linearRampToValueAtTime(0.07, t + 0.025);
-          gain.gain.setValueAtTime(0.06, Math.max(t + 0.03, t + sek - 0.03));
-          gain.gain.exponentialRampToValueAtTime(0.001, t + sek - 0.008);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(t);
-          osc.stop(t + sek);
-        }
-        t += sek;
-      });
+      const t0 = ctx.currentTime + 0.04;
+      const osc = ctx.createOscillator();
+      const g1 = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(340, t0);
+      osc.frequency.exponentialRampToValueAtTime(1450, t0 + 0.65);
+      g1.gain.setValueAtTime(0.001, t0);
+      g1.gain.linearRampToValueAtTime(0.08, t0 + 0.15);
+      g1.gain.exponentialRampToValueAtTime(0.001, t0 + 0.68);
+      osc.connect(g1); g1.connect(ctx.destination);
+      osc.start(t0); osc.stop(t0 + 0.7);
+      const puskuri = ctx.createBuffer(1, ctx.sampleRate * 0.85, ctx.sampleRate);
+      const data = puskuri.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.22));
+      const kohina = ctx.createBufferSource();
+      kohina.buffer = puskuri;
+      const suodin = ctx.createBiquadFilter();
+      suodin.type = 'lowpass';
+      suodin.frequency.setValueAtTime(950, t0 + 0.68);
+      suodin.frequency.exponentialRampToValueAtTime(120, t0 + 1.48);
+      const g2 = ctx.createGain();
+      g2.gain.setValueAtTime(0.28, t0 + 0.68);
+      g2.gain.exponentialRampToValueAtTime(0.001, t0 + 1.5);
+      kohina.connect(suodin); suodin.connect(g2); g2.connect(ctx.destination);
+      kohina.start(t0 + 0.68);
     } catch (e) {}
   }
-
-  let jouluVuoro = 0;
+  function laukaiseIlotulitus(x, y) {
+    const varit = Array.of('#facc15', '#ef4444', '#38bdf8', '#4ade80', '#f472b6', '#fb923c');
+    for (let i = 0; i < 28; i++) {
+      const kipina = document.createElement('span');
+      const kulma = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.2;
+      const matka = 55 + Math.random() * 115;
+      kipina.style.cssText = `position:fixed;left:${x}px;top:${y}px;width:7px;height:7px;border-radius:50%;background:${varit[i % varit.length]};box-shadow:0 0 8px ${varit[i % varit.length]};pointer-events:none;z-index:10060`;
+      document.body.appendChild(kipina);
+      kipina.animate(Array.of(
+        { transform: 'translate(0,0) scale(1)', opacity: 1 },
+        { transform: `translate(${Math.round(Math.cos(kulma) * matka)}px,${Math.round(Math.sin(kulma) * matka + 28)}px) scale(0.2)`, opacity: 0 }
+      ), { duration: 950, easing: 'cubic-bezier(.16,.84,.44,1)', fill: 'forwards' });
+      setTimeout(() => kipina.remove(), 1000);
+    }
+  }
+  let uvVuoro = 0;
   setInterval(() => {
     if (!onkoVapaa()) return;
     viimeToimintoMs = Date.now();
-    const mod = jouluVuoro % 4;
-    jouluVuoro++;
+    const mod = uvVuoro % 3;
+    uvVuoro++;
     if (mod === 0) {
       const k = seuraavaKysymys();
-      naytaKupla(k.kupla, 4500);
-      puhuJoulu(k.puhe, 1.24, 1.04);
+      naytaKupla(k.kupla, 5200);
+      puhuUv(k.puhe, 1.22, 1.02);
     } else if (mod === 1) {
-      naytaKupla('🎅 Hou, hou, hou! Hyvää joulua Piiriltä!', 4500);
-            puhuJoulu('Hou, hou, hou! Hyvää joulua Piiriltä!', 0.65, 0.86);
-    } else if (mod === 2) {
-      naytaKupla('🎶 Vihelletähän vähä Kulkusia...', 3600);
-      vihellaKulkuset();
+      const laskenta = teeLahtolaskentaTeksti();
+      naytaKupla('⏳ ' + laskenta, 5200);
+      puhuUv(laskenta, 1.22, 1.02);
     } else {
-      naytaKupla('🎵 Tip-tap, tip-tap...', 4500);
-      if (aktiivinen() && jouluAaniPaalla) {
-        pysaytaBiisit();
-        bottiAudio = new Audio('./tiptap.m4a');
-        bottiAudio.volume = 0.50;
-        bottiAudio.play().catch(() => {});
-      }
+      naytaKupla('🎆 Viuh... PAM! Hyvää uutta vuotta!', 3600);
+      soitaRakettiPamaus();
     }
   }, 5000);
-
   const vanhaKuusi = document.getElementById('piiriJoulukuusi');
   if (vanhaKuusi) vanhaKuusi.remove();
   const kuusiBtn = document.createElement('button');
   kuusiBtn.type = 'button';
   kuusiBtn.id = 'piiriJoulukuusi';
-  kuusiBtn.setAttribute('aria-label', 'Joulukuusi ja lahjat');
-  kuusiBtn.title = 'Klikkaa kuusta!';
-  kuusiBtn.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:989;width:82px;height:90px;padding:0;border:none;background:transparent;cursor:pointer;display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))';
-  const svg = teeSvg('svg', { viewBox: '0 0 96 98', width: '100%', height: '100%' });
-  svg.appendChild(teeSvg('rect', { x: '42', y: '74', width: '12', height: '18', rx: '2', fill: '#78350f' }));
-  svg.appendChild(teeSvg('polygon', { points: '48,34 16,76 80,76', fill: '#166534' }));
-  svg.appendChild(teeSvg('polygon', { points: '48,20 22,54 74,54', fill: '#15803d' }));
-  svg.appendChild(teeSvg('polygon', { points: '48,8 30,34 66,34', fill: '#16a34a' }));
-  svg.appendChild(teeSvg('circle', { cx: '48', cy: '8', r: '4.8', fill: '#facc15', stroke: '#fef08a', 'stroke-width': '1' }));
-  svg.appendChild(teeSvg('rect', { x: '10', y: '78', width: '18', height: '14', rx: '2', fill: '#dc2626' }));
-  svg.appendChild(teeSvg('rect', { x: '17.5', y: '78', width: '3', height: '14', fill: '#facc15' }));
-  svg.appendChild(teeSvg('rect', { x: '10', y: '83.5', width: '18', height: '3', fill: '#facc15' }));
-  svg.appendChild(teeSvg('rect', { x: '66', y: '80', width: '18', height: '12', rx: '2', fill: '#2563eb' }));
-  svg.appendChild(teeSvg('rect', { x: '73.5', y: '80', width: '3', height: '12', fill: '#f8fafc' }));
-  svg.appendChild(teeSvg('rect', { x: '66', y: '84.5', width: '18', height: '3', fill: '#f8fafc' }));
-  svg.appendChild(teeSvg('rect', { x: '30', y: '83', width: '13', height: '10', rx: '1.8', fill: '#eab308' }));
-  svg.appendChild(teeSvg('rect', { x: '35.2', y: '83', width: '2.6', height: '10', fill: '#dc2626' }));
-  const palloData = [
-    { cx: 41, cy: 26, fill: '#ef4444' }, { cx: 56, cy: 29, fill: '#facc15' },
-    { cx: 34, cy: 46, fill: '#38bdf8' }, { cx: 59, cy: 45, fill: '#f472b6' },
-    { cx: 29, cy: 66, fill: '#facc15' }, { cx: 48, cy: 61, fill: '#ef4444' },
-    { cx: 66, cy: 67, fill: '#38bdf8' }
-  ];
-  const pallot = palloData.map(p => teeSvg('circle', {
-    cx: String(p.cx), cy: String(p.cy), r: '4.6', fill: p.fill, stroke: '#ffffff', 'stroke-width': '1'
-  }));
-  pallot.forEach(c => svg.appendChild(c));
+  kuusiBtn.setAttribute('aria-label', 'Ilotulitusraketti');
+  kuusiBtn.title = 'Klikkaa rakettia!';
+  kuusiBtn.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:989;width:74px;height:94px;padding:0;border:none;background:transparent;cursor:pointer;display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.65))';
+  const svg = teeSvg('svg', { viewBox: '0 0 80 104', width: '100%', height: '100%', style: 'overflow:visible' });
+  const rakettiRunko = teeSvg('g', { id: 'pbRakettiRunko' });
+  rakettiRunko.appendChild(teeSvg('rect', { x: '38', y: '56', width: '4', height: '38', rx: '1.5', fill: '#d97706' }));
+  rakettiRunko.appendChild(teeSvg('path', { d: 'M 40 88 Q 34 94 37 100', fill: 'none', stroke: '#facc15', 'stroke-width': '2', 'stroke-linecap': 'round' }));
+  rakettiRunko.appendChild(teeSvg('circle', { cx: '37', cy: '100', r: '3', fill: '#fb923c' }));
+  rakettiRunko.appendChild(teeSvg('rect', { x: '29', y: '26', width: '22', height: '34', rx: '3', fill: '#f8fafc', stroke: '#cbd5e1', 'stroke-width': '1.2' }));
+  rakettiRunko.appendChild(teeSvg('polygon', { points: '29,34 51,28 51,37 29,43', fill: '#dc2626' }));
+  rakettiRunko.appendChild(teeSvg('polygon', { points: '29,48 51,42 51,51 29,57', fill: '#dc2626' }));
+  rakettiRunko.appendChild(teeSvg('polygon', { points: '40,6 24,27 56,27', fill: '#dc2626', stroke: '#991b1b', 'stroke-width': '1.4', 'stroke-linejoin': 'round' }));
+  rakettiRunko.appendChild(teeSvg('polygon', { points: '29,50 21,61 29,60', fill: '#b91c1c' }));
+  rakettiRunko.appendChild(teeSvg('polygon', { points: '51,50 59,61 51,60', fill: '#b91c1c' }));
+  svg.appendChild(rakettiRunko);
   kuusiBtn.appendChild(svg);
   document.body.appendChild(kuusiBtn);
-
-  const kuusiBiisit = ['joulupukki.m4a', 'punakuono.m4a'];
-  let kuusiVuoro = 0;
+  const rakettiBiisit = Array.of('raketti.m4a', 'raketti2.m4a');
+  let rakettiVuoro = 0;
   kuusiBtn.addEventListener('click', () => {
     kayttajaKlikannut = true;
     viimeToimintoMs = Date.now();
-    pallot.forEach((c, i) => {
-      c.getAnimations().forEach(a => a.cancel());
-      const dx = (i % 2 === 0 ? -1 : 1) * (5 + i * 2);
-      const dy = 94 - palloData[i].cy;
-      c.animate([
-        { transform: 'translate(0px, 0px)', opacity: 1, offset: 0 },
-        { transform: `translate(${dx}px, ${dy}px)`, opacity: 0, offset: 0.16 },
-        { transform: `translate(${dx}px, ${dy}px)`, opacity: 0, offset: 0.85 },
-        { transform: 'translate(0px, 0px)', opacity: 1, offset: 1 }
-      ], { duration: 4500, delay: i * 35, easing: 'ease-in-out', fill: 'none' });
-    });
-    if (!jouluAaniPaalla) return;
-        if (typeof window.hiljennaBottiHeti === 'function') window.hiljennaBottiHeti();
+    const r = kuusiBtn.getBoundingClientRect();
+    const kohdeX = Math.min(window.innerWidth * 0.65, r.left + 130);
+    const kohdeY = Math.max(80, r.top - 220);
+    rakettiRunko.getAnimations().forEach(a => a.cancel());
+    rakettiRunko.animate(Array.of(
+      { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', opacity: 1, offset: 0 },
+      { transform: 'translate(130px, -220px) rotate(24deg) scale(0.85)', opacity: 1, offset: 0.42 },
+      { transform: 'translate(135px, -225px) rotate(24deg) scale(0.2)', opacity: 0, offset: 0.48 },
+      { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', opacity: 0, offset: 0.85 },
+      { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', opacity: 1, offset: 1 }
+    ), { duration: 2200, easing: 'ease-out', fill: 'none' });
+    setTimeout(() => laukaiseIlotulitus(kohdeX, kohdeY), 920);
+    if (!uvAaniPaalla) return;
+    if (typeof window.hiljennaBottiHeti === 'function') window.hiljennaBottiHeti();
     pysaytaBiisit();
-    kuusiAudio = new Audio('./' + kuusiBiisit[kuusiVuoro % kuusiBiisit.length]);
-    kuusiVuoro++;
-    kuusiAudio.volume = 0.65;
-    window.kuusiAudioAktiivinen = true;
-    kuusiAudio.onended = () => { window.kuusiAudioAktiivinen = false; };
-    kuusiAudio.onpause = () => { window.kuusiAudioAktiivinen = false; };
-    kuusiAudio.play().catch(() => { window.kuusiAudioAktiivinen = false; });
+    const valittuBiisi = rakettiBiisit[rakettiVuoro % rakettiBiisit.length];
+    rakettiVuoro++;
+    rakettiAudio = new Audio('./' + valittuBiisi);
+    const perusVoimakkuus = 0.85;
+    rakettiAudio.volume = perusVoimakkuus;
+    window.rakettiAudioAktiivinen = true;
+    rakettiAudio.onended = () => { clearInterval(rakettiFadeAjastin); window.rakettiAudioAktiivinen = false; };
+    rakettiAudio.onpause = () => { clearInterval(rakettiFadeAjastin); window.rakettiAudioAktiivinen = false; };
+    rakettiFadeAjastin = setInterval(() => {
+      if (!rakettiAudio || rakettiAudio.paused) return;
+      const jaljella = rakettiAudio.duration - rakettiAudio.currentTime;
+      if (isFinite(jaljella) && jaljella <= 0.5 && jaljella > 0) {
+        rakettiAudio.volume = Math.max(0, perusVoimakkuus * (jaljella / 0.5));
+      }
+    }, 40);
+    rakettiAudio.play().catch(() => { clearInterval(rakettiFadeAjastin); window.rakettiAudioAktiivinen = false; });
   });
+
 
   const vanhaLumi = document.getElementById('piiriLumisade');
   if (vanhaLumi) vanhaLumi.remove();
