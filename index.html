@@ -5078,26 +5078,42 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
       const u = new SpeechSynthesisUtterance(puhdas);
       u.lang = 'fi-FI';
       u.rate = 1.0;
-      const suomi = window.speechSynthesis.getVoices().find(a => a.lang && a.lang.toLowerCase().startsWith('fi'));
+            const suomi = window.speechSynthesis.getVoices().find(a => a.lang && a.lang.toLowerCase().startsWith('fi'));
       if (suomi) u.voice = suomi;
+      let loppuTriggeri = false;
+      const laukaiseLoppu = () => {
+        if (loppuTriggeri) return;
+        loppuTriggeri = true;
+        if (typeof window.onBottiPuheLopussa === 'function') window.onBottiPuheLopussa();
+      };
+      u.onboundary = ev => {
+        if (ev.charIndex && puhdas.length > 35 && ev.charIndex >= puhdas.length - 28) laukaiseLoppu();
+      };
+      u.onend = laukaiseLoppu;
+      u.onerror = laukaiseLoppu;
       window.speechSynthesis.speak(u);
-    } catch (e) {}
+    } catch (e) {
+      if (typeof window.onBottiPuheLopussa === 'function') window.onBottiPuheLopussa();
+    }
   }
-
-    function lisaaViesti(html, kuka, aaniTeksti) {
+  function lisaaViesti(html, kuka, aaniTeksti) {
+    window.onBottiPuheLopussa = null;
     const div = document.createElement('div');
     div.className = 'pb-m ' + (kuka === 'mina' ? 'pb-mina' : 'pb-botti');
     div.innerHTML = html;
     viestit.appendChild(div);
-        if (kuka === 'botti' && div.offsetHeight > viestit.clientHeight * 0.72) {
+    const luettava = aaniTeksti || div.textContent;
+    if (kuka === 'botti' && div.offsetHeight > viestit.clientHeight * 0.72) {
       div.scrollIntoView({ behavior: 'smooth', block: 'start' });
       let kayttajaKoski = false;
+      let liukuAloitettu = false;
       const pysayta = () => { kayttajaKoski = true; };
       viestit.addEventListener('pointerdown', pysayta, { once: true, passive: true });
       viestit.addEventListener('wheel', pysayta, { once: true, passive: true });
       viestit.addEventListener('touchstart', pysayta, { once: true, passive: true });
-            setTimeout(() => {
-        if (kayttajaKoski) return;
+      const aloitaLiuku = () => {
+        if (liukuAloitettu || kayttajaKoski) return;
+        liukuAloitettu = true;
         const loppuY = viestit.scrollHeight - viestit.clientHeight;
         let tarkkaTop = viestit.scrollTop;
         const liuku = () => {
@@ -5107,11 +5123,16 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
           requestAnimationFrame(liuku);
         };
         requestAnimationFrame(liuku);
-      }, 3600);
+      };
+      window.onBottiPuheLopussa = aloitaLiuku;
+      const varaMs = puhePaalla && ('speechSynthesis' in window)
+        ? Math.max(4500, luettava.length * 75)
+        : Math.max(2500, luettava.length * 45);
+      setTimeout(aloitaLiuku, varaMs);
     } else {
       viestit.scrollTop = viestit.scrollHeight;
     }
-    if (kuka === 'botti') puhu(aaniTeksti || div.textContent);
+    if (kuka === 'botti') puhu(luettava);
   }
 
   function nappiHtml(teksti, onclickKoodi) {
