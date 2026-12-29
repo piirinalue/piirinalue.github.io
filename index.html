@@ -4540,6 +4540,12 @@ aloitaTaustaKierto();
 // 1. KÄSIN HALLITTAVA LISTA (salatut uutuudet ja kokonaan uudet valikot)
 const uudetTiedot = [
   {
+    pvm: '2026-12-29',
+    teksti: '🖼️ Uusi peli: Kuva-visa (10 kuvaa Piiriltä)',
+    salattu: false,
+    toiminto: () => { avaaSivu('tekemista'); setTimeout(() => avaaKuvaVisa(), 80); }
+  },
+  {
     pvm: '2026-12-28',
     teksti: '📸 Uusia kuvia Muksut-galleriassa (3 kpl)',
     salattu: true,
@@ -5078,12 +5084,16 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
     } catch (e) {}
   }
 
-  function lisaaViesti(html, kuka, aaniTeksti) {
+    function lisaaViesti(html, kuka, aaniTeksti) {
     const div = document.createElement('div');
     div.className = 'pb-m ' + (kuka === 'mina' ? 'pb-mina' : 'pb-botti');
     div.innerHTML = html;
     viestit.appendChild(div);
-    viestit.scrollTop = viestit.scrollHeight;
+    if (kuka === 'botti' && div.offsetHeight > viestit.clientHeight * 0.72) {
+      div.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      viestit.scrollTop = viestit.scrollHeight;
+    }
     if (kuka === 'botti') puhu(aaniTeksti || div.textContent);
   }
 
@@ -6142,11 +6152,12 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
           chatHistoria.push('Käyttäjä: ' + teksti);
           chatHistoria.push('Botti: ' + d.vastaus);
         }
-        const varaTeksti = saaTulos ? saaTulos.suoraPuhe : vastaa(teksti);
+                const varaTeksti = saaTulos ? saaTulos.suoraPuhe : vastaa(teksti);
+        const siistiVastaus = d.vastaus.replace(/\s*[:\-–]?\s*\buv_raketti\.mp4\b/gi, '');
         const loppuTeksti = onRuuhkaVirhe
           ? varaTeksti
-          : d.vastaus.replace(/</g, '&lt;').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>');
-                                const mopoPoliisiHtml = poimiMopoPoliisiKuva(teksti);
+          : siistiVastaus.replace(/</g, '&lt;').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>');
+        const mopoPoliisiHtml = poimiMopoPoliisiKuva(teksti);
         const onMoottoripyoraAihe = Boolean(aktiivinenBottiAihe) || /(kaasuti|suuti|gasgas|gas\s*gas|gassu|enduro|enska|ktm|kotari|husqvarna|husse|beta|neula|mäntä|sylinteri|2t-öljy|piikki|tehari|paisari|änär|kevari|crossi|mopo|virity|poliisi|ratsia)/i.test(teksti);
                                 const poimiKohdeKortti = q => {
           const ql = q.toLowerCase();
