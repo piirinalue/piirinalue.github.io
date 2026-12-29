@@ -413,10 +413,14 @@ img[loading="lazy"]{aspect-ratio:16/9}
         <span id="saaLampo">--°</span>
       </a>
       <span class="paiva" id="paivaNaytto" style="background:rgba(15,20,28,.6);padding:6px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12)"></span>
-            <button type="button" id="uuttaJulkinenNappi" onclick="avaaUuttaModal('julkinen')" class="saa" style="display:none;cursor:pointer;border:1px solid #b49b82;background:rgba(180,155,130,.28)">🆕 Uutta</button>
+                  <button type="button" id="uuttaJulkinenNappi" onclick="avaaUuttaModal('julkinen')" class="saa" style="display:none;cursor:pointer;border:1px solid #b49b82;background:rgba(180,155,130,.28)">🆕 Uutta</button>
       <button type="button" id="top5KuvatNappi" onclick="avaaTop5Modal()" class="saa" style="cursor:pointer;border:1px solid #b49b82;background:rgba(15,20,28,.65)">🔥 Top 5 kuvat</button>
     </div>
-
+    <div id="uvLahtolaskuriRivi" style="display:none;align-items:center;justify-content:center;gap:8px;margin:2px auto 10px;padding:2px 6px;font-weight:800;font-size:.92rem;color:#fde68a;text-shadow:0 2px 10px rgba(0,0,0,.95);letter-spacing:.3px">
+      <span id="uvTikkuVasen" style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;flex-shrink:0"><svg viewBox="0 0 36 36" width="24" height="24" style="overflow:visible"><line x1="6" y1="30" x2="22" y2="14" stroke="#cbd5e1" stroke-width="2.4" stroke-linecap="round"/><circle cx="23" cy="13" r="5" fill="#fde047" opacity=".55"><animate attributeName="r" values="3.5;6.5;3.5" dur="0.7s" repeatCount="indefinite"/></circle><polygon points="23,4 25,11 32,13 25,15 23,22 21,15 14,13 21,11" fill="#fef9c3"><animateTransform attributeName="transform" type="rotate" from="0 23 13" to="360 23 13" dur="2.2s" repeatCount="indefinite"/></polygon></svg></span>
+      <span id="uvLahtolaskuriTeksti"></span>
+      <span id="uvTikkuOikea" style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;flex-shrink:0"><svg viewBox="0 0 36 36" width="24" height="24" style="overflow:visible"><line x1="30" y1="30" x2="14" y2="14" stroke="#cbd5e1" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="13" r="5" fill="#fde047" opacity=".55"><animate attributeName="r" values="6.5;3.5;6.5" dur="0.7s" repeatCount="indefinite"/></circle><polygon points="13,4 15,11 22,13 15,15 13,22 11,15 4,13 11,11" fill="#fef9c3"><animateTransform attributeName="transform" type="rotate" from="360 13 13" to="0 13 13" dur="2.2s" repeatCount="indefinite"/></polygon></svg></span>
+    </div>
     <h1>Seinäjoen Piiri</h1>
     <p class="alaotsikko-hero">Valokuvia ja karttoja historialliselta Piirin alueelta</p>
     <p class="esittely" style="margin-bottom:20px">Vehreä Piirin kaupunginosa (ent. Törnävän sairaala-alue) Seinäjoella. Tutustu alueen interaktiiviseen karttaan sekä kuviin historiallisista rakennuksista ja Piirintie 11 -kotikorttelista.</p>
@@ -5288,10 +5292,22 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
           [523.25, 3]
         ]
       ];
-      const melodia = kappaleet[Math.floor(Math.random() * kappaleet.length)];
-      const isku = 0.28;
+            const auldLangSyne = Array.of(
+        Array.of(392.00, 1), Array.of(523.25, 1.5), Array.of(523.25, 0.5), Array.of(523.25, 1), Array.of(659.25, 1),
+        Array.of(587.33, 1.5), Array.of(523.25, 0.5), Array.of(587.33, 1), Array.of(659.25, 1),
+        Array.of(523.25, 1.5), Array.of(523.25, 0.5), Array.of(659.25, 1), Array.of(783.99, 1),
+        Array.of(880.00, 3), Array.of(0, 0.5),
+        Array.of(880.00, 1), Array.of(783.99, 1.5), Array.of(659.25, 0.5), Array.of(659.25, 1), Array.of(523.25, 1),
+        Array.of(587.33, 1.5), Array.of(523.25, 0.5), Array.of(587.33, 1), Array.of(659.25, 1),
+        Array.of(523.25, 1.5), Array.of(440.00, 0.5), Array.of(440.00, 1), Array.of(392.00, 1),
+        Array.of(523.25, 3)
+      );
+      const onUvKausi = Date.now() < new Date('2027-01-07T00:00:00+02:00').getTime();
+      const melodia = onUvKausi ? auldLangSyne : kappaleet[Math.floor(Math.random() * kappaleet.length)];
+      const isku = onUvKausi ? 0.34 : 0.28;
       let t = ctx.currentTime + 0.05;
-      melodia.forEach(([hz, kesto]) => {
+      melodia.forEach(pari => {
+        const hz = pari[0], kesto = pari[1];
         const sek = kesto * isku;
         if (hz > 0) {
           const osc = ctx.createOscillator();
@@ -5312,14 +5328,13 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
       });
     } catch (e) {}
   }
-
-
-
-    function nollaaHiljaisuus() {
+  let tylsaSanottuKerralla = false;
+  nappi.addEventListener('click', () => { tylsaSanottuKerralla = false; });
+  function nollaaHiljaisuus() {
     clearTimeout(hiljaisuusAjastin);
-    if (ikkuna.style.display !== 'flex') return;
+    if (ikkuna.style.display !== 'flex' || tylsaSanottuKerralla) return;
     hiljaisuusAjastin = setTimeout(() => {
-      if (ikkuna.style.display !== 'flex') return;
+      if (ikkuna.style.display !== 'flex' || tylsaSanottuKerralla) return;
       const puheSoi = ('speechSynthesis' in window) && (window.speechSynthesis.speaking || window.speechSynthesis.pending);
       const audioSoi = Array.from(document.querySelectorAll('audio')).some(a => !a.paused && !a.ended);
       if (puheSoi || audioSoi) {
@@ -5327,14 +5342,13 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
         return;
       }
       if (puhePaalla) {
+        tylsaSanottuKerralla = true;
         if (tylsaVuoro % 2 === 0) vihella();
         else puhu('Tylsää.');
         tylsaVuoro++;
       }
-      nollaaHiljaisuus();
-    }, 20000);
+    }, 65000);
   }
-
 
   nappi.addEventListener('click', () => setTimeout(nollaaHiljaisuus, 30));
   sulje.addEventListener('click', () => clearTimeout(hiljaisuusAjastin));
@@ -6297,20 +6311,9 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
     }
   }, true);
 
-  let viimePoistumisAika = 0;
-  document.addEventListener('mouseout', e => {
-    if (bottiPiilotettu || e.relatedTarget) return;
-    const nytMs = Date.now();
-    if (nytMs - viimePoistumisAika < 15000) return;
-    if (e.clientY <= 0 || e.clientX <= 0 || e.clientX >= window.innerWidth || e.clientY >= window.innerHeight) {
-      viimePoistumisAika = nytMs;
-      const lause = 'Elä ny mihinkää karkaa';
-      naytaPuhekupla(lause, 3000);
-      puhuBottina(lause);
-    }
-  });
-})();
+  })();
 </script>
+
 
 <script>
 (() => {
@@ -6710,18 +6713,52 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
   });
 
 
+    const laskuriRivi = document.getElementById('uvLahtolaskuriRivi');
+  const laskuriTeksti = document.getElementById('uvLahtolaskuriTeksti');
+  if (laskuriRivi && laskuriTeksti) {
+    laskuriRivi.style.display = 'inline-flex';
+    const paivitaSekuntiLaskuri = () => {
+      const ero = new Date('2027-01-01T00:00:00+02:00').getTime() - Date.now();
+      if (ero <= 0) {
+        laskuriTeksti.textContent = '🎆 Hyvää uutta vuotta 2027!';
+        return;
+      }
+      const kokSek = Math.floor(ero / 1000);
+      const pv = Math.floor(kokSek / 86400);
+      const h = Math.floor((kokSek % 86400) / 3600);
+      const m = Math.floor((kokSek % 3600) / 60);
+      const s = kokSek % 60;
+      laskuriTeksti.textContent = pv > 0
+        ? `Vuoteen 2027: ${pv} pv ${h} t ${m} min ${s} s`
+        : `Vuoteen 2027: ${h} t ${m} min ${s} s`;
+    };
+    paivitaSekuntiLaskuri();
+    setInterval(paivitaSekuntiLaskuri, 1000);
+  }
   const vanhaLumi = document.getElementById('piiriLumisade');
   if (vanhaLumi) vanhaLumi.remove();
+  const vanhaTulitus = document.getElementById('piiriIlotulitus');
+  if (vanhaTulitus) vanhaTulitus.remove();
   const canvas = document.createElement('canvas');
   canvas.id = 'piiriLumisade';
   canvas.setAttribute('aria-hidden', 'true');
   canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2';
   document.body.appendChild(canvas);
+  const tulitusCanvas = document.createElement('canvas');
+  tulitusCanvas.id = 'piiriIlotulitus';
+  tulitusCanvas.setAttribute('aria-hidden', 'true');
+  tulitusCanvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:6';
+  document.body.appendChild(tulitusCanvas);
   const ctx2d = canvas.getContext('2d');
+  const tulitusCtx = tulitusCanvas.getContext('2d');
   let leveys = 0, korkeus = 0;
-  const sovitaKoko = () => { leveys = canvas.width = window.innerWidth; korkeus = canvas.height = window.innerHeight; };
+  const sovitaKoko = () => {
+    leveys = canvas.width = tulitusCanvas.width = window.innerWidth;
+    korkeus = canvas.height = tulitusCanvas.height = window.innerHeight;
+  };
   sovitaKoko();
   window.addEventListener('resize', sovitaKoko, { passive: true });
+
     const kipinaVarit = Array.of(
     'rgba(248,250,252,',
     'rgba(250,204,21,',
@@ -6745,20 +6782,24 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
     const loppu = new Date('2027-01-01T02:00:00+02:00').getTime();
     return nytMs >= alku && nytMs <= loppu;
   }
-  let oliEtusivulla = true;
+    let oliEtusivulla = true;
+  let laskuriKipinaIdx = 0;
   function piirraLumi() {
     const nakyy = !document.querySelector('.alasivu.aktiivinen') && !!etusivu && getComputedStyle(etusivu).display !== 'none';
     kuusiBtn.style.display = nakyy ? 'block' : 'none';
     if (sadetikkuBtn) sadetikkuBtn.style.display = nakyy ? 'block' : 'none';
     if (!nakyy) {
       if (canvas.style.display !== 'none') canvas.style.display = 'none';
+      if (tulitusCanvas.style.display !== 'none') tulitusCanvas.style.display = 'none';
       if (oliEtusivulla) { oliEtusivulla = false; pysaytaBiisit(); }
       requestAnimationFrame(piirraLumi);
       return;
     }
     oliEtusivulla = true;
     if (canvas.style.display !== 'block') canvas.style.display = 'block';
+    if (tulitusCanvas.style.display !== 'block') tulitusCanvas.style.display = 'block';
     ctx2d.clearRect(0, 0, leveys, korkeus);
+    tulitusCtx.clearRect(0, 0, leveys, korkeus);
     for (const h of hiutaleet) {
       h.vaihe += 0.014;
       h.y += h.vy;
@@ -6771,40 +6812,58 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
       ctx2d.fillStyle = h.vari + h.alfa + ')';
       ctx2d.fill();
     }
-        const nytMs = Date.now();
-    const valiMs = onkoJuhlaAika() ? 1400 : 5200;
+    laskuriKipinaIdx++;
+    if (laskuriRivi && laskuriKipinaIdx % 4 === 0) {
+      Array.of('uvTikkuVasen', 'uvTikkuOikea').forEach(tid => {
+        const el = document.getElementById(tid);
+        if (!el) return;
+        const tr = el.getBoundingClientRect();
+        if (!tr.width) return;
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 0.7 + Math.random() * 1.6;
+        taivasKipinat.push({
+          x: tr.left + (tid === 'uvTikkuVasen' ? 15 : 9),
+          y: tr.top + 9,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.5,
+          r: 1.5 + Math.random() * 1.1,
+          elama: 0.95, vari: Math.random() < 0.7 ? 'rgba(253,224,71,' : 'rgba(255,255,255,'
+        });
+      });
+    }
+    const nytMs = Date.now();
+    const valiMs = onkoJuhlaAika() ? 1350 : 4800;
     if (nytMs - viimeTaivasRakettiMs > valiMs) {
       viimeTaivasRakettiMs = nytMs;
       taivasRaketit.push({
         x: leveys * (0.14 + Math.random() * 0.72),
-        y: korkeus * 0.85,
-        kohdeY: korkeus * (0.12 + Math.random() * 0.22),
-        vy: -(2.1 + Math.random() * 0.9),
+        y: korkeus * 0.88,
+        kohdeY: korkeus * (0.14 + Math.random() * 0.28),
+        vy: -(1.9 + Math.random() * 0.8),
         vari: kipinaVarit[1 + Math.floor(Math.random() * 4)]
       });
     }
     for (let i = taivasRaketit.length - 1; i >= 0; i--) {
       const r = taivasRaketit[i];
       r.y += r.vy;
-      ctx2d.beginPath();
-      ctx2d.moveTo(r.x, r.y);
-      ctx2d.lineTo(r.x, r.y + 18);
-      ctx2d.strokeStyle = r.vari + '0.55)';
-      ctx2d.lineWidth = 2.4;
-      ctx2d.stroke();
-      ctx2d.beginPath();
-      ctx2d.arc(r.x, r.y, 3.6, 0, Math.PI * 2);
-      ctx2d.fillStyle = r.vari + '0.98)';
-      ctx2d.fill();
+      tulitusCtx.beginPath();
+      tulitusCtx.moveTo(r.x, r.y);
+      tulitusCtx.lineTo(r.x, r.y + 22);
+      tulitusCtx.strokeStyle = r.vari + '0.65)';
+      tulitusCtx.lineWidth = 2.8;
+      tulitusCtx.stroke();
+      tulitusCtx.beginPath();
+      tulitusCtx.arc(r.x, r.y, 4, 0, Math.PI * 2);
+      tulitusCtx.fillStyle = r.vari + '1)';
+      tulitusCtx.fill();
       if (r.y <= r.kohdeY) {
-        const maara = onkoJuhlaAika() ? 48 : 36;
+        const maara = onkoJuhlaAika() ? 52 : 38;
         for (let k = 0; k < maara; k++) {
           const ang = (Math.PI * 2 * k) / maara + (Math.random() - 0.5) * 0.12;
-          const spd = 1.4 + Math.random() * 3.1;
+          const spd = 1.5 + Math.random() * 3.3;
           taivasKipinat.push({
             x: r.x, y: r.y,
             vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-            r: 2.4 + Math.random() * 1.6,
+            r: 2.6 + Math.random() * 1.7,
             elama: 1, vari: r.vari
           });
         }
@@ -6819,12 +6878,11 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
       p.vy = p.vy * 0.985 + 0.022;
       p.elama -= 0.011;
       if (p.elama <= 0) { taivasKipinat.splice(i, 1); continue; }
-      ctx2d.beginPath();
-      ctx2d.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx2d.fillStyle = p.vari + p.elama.toFixed(2) + ')';
-      ctx2d.fill();
+      tulitusCtx.beginPath();
+      tulitusCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      tulitusCtx.fillStyle = p.vari + p.elama.toFixed(2) + ')';
+      tulitusCtx.fill();
     }
-
     requestAnimationFrame(piirraLumi);
   }
   requestAnimationFrame(piirraLumi);
@@ -6832,6 +6890,7 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
 </script>
 </body>
 </html>
+
 
 
 
