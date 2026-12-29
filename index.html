@@ -5586,8 +5586,8 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
   const chatHistoria = [];
     function etsiSivustonKuvat(teksti) {
     if (typeof galleriat !== 'object' || !galleriat) return [];
-        const turhat = Array.of('mikä', 'missä', 'kuva', 'kuvia', 'kuvaa', 'hieno', 'jossa', 'joissa', 'joka', 'jotka', 'onko', 'mistä', 'tämä', 'tuota', 'näytä', 'etsi', 'löytyykö', 'löytyy', 'miltä', 'näyttää', 'haluan', 'nähdä', 'piirin', 'seinäjoen', 'tarjous', 'tarjoukset', 'tarjouksia', 'sipsi', 'sipsit', 'jäätelö', 'ruoka', 'raketti');
-    const sanat = teksti.toLowerCase().replace(/[^a-zåäö0-9\s]/gi, '').split(/\s+/).filter(s => s.length >= 4 && !turhat.includes(s));
+            const turhat = Array.of('mikä', 'missä', 'kuva', 'kuvia', 'kuvaa', 'hieno', 'jossa', 'joissa', 'joka', 'jotka', 'onko', 'mistä', 'tämä', 'tuota', 'näytä', 'etsi', 'löytyykö', 'löytyy', 'miltä', 'näyttää', 'haluan', 'nähdä', 'piirin', 'seinäjoen', 'sipsi', 'sipsit', 'jäätelö', 'ruoka', 'raketti');
+    const sanat = teksti.toLowerCase().replace(/[^a-zåäö0-9\s]/gi, '').split(/\s+/).filter(s => s.length >= 4 && !turhat.includes(s) && !/^tarjo/i.test(s));
     if (!sanat.length) return [];
     const sallitut = ['piirintie11', 'piirintieIlta', 'ymparisto', 'ymparistoIlta', 'joulunavaus2026', 'sairaalamuseo', 'seurala', 'nukketeatteri', 'piirikehittyy', 'verstas', 'tekoaly', 'kapalikko', 'oravapolku', 'luontopolku', 'esteeton', 'talvireitti'];
     if (typeof henkAvattu !== 'undefined' && henkAvattu) sallitut.push('vili', 'omatupa', 'vieraat', 'muksut', 'mina');
@@ -5686,7 +5686,7 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
       aktiivinenBottiAihe = 'muu_pyora';
     } else if (Date.now() < new Date('2027-01-07T00:00:00+02:00').getTime() && /(raket|pommi|ilotulit|tähtisäde|paukku|paukut)/i.test(q)) {
       aktiivinenBottiAihe = 'uv_raketti';
-    } else if (Date.now() < new Date('2027-01-07T00:00:00+02:00').getTime() && /(ruoka|ruokaa|ruuat|pöperö|herkku|herkkuja|sipsi|jäätelö|nakki|nakit|perunasalaat|skumppa|sisätil|illanistujais)/i.test(q)) {
+        } else if (Date.now() < new Date('2027-01-07T00:00:00+02:00').getTime() && /(ruoka|ruokaa|ruuat|pöperö|herkku|herkkuja|sipsi|sipsej|jäätelö|nakki|nakit|perunasalaat|skumppa|sisätil|illanistujais|tarjou|alennu|mobiilietu)/i.test(q)) {
       aktiivinenBottiAihe = 'uv_ruoka';
         } else if (/(seurala|verstas|hysteria|vesitorni|sairaalamuseo|piirintie|kirkko|tori|paviljonki|käpälikkö|oravapolku|kyrkösjärv|sää|ennuste|vitsi|nimipäiv|provinssi|seinäjo)/i.test(q)) {
       aktiivinenBottiAihe = '';
@@ -6175,7 +6175,7 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
       const kuvaOsumat = /(kuva|näytä|etsi|löydän|löytyy|miltä näyttää)/i.test(teksti) ? etsiSivustonKuvat(teksti) : [];
       const kuvaHtml = teeKuvaEhdotusHtml(kuvaOsumat);
             const bottiOhjain = new AbortController();
-            const bottiAjastin = setTimeout(() => bottiOhjain.abort(), 14000);
+            const bottiAjastin = setTimeout(() => bottiOhjain.abort(), 15500);
       let d = null;
       try {
         const r = await fetch(BOTTIPOLKU, {
