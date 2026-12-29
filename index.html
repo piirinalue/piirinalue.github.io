@@ -5199,7 +5199,7 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
       }
     }
 
-    return 'en mä nyt kaikkea tiedä, kysy aiheista mikä liittyy piirin alueseen';
+        return 'Nyt pätkääsi linija hetkeksi – koitappa kysyä uurestaan!';
   }
 
   nappi.addEventListener('click', () => {
@@ -5810,7 +5810,7 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
       return null;
     }
         const onTarkennusSaa = window.odottaaSaaTarkennusta && /^(?:tarkoitin|tarkootin|ei\s+vaan|siis)?\s*[a-zåäöA-ZÅÄÖ\-]{3,28}[!.?]*$/i.test(teksti.trim());
-    if (!onTarkennusSaa && !/(sää|säät|lämpö|aste|pakkas|lunta|lumi|räntä|räntää|sataa|sade|aurinko|paistaa|tuuli|tuule|liukas|jää|ajokeli|ennuste|keli|kelit|keliä)/i.test(teksti)) {
+        if (!onTarkennusSaa && !/(sää|säät|lämpö|aste|pakkas|lunta|lumi|räntä|räntää|sataa|sade|vettä|vetta|aurinko|paistaa|tuuli|tuule|liukas|jää|ajokeli|ennuste|keli|kelit|keliä)/i.test(teksti)) {
       window.odottaaSaaTarkennusta = false;
       return null;
     }
@@ -6096,7 +6096,7 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
       const kuvaOsumat = /(kuva|näytä|etsi|löydän|löytyy|miltä näyttää)/i.test(teksti) ? etsiSivustonKuvat(teksti) : [];
       const kuvaHtml = teeKuvaEhdotusHtml(kuvaOsumat);
             const bottiOhjain = new AbortController();
-            const bottiAjastin = setTimeout(() => bottiOhjain.abort(), 7500);
+            const bottiAjastin = setTimeout(() => bottiOhjain.abort(), 14000);
       let d = null;
       try {
         const r = await fetch(BOTTIPOLKU, {
