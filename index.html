@@ -5956,7 +5956,7 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
         { id: 'C1052101', nimi: 'Vt 3 Jalasjärvi', lat: 62.4911, lon: 22.7603, kunnat: ['jalasjärvi', 'peräseinäjoki'] },
         { id: 'C1053101', nimi: 'Vt 18 Laihia', lat: 62.9761, lon: 22.0114, kunnat: ['laihia', 'vaasa'] },
         { id: 'C0450701', nimi: 'Vt 3 Tampere, Lakalaiva', lat: 61.4644, lon: 23.7736, kunnat: ['tampere'] },
-        { id: 'C0150201', nimi: 'Kehä I Helsinki, Leppävaara', lat: 60.2186, lon: 24.8122, kunnat: ['helsinki', 'espoo', 'vantaa'] },
+        { id: 'C0150401', nimi: 'Vt 1 Espoo, Turunväylä', lat: 60.2111, lon: 24.7231, kunnat: ['helsinki', 'espoo', 'vantaa'] },
         { id: 'C1250101', nimi: 'Vt 4 Oulu, Kontinkangas', lat: 65.0086, lon: 25.5153, kunnat: ['oulu'] },
         { id: 'C0950101', nimi: 'Vt 4 Jyväskylä, Palokka', lat: 62.2889, lon: 25.7336, kunnat: ['jyväskylä'] },
         { id: 'C0250101', nimi: 'Vt 1 Turku, Ravattula', lat: 60.4631, lon: 22.3414, kunnat: ['turku'] }
@@ -6001,9 +6001,11 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
       const vertailuOhje = (kohdeNimi.toLowerCase() !== 'seinäjoki' && sjkLampo && sjkLampo !== '--°')
         ? `Vertailutieto: Seinäjoella on juuri nyt ${sjkLampo} (voit halutessasi mainita lyhyesti yhdellä sivulauseella onko ${kohdeNimi} kylmempi vai lämpimämpi kuin Seinäjoki, mutta älä tee Seinäjoesta pääasiaa).`
         : '';
-      const ennusteTeksti = paivat.map(pv => `${pv.vp}: ${pv.kuvaus}, ${pv.min}…${pv.max} °C`).join('; ');
+            const ennusteTeksti = paivat.map(pv => `${pv.vp}: ${pv.kuvaus}, ${pv.min}…${pv.max} °C`).join('; ');
+      const suoraPuhe = `${kohdeNimi === 'Seinäjoki' ? 'Seinäjoella' : kohdeNimi + 'ssa'} on nyt ${nytTemp} astetta lämmintä (tuntuu kuin ${nytTuntuu} astetta) ja ${nytTeksti}. Tuuli puhaltaa ${nytTuuli} metriä sekunnissa, puuskissa ${nytPuuska} metriä sekunnissa. ${varoitus}`;
       return {
         korttiHtml,
+        suoraPuhe,
         konteksti: `HAETTU SÄÄTIETO (${kohdeNimi}): Nyt ${nytTemp} °C (tuntuu kuin ${nytTuntuu} °C), ${nytTeksti}, tuuli ${nytTuuli} m/s (puuskat ${nytPuuska} m/s). ${varoitus} ${sadeTeksti} Lähipäivien ennuste: ${ennusteTeksti}. ${vertailuOhje}`
       };
     } catch (e) {
@@ -6105,14 +6107,15 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
         d = await r.json();
       } finally { clearTimeout(bottiAjastin); }
       if (omaVuoro !== pbViestiVuoro) return;
-      if (d && d.vastaus) {
-        const onRuuhkaVirhe = /high demand|try again later|gemini-3\.5-flash-lite:|gemini-4-hydrogen:/i.test(d.vastaus);
+            if (d && d.vastaus) {
+        const onRuuhkaVirhe = /^(?:Gemini:|Virhe:)|high demand|try again later|aikakatkaisu/i.test(d.vastaus.trim());
         if (!onRuuhkaVirhe) {
           chatHistoria.push('Käyttäjä: ' + teksti);
           chatHistoria.push('Botti: ' + d.vastaus);
         }
-                const loppuTeksti = onRuuhkaVirhe
-          ? 'Lisätietopalvelussa on juuri nyt hetkellinen ruuhka, kokeile hetken päästä uudelleen.'
+        const varaTeksti = saaTulos ? saaTulos.suoraPuhe : vastaa(teksti);
+        const loppuTeksti = onRuuhkaVirhe
+          ? varaTeksti
           : d.vastaus.replace(/</g, '&lt;').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>');
                                 const mopoPoliisiHtml = poimiMopoPoliisiKuva(teksti);
         const onMoottoripyoraAihe = Boolean(aktiivinenBottiAihe) || /(kaasuti|suuti|gasgas|gas\s*gas|gassu|enduro|enska|ktm|kotari|husqvarna|husse|beta|neula|mäntä|sylinteri|2t-öljy|piikki|tehari|paisari|änär|kevari|crossi|mopo|virity|poliisi|ratsia)/i.test(teksti);
@@ -6190,12 +6193,15 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
         lisaaViesti(kuvaHtml, 'botti', 'Tarkoititko jotakin näistä sivuston kuvista?');
         return;
       }
-    } catch (err) {}
+        } catch (err) {}
     if (omaVuoro !== pbViestiVuoro) return;
+    if (saaTulos) {
+      lisaaViesti(saaTulos.suoraPuhe + saaTulos.korttiHtml, 'botti', saaTulos.suoraPuhe);
+      return;
+    }
     const varaOsumat = /(kuva|näytä|etsi|löydän|löytyy|miltä näyttää)/i.test(teksti) ? etsiSivustonKuvat(teksti) : [];
     lisaaViesti(varaOsumat.length ? teeKuvaEhdotusHtml(varaOsumat) : vastaa(teksti), 'botti');
   });
-
     const pbPaa = document.getElementById('pbPaa');
   const pbPupilliV = document.getElementById('pbPupilliV');
   const pbPupilliO = document.getElementById('pbPupilliO');
