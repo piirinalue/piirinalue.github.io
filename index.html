@@ -5111,23 +5111,24 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
       viestit.addEventListener('pointerdown', pysayta, { once: true, passive: true });
       viestit.addEventListener('wheel', pysayta, { once: true, passive: true });
       viestit.addEventListener('touchstart', pysayta, { once: true, passive: true });
-      const aloitaLiuku = () => {
+            const aloitaLiuku = () => {
         if (liukuAloitettu || kayttajaKoski) return;
         liukuAloitettu = true;
         const loppuY = viestit.scrollHeight - viestit.clientHeight;
-        let tarkkaTop = viestit.scrollTop;
+        let ruutu = 0;
         const liuku = () => {
           if (kayttajaKoski || viestit.scrollTop >= loppuY - 2) return;
-          tarkkaTop += 0.45;
-          viestit.scrollTop = tarkkaTop;
+          ruutu++;
+          if (ruutu % 2 === 0) viestit.scrollTop += 1;
           requestAnimationFrame(liuku);
         };
         requestAnimationFrame(liuku);
       };
       window.onBottiPuheLopussa = aloitaLiuku;
+      const sanatMaara = luettava.trim().split(/\s+/).filter(Boolean).length;
       const varaMs = puhePaalla && ('speechSynthesis' in window)
-        ? Math.max(4500, luettava.length * 75)
-        : Math.max(2500, luettava.length * 45);
+        ? Math.max(2200, Math.round((sanatMaara / 2.4) * 1000) - 1400)
+        : Math.max(2000, sanatMaara * 180);
       setTimeout(aloitaLiuku, varaMs);
     } else {
       viestit.scrollTop = viestit.scrollHeight;
