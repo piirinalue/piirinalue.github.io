@@ -5586,7 +5586,7 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
   const chatHistoria = [];
     function etsiSivustonKuvat(teksti) {
     if (typeof galleriat !== 'object' || !galleriat) return [];
-            const turhat = Array.of('mikä', 'missä', 'kuva', 'kuvia', 'kuvaa', 'hieno', 'jossa', 'joissa', 'joka', 'jotka', 'onko', 'mistä', 'tämä', 'tuota', 'näytä', 'etsi', 'löytyykö', 'löytyy', 'miltä', 'näyttää', 'haluan', 'nähdä', 'piirin', 'seinäjoen', 'sipsi', 'sipsit', 'jäätelö', 'ruoka', 'raketti');
+                const turhat = Array.of('mikä', 'missä', 'kuva', 'kuvia', 'kuvaa', 'hieno', 'jossa', 'joissa', 'joka', 'jotka', 'onko', 'mistä', 'tämä', 'tuota', 'näytä', 'etsi', 'löytyykö', 'löytyy', 'miltä', 'näyttää', 'haluan', 'nähdä', 'piirin', 'seinäjoen', 'sipsi', 'sipsit', 'jäätelö', 'ruoka', 'raketti', 'sulla', 'sinulla', 'teillä', 'meillä');
     const sanat = teksti.toLowerCase().replace(/[^a-zåäö0-9\s]/gi, '').split(/\s+/).filter(s => s.length >= 4 && !turhat.includes(s) && !/^tarjo/i.test(s));
     if (!sanat.length) return [];
     const sallitut = ['piirintie11', 'piirintieIlta', 'ymparisto', 'ymparistoIlta', 'joulunavaus2026', 'sairaalamuseo', 'seurala', 'nukketeatteri', 'piirikehittyy', 'verstas', 'tekoaly', 'kapalikko', 'oravapolku', 'luontopolku', 'esteeton', 'talvireitti'];
@@ -5677,19 +5677,19 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
   ];
   let gasgasNahdyt = new Set();
   let aktiivinenBottiAihe = '';
-  function paivitaBottiAihe(teksti) {
-    const q = teksti.toLowerCase();
-    if (/(gasgas|gas gas|gassu|ec\s*125|ec\s*250|ec\s*300)/i.test(q)) {
+    function paivitaBottiAihe(teksti) {
+    const q = teksti.toLowerCase().trim();
+    const onJatkoViittaus = /^(?:entä|entäs|näytä|lisää|muita|toinen|kaikki|vielä|kuva|kuvia|video|videota|paljonko\s+se|mitä\s+se|siitä|tästä|noista)\b/i.test(q) && q.split(/\s+/).length <= 5;
+    if (!onJatkoViittaus) aktiivinenBottiAihe = '';
+    if (/(gasgas|gas\s*gas|gassu|ec\s*125|ec\s*250|ec\s*300)/i.test(q)) {
       if (aktiivinenBottiAihe !== 'gasgas') gasgasNahdyt.clear();
       aktiivinenBottiAihe = 'gasgas';
-        } else if (/(ktm|kotari|husqvarna|husse|beta|peetta|tm\s*en|temmi)/i.test(q)) {
+    } else if (/(ktm|kotari|husqvarna|husse|beta|peetta|tm\s*en|temmi)/i.test(q)) {
       aktiivinenBottiAihe = 'muu_pyora';
     } else if (Date.now() < new Date('2027-01-07T00:00:00+02:00').getTime() && /(raket|pommi|ilotulit|tähtisäde|paukku|paukut)/i.test(q)) {
       aktiivinenBottiAihe = 'uv_raketti';
-        } else if (Date.now() < new Date('2027-01-07T00:00:00+02:00').getTime() && /(ruoka|ruokaa|ruuat|pöperö|herkku|herkkuja|sipsi|sipsej|jäätelö|nakki|nakit|perunasalaat|skumppa|sisätil|illanistujais|tarjou|alennu|mobiilietu)/i.test(q)) {
+    } else if (Date.now() < new Date('2027-01-07T00:00:00+02:00').getTime() && /(ruoka|ruokaa|ruuat|söis|syö|nälkä|pöperö|herkku|herkkuja|sipsi|sipsej|jäätelö|nakki|nakit|perunasalaat|skumppa|sisätil|illanistujais|tarjou|alennu|mobiilietu)/i.test(q)) {
       aktiivinenBottiAihe = 'uv_ruoka';
-        } else if (/(seurala|verstas|hysteria|vesitorni|sairaalamuseo|piirintie|kirkko|tori|paviljonki|käpälikkö|oravapolku|kyrkösjärv|sää|ennuste|vitsi|nimipäiv|provinssi|seinäjo)/i.test(q)) {
-      aktiivinenBottiAihe = '';
     }
     return aktiivinenBottiAihe;
   }
