@@ -5814,7 +5814,14 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
       window.odottaaSaaTarkennusta = false;
       return null;
     }
-    const korjattuTeksti = teksti.replace(/\bepsoo/gi, 'Espoo').replace(/\bseinäjk/gi, 'Seinäjoki').replace(/\btampeer/gi, 'Tampere');
+        if (!window.kunnatSanakirja && !window.kunnatLatauksessa) {
+      window.kunnatLatauksessa = true;
+      haeNopeaJson('./kunnat.json', 1200).then(d => { if (d) window.kunnatSanakirja = d; });
+    }
+    const korjattuTeksti = teksti
+      .replace(/epsoo[a-zåäö]*/gi, 'Espoo')
+      .replace(/seinäjk[a-zåäö]*/gi, 'Seinäjoki')
+      .replace(/tampeer[a-zåäö]*/gi, 'Tampere');
     const onEnnuste = /(ennuste|huomenna|ylihuomenna|viikonlop|lähipäiv|tuleva|ensi viik)/i.test(korjattuTeksti);
     const sanat = (korjattuTeksti.match(/\b([a-zåäöA-ZÅÄÖ\-]{3,28})\b/g) || []).reverse();
     const ohitaSanat = ['sää', 'säät', 'säätä', 'säästä', 'lämpö', 'lämpötila', 'aste', 'asteita', 'astetta', 'pakkas', 'pakkasta', 'lunta', 'lumi', 'räntä', 'räntää', 'sataa', 'sade', 'aurinko', 'paistaa', 'tuuli', 'tuulee', 'liukas', 'liukasta', 'jää', 'jäätä', 'ajokeli', 'ennuste', 'ennusteen', 'tänään', 'huomenna', 'ylihuomenna', 'viikonloppu', 'viikonloppuna', 'lähipäivinä', 'onko', 'paljonko', 'mikä', 'mitä', 'millainen', 'millanen', 'minkälainen', 'hyvä', 'hyvää', 'huono', 'huonoa', 'kiva', 'kaunis', 'kylmä', 'lämmin', 'tuleeko', 'tuleekohan', 'sataako', 'paistaako', 'seinäjoella', 'seinäjoen', 'seinäjoelle', 'seinäjoki', 'piirillä', 'piirin', 'kyrkösjärvellä', 'suomessa', 'nyt', 'vielä', 'vai', 'tai', 'ja', 'on', 'se', 'missä', 'koska', 'kuinka', 'entä', 'entäs', 'miltä', 'näyttää', 'siellä', 'sielä', 'täällä', 'täälä', 'tuolla', 'tuala', 'sinne', 'tänne', 'keli', 'keliä', 'olosuhde', 'olosuhteet'];
