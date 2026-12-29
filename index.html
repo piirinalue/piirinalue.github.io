@@ -5814,7 +5814,15 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
       window.odottaaSaaTarkennusta = false;
       return null;
     }
-        if (!window.kunnatSanakirja && !window.kunnatLatauksessa) {
+            const haeNopeaJson = async (url, ms = 2000) => {
+      const ohjain = new AbortController();
+      const t = setTimeout(() => ohjain.abort(), ms);
+      try {
+        const r = await fetch(url, { signal: ohjain.signal });
+        return r.ok ? await r.json() : null;
+      } catch (e) { return null; } finally { clearTimeout(t); }
+    };
+    if (!window.kunnatSanakirja && !window.kunnatLatauksessa) {
       window.kunnatLatauksessa = true;
       haeNopeaJson('./kunnat.json', 1200).then(d => { if (d) window.kunnatSanakirja = d; });
     }
@@ -5825,14 +5833,6 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
     const onEnnuste = /(ennuste|huomenna|ylihuomenna|viikonlop|lähipäiv|tuleva|ensi viik)/i.test(korjattuTeksti);
     const sanat = (korjattuTeksti.match(/\b([a-zåäöA-ZÅÄÖ\-]{3,28})\b/g) || []).reverse();
     const ohitaSanat = ['sää', 'säät', 'säätä', 'säästä', 'lämpö', 'lämpötila', 'aste', 'asteita', 'astetta', 'pakkas', 'pakkasta', 'lunta', 'lumi', 'räntä', 'räntää', 'sataa', 'sade', 'aurinko', 'paistaa', 'tuuli', 'tuulee', 'liukas', 'liukasta', 'jää', 'jäätä', 'ajokeli', 'ennuste', 'ennusteen', 'tänään', 'huomenna', 'ylihuomenna', 'viikonloppu', 'viikonloppuna', 'lähipäivinä', 'onko', 'paljonko', 'mikä', 'mitä', 'millainen', 'millanen', 'minkälainen', 'hyvä', 'hyvää', 'huono', 'huonoa', 'kiva', 'kaunis', 'kylmä', 'lämmin', 'tuleeko', 'tuleekohan', 'sataako', 'paistaako', 'seinäjoella', 'seinäjoen', 'seinäjoelle', 'seinäjoki', 'piirillä', 'piirin', 'kyrkösjärvellä', 'suomessa', 'nyt', 'vielä', 'vai', 'tai', 'ja', 'on', 'se', 'missä', 'koska', 'kuinka', 'entä', 'entäs', 'miltä', 'näyttää', 'siellä', 'sielä', 'täällä', 'täälä', 'tuolla', 'tuala', 'sinne', 'tänne', 'keli', 'keliä', 'olosuhde', 'olosuhteet'];
-        const haeNopeaJson = async (url, ms = 2000) => {
-      const ohjain = new AbortController();
-      const t = setTimeout(() => ohjain.abort(), ms);
-      try {
-        const r = await fetch(url, { signal: ohjain.signal });
-        return r.ok ? await r.json() : null;
-      } catch (e) { return null; } finally { clearTimeout(t); }
-    };
         let kohdeNimi = 'Seinäjoki';
     let lat = 62.7903, lon = 22.8403;
     const onSeinajoki = /(seinäjo|piirillä|piirin|kyrkösjärv)/i.test(korjattuTeksti);
@@ -6093,7 +6093,7 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
       const kuvaOsumat = /(kuva|näytä|etsi|löydän|löytyy|miltä näyttää)/i.test(teksti) ? etsiSivustonKuvat(teksti) : [];
       const kuvaHtml = teeKuvaEhdotusHtml(kuvaOsumat);
             const bottiOhjain = new AbortController();
-      const bottiAjastin = setTimeout(() => bottiOhjain.abort(), 5200);
+            const bottiAjastin = setTimeout(() => bottiOhjain.abort(), 7500);
       let d = null;
       try {
         const r = await fetch(BOTTIPOLKU, {
