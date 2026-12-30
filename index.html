@@ -5918,7 +5918,7 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
       .replace(/tampeer[a-zåäö]*/gi, 'Tampere');
     const onEnnuste = /(ennuste|huomenna|ylihuomenna|viikonlop|lähipäiv|tuleva|ensi viik)/i.test(korjattuTeksti);
     const sanat = (korjattuTeksti.match(/\b([a-zåäöA-ZÅÄÖ\-]{3,28})\b/g) || []).reverse();
-    const ohitaSanat = ['sää', 'säät', 'säätä', 'säästä', 'lämpö', 'lämpötila', 'aste', 'asteita', 'astetta', 'pakkas', 'pakkasta', 'lunta', 'lumi', 'räntä', 'räntää', 'sataa', 'sade', 'aurinko', 'paistaa', 'tuuli', 'tuulee', 'liukas', 'liukasta', 'jää', 'jäätä', 'ajokeli', 'ennuste', 'ennusteen', 'tänään', 'huomenna', 'ylihuomenna', 'viikonloppu', 'viikonloppuna', 'lähipäivinä', 'onko', 'paljonko', 'mikä', 'mitä', 'millainen', 'millanen', 'minkälainen', 'hyvä', 'hyvää', 'huono', 'huonoa', 'kiva', 'kaunis', 'kylmä', 'lämmin', 'tuleeko', 'tuleekohan', 'sataako', 'paistaako', 'seinäjoella', 'seinäjoen', 'seinäjoelle', 'seinäjoki', 'piirillä', 'piirin', 'kyrkösjärvellä', 'suomessa', 'nyt', 'vielä', 'vai', 'tai', 'ja', 'on', 'se', 'missä', 'koska', 'kuinka', 'entä', 'entäs', 'miltä', 'näyttää', 'siellä', 'sielä', 'täällä', 'täälä', 'tuolla', 'tuala', 'sinne', 'tänne', 'keli', 'keliä', 'olosuhde', 'olosuhteet'];
+        const ohitaSanat = ['sää', 'säät', 'säätä', 'säästä', 'lämpö', 'lämpötila', 'aste', 'asteita', 'astetta', 'pakkas', 'pakkasta', 'lunta', 'lumi', 'räntä', 'räntää', 'sataa', 'sade', 'vettä', 'vetta', 'aurinko', 'paistaa', 'tuuli', 'tuulee', 'liukas', 'liukasta', 'jää', 'jäätä', 'ajokeli', 'ennuste', 'ennusteen', 'tänään', 'huomenna', 'huomisen', 'ylihuomenna', 'viikonloppu', 'viikonloppuna', 'lähipäivinä', 'maanantai', 'maanantaina', 'tiistai', 'tiistaina', 'keskiviikko', 'keskiviikkona', 'torstai', 'torstaina', 'perjantai', 'perjantaina', 'lauantai', 'lauantaina', 'sunnuntai', 'sunnuntaina', 'onko', 'paljonko', 'mikä', 'mitä', 'millainen', 'millanen', 'minkälainen', 'hyvä', 'hyvää', 'huono', 'huonoa', 'kiva', 'kaunis', 'kylmä', 'lämmin', 'tuleeko', 'tuleekohan', 'sataako', 'paistaako', 'seinäjoella', 'seinäjoen', 'seinäjoelle', 'seinäjoki', 'piirillä', 'piirin', 'kyrkösjärvellä', 'suomessa', 'nyt', 'vielä', 'vai', 'tai', 'ja', 'on', 'se', 'missä', 'koska', 'kuinka', 'entä', 'entäs', 'mites', 'miten', 'miltä', 'näyttää', 'siellä', 'sielä', 'täällä', 'täälä', 'tuolla', 'tuala', 'sinne', 'tänne', 'keli', 'keliä', 'olosuhde', 'olosuhteet'];
             const suoraPaikat = [
       { ehto: /espoo/i, nimi: 'Espoo', lat: 60.2055, lon: 24.6559 },
       { ehto: /helsing|helsink/i, nimi: 'Helsinki', lat: 60.1699, lon: 24.9384 },
@@ -6134,12 +6134,15 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
     modal.id = 'isoSaaTaulukkoModal';
     modal.onclick = e => { if (e.target === modal) modal.remove(); };
     modal.style.cssText = 'position:fixed;inset:0;z-index:10085;background:rgba(6,8,12,.92);display:flex;align-items:center;justify-content:center;padding:12px';
-    const kopio = lahde.cloneNode(true);
+        const kopio = lahde.cloneNode(true);
+    kopio.onclick = null;
+    kopio.removeAttribute('onclick');
     kopio.style.cssText = 'width:100%;max-width:960px;max-height:90vh;overflow:auto;background:#ffffff;color:#1e293b;border-radius:12px;border:1px solid #cbd5e1;font-family:sans-serif;box-shadow:0 16px 40px rgba(0,0,0,.7)';
     const nappi = kopio.querySelector('button');
     if (nappi) {
       nappi.textContent = '✕ Sulje';
-      nappi.onclick = () => modal.remove();
+      nappi.removeAttribute('onclick');
+      nappi.onclick = ev => { ev.stopPropagation(); modal.remove(); };
     }
     modal.appendChild(kopio);
     document.body.appendChild(modal);
@@ -6315,8 +6318,10 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
           : (uvChatKorttiHtml && aktiivinenBottiAihe === 'uv_ruoka'
               ? `<div style="margin-top:6px"><a href="https://k-ruoka.fi" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(180,155,130,.4);font-size:.69rem;color:#e2c9af;text-decoration:none">🛒 Kaikki K-Supermarket Koskenalan tarjoukset ↗</a></div>`
  : '');
-        const jatkoNapit = saaHtml
-          ? Array.of('Entä huomenna?', 'Mitkä tiet aurataan ensin?')
+                const jatkoNapit = saaHtml
+          ? (/huomenna/i.test(teksti)
+              ? Array.of('Entä viikonloppuna?', 'Mitkä tiet aurataan ensin?')
+              : Array.of('Entä huomenna?', 'Mitkä tiet aurataan ensin?'))
           : (aktiivinenBottiAihe === 'uv_ruoka'
               ? Array.of('Näytä seuraava tarjous', 'Missä lähin kauppa on?')
               : (/(visa|peli|tekemistä)/i.test(teksti)
