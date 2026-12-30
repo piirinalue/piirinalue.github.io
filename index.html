@@ -3337,9 +3337,27 @@ function alustaPiiriKartta() {
     { nimi: 'S-market Törnävä', lat: 62.763954, lon: 22.840000, etaisyys: 'n. 1,4 km', teksti: 'Ruokakauppa, Törnäväntie 20 (kävelymatka n. 1,4 km).', kuva: 'kauppa_tornava.jpg', yksittainen: true },
     { nimi: 'Kivistön apteekki & S-market Kivistö', lat: 62.776292, lon: 22.850838, etaisyys: 'n. 1,7 km', teksti: 'Apteekki ja ruokakauppa, Ruukintie 81 (kävelymatka n. 1,7 km).', kuva: 'apteekki_kivisto.jpg', yksittainen: true }
   ];
-  window.piiriKohteetLayer = L.layerGroup().addTo(piiriKartta);
+    window.piiriKohteetLayer = L.layerGroup().addTo(piiriKartta);
   window.lahipalvelutLayer = L.layerGroup();
-
+  window.piiriKarttaMarkkerit = [];
+  window.avaaKarttaKohdeSuoraan = function(kohdeNimi, omaTab) {
+    const kNimi = (kohdeNimi || '').toLowerCase();
+    const yritaAvaa = (yritys = 0) => {
+      if (!piiriKartta || !Array.isArray(window.piiriKarttaMarkkerit) || !window.piiriKarttaMarkkerit.length) {
+        if (yritys < 15) setTimeout(() => yritaAvaa(yritys + 1), 120);
+        return;
+      }
+      if (omaTab) vaihdaKarttaTab(omaTab);
+      const osuma = window.piiriKarttaMarkkerit.find(m => m.nimi.toLowerCase().includes(kNimi) || kNimi.includes(m.nimi.toLowerCase()));
+      if (osuma) {
+        const karttaEl = document.getElementById('piiri-oma-kartta');
+        if (karttaEl) karttaEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        piiriKartta.setView([osuma.lat, osuma.lon], omaTab === 'palvelut' ? 15 : 16, { animate: false });
+        setTimeout(() => osuma.marker.openPopup(), 60);
+      }
+    };
+    setTimeout(() => yritaAvaa(0), 150);
+  };
     function luoKarttaNastaIkoni(vari, tunnus) {
     const onKeltainen = vari === 'keltainen';
     const fill = onKeltainen ? '#eab308' : '#2563eb';
@@ -3412,9 +3430,10 @@ function alustaPiiriKartta() {
   jarjestetytKohteet.forEach(k => {
     const tunnus = k.nro ? String(k.nro) : (k.merkki || '');
     const otsikko = k.nro ? `${k.nro}. ${k.nimi}` : k.nimi;
-        const marker = L.marker([k.lat, k.lon], { icon: luoKarttaNastaIkoni('sininen', tunnus) })
+            const marker = L.marker([k.lat, k.lon], { icon: luoKarttaNastaIkoni('sininen', tunnus) })
       .addTo(window.piiriKohteetLayer)
       .bindPopup(luoPopupHtml(k, otsikko), { maxWidth: 225, autoPan: true, autoPanPaddingTopLeft: L.point(12, 12), autoPanPaddingBottomRight: L.point(12, 12) });
+    window.piiriKarttaMarkkerit.push({ nimi: k.nimi, lat: k.lat, lon: k.lon, marker });
     if (listaEl) {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -3434,9 +3453,10 @@ function alustaPiiriKartta() {
   lahipalvelut.forEach((p, idx) => {
     const nro = idx + 1;
     const otsikko = `${nro}. ${p.nimi}`;
-    const marker = L.marker([p.lat, p.lon], { icon: luoKarttaNastaIkoni('keltainen', String(nro)) })
+        const marker = L.marker([p.lat, p.lon], { icon: luoKarttaNastaIkoni('keltainen', String(nro)) })
       .addTo(window.lahipalvelutLayer)
-      .bindPopup(luoPopupHtml(p, otsikko));
+      .bindPopup(luoPopupHtml(p, otsikko), { maxWidth: 225, autoPan: true, autoPanPaddingTopLeft: L.point(12, 12), autoPanPaddingBottomRight: L.point(12, 12) });
+    window.piiriKarttaMarkkerit.push({ nimi: p.nimi, lat: p.lat, lon: p.lon, marker });
     if (palveluListaEl) {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -5849,8 +5869,8 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
     const bbox = `${(lon - dLon).toFixed(5)}%2C${(lat - dLat).toFixed(5)}%2C${(lon + dLon).toFixed(5)}%2C${(lat + dLat).toFixed(5)}`;
         const src = 'https://www.openstreetmap.' + 'org/export/embed.html?bbox=' + bbox + '&layer=mapnik&marker=' + lat.toFixed(6) + '%2C' + lon.toFixed(6);
     const turvaNimi = nimi.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-    const omaKarttaNappi = omaTab
-      ? `<button type="button" onclick="document.getElementById('piiriBottiIkkuna').style.display='none';avaaSivu('kartat');setTimeout(()=>vaihdaKarttaTab('${omaTab}'),140)" style="margin-top:6px;width:100%;padding:7px 9px;background:#b49b82;color:#11161d;border:none;border-radius:7px;font-size:.74rem;font-weight:800;cursor:pointer">🗺️ Avaa sivuston oma kartta</button>`
+        const omaKarttaNappi = omaTab
+      ? `<button type="button" onclick="document.getElementById('piiriBottiIkkuna').style.display='none';avaaSivu('kartat');if(window.avaaKarttaKohdeSuoraan)window.avaaKarttaKohdeSuoraan('${turvaNimi}','${omaTab}')" style="margin-top:6px;width:100%;padding:7px 9px;background:#b49b82;color:#11161d;border:none;border-radius:7px;font-size:.74rem;font-weight:800;cursor:pointer">🗺️ Avaa ${nimi} kartalla</button><button type="button" onclick="avaaKavelyreitti('${turvaNimi}','${lat},${lon}')" style="margin-top:5px;width:100%;padding:6px 9px;background:rgba(255,255,255,.1);color:#e2c9af;border:1px solid #b49b82;border-radius:7px;font-size:.73rem;font-weight:700;cursor:pointer">🚶 Kävelyreitti kohteeseen</button>`
       : '';
     return `<div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(180,155,130,.3);font-size:.76rem">${otsikkoTeksti}${omaKarttaNappi}<button type="button" onclick="avaaIsoPiiriKartta('${turvaNimi}',${lat},${lon})" style="position:relative;display:block;margin-top:6px;padding:0;width:100%;height:135px;border-radius:8px;overflow:hidden;border:1px solid rgba(180,155,130,.55);background:#0f172a;cursor:pointer"><iframe src="${src}" title="${turvaNimi}" loading="lazy" style="position:absolute;left:0;top:-32px;width:100%;height:calc(100% + 76px);border:0;pointer-events:none"></iframe><span style="position:absolute;right:6px;bottom:6px;background:rgba(15,20,28,.88);color:#fff;padding:3px 7px;border-radius:6px;font-size:.68rem;font-weight:700">🔍 Suurenna</span></button></div>`;
   }
@@ -5960,37 +5980,23 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
         }
       }
     }
-    const ehdokas = onSeinajoki ? null : (loydettyKunta || sanat.find(s => !ohitaSanat.includes(s.toLowerCase()) && !/^(tarkoitin|tarkootin|vaan|siis)$/i.test(s)));
-    window.odottaaSaaTarkennusta = Boolean(ehdokas && !loydettyKunta);
-    if (loydettyKunta) window.odottaaSaaTarkennusta = false;
-    if (!onSeinajoki && !ehdokas && window.viimeSaaPaikka) {
-      kohdeNimi = window.viimeSaaPaikka.nimi;
-      lat = window.viimeSaaPaikka.lat;
-      lon = window.viimeSaaPaikka.lon;
-    }
-    if (ehdokas) {
-      const hakuNimi = loydettyKunta || ehdokas
-        .replace(/(ssa|ssä|sta|stä|lla|llä|lta|ltä|lle|han|hän|hun|hyn|hon|hön|aan|ään|een|iin|oon|uun|yyn|n)$/i, '')
-        .replace(/nieme$/i, 'niemi')
-        .replace(/järve$/i, 'järvi')
-        .replace(/joe$/i, 'joki')
-        .replace(/koske$/i, 'koski')
-        .replace(/lahe$/i, 'lahti');
-            const geoUrl = 'https://nominatim.openstreetmap.' + 'org/search?format=json&countrycodes=fi&limit=5&q=' + encodeURIComponent(hakuNimi + ', Finland');
+        window.odottaaSaaTarkennusta = false;
+    if (suoraOsuma) {
+      window.viimeSaaPaikka = { nimi: suoraOsuma.nimi, lat: suoraOsuma.lat, lon: suoraOsuma.lon };
+    } else if (!onSeinajoki && loydettyKunta) {
+      const geoUrl = 'https://nominatim.openstreetmap.' + 'org/search?format=json&countrycodes=fi&limit=3&q=' + encodeURIComponent(loydettyKunta + ', Finland');
       const geoData = await haeNopeaJson(geoUrl, 1600);
-      const kunta = Array.isArray(geoData)
-        ? geoData.find(g => ['boundary', 'place'].includes(g.class) && !/aeroway|railway|highway|amenity/.test(g.class))
-        : null;
+      const kunta = Array.isArray(geoData) ? geoData.find(g => ['boundary', 'place'].includes(g.class)) : null;
       if (kunta) {
         lat = parseFloat(kunta.lat);
         lon = parseFloat(kunta.lon);
-        kohdeNimi = (kunta.name || hakuNimi).trim();
+        kohdeNimi = loydettyKunta;
         window.viimeSaaPaikka = { nimi: kohdeNimi, lat, lon };
-      } else if (!loydettyKunta && window.viimeSaaPaikka) {
-        kohdeNimi = window.viimeSaaPaikka.nimi;
-        lat = window.viimeSaaPaikka.lat;
-        lon = window.viimeSaaPaikka.lon;
       }
+    } else if (!onSeinajoki && window.viimeSaaPaikka) {
+      kohdeNimi = window.viimeSaaPaikka.nimi;
+      lat = window.viimeSaaPaikka.lat;
+      lon = window.viimeSaaPaikka.lon;
     }
     const koodiKuvaus = k => k === 0 ? 'selkeää ja aurinkoista' : k <= 2 ? 'puolipilvistä' : k === 3 ? 'pilvistä' : k <= 48 ? 'sumuista' : k <= 57 ? 'tihkusadetta' : k <= 67 ? 'vesisadetta' : k <= 77 ? 'lumisadetta' : k <= 82 ? 'sadekuuroja' : k <= 86 ? 'lumikuuroja' : 'ukkoskuuroja';
         try {
