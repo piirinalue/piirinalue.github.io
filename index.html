@@ -5660,11 +5660,67 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
     if (!puhePaalla && 'speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch (e) {}
   });
 
-              const BOTTIPOLKU = 'https://' + 'piiri-botti.markus-pellonpaa.workers' + '.dev/';
+                const BOTTIPOLKU = 'https://' + 'piiri-botti.markus-pellonpaa.workers' + '.dev/';
   const chatHistoria = [];
+  window.bottiGpsSijainti = null;
+  function tarkistaHiljainenSijainti() {
+    if (!navigator.geolocation) return;
+    const hae = () => {
+      navigator.geolocation.getCurrentPosition(pos => {
+        const lat = pos.coords.latitude, lon = pos.coords.longitude;
+        const R = 6371, r = Math.PI / 180;
+        const dLat = (lat - 62.7714) * r, dLon = (lon - 22.8261) * r;
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(62.7714 * r) * Math.cos(lat * r) * Math.sin(dLon / 2) ** 2;
+        const kmPiirilta = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        window.bottiGpsSijainti = { lat, lon, kmPiirilta };
+      }, () => {}, { enableHighAccuracy: false, maximumAge: 300000, timeout: 5000 });
+    };
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: 'geolocation' }).then(st => { if (st.state === 'granted') hae(); }).catch(() => {});
+    }
+  }
+  tarkistaHiljainenSijainti();
+  window.pyydaBottiSijainti = function(jatkoKysymys) {
+    if (!navigator.geolocation) {
+      lisaaViesti('Selaimesi tai laitteesi ei tue GPS-paikannusta — kerro paikkakuntasi nimeltä, niin katsotaan sen mukaan!', 'botti');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(pos => {
+      const lat = pos.coords.latitude, lon = pos.coords.longitude;
+      const R = 6371, r = Math.PI / 180;
+      const dLat = (lat - 62.7714) * r, dLon = (lon - 22.8261) * r;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(62.7714 * r) * Math.cos(lat * r) * Math.sin(dLon / 2) ** 2;
+      const kmPiirilta = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      window.bottiGpsSijainti = { lat, lon, kmPiirilta };
+      const syoteEl = document.getElementById('pbSyote');
+      const lomakeEl = document.getElementById('pbLomake');
+      if (syoteEl && lomakeEl) {
+        syoteEl.value = jatkoKysymys || 'Missä lähin kauppa on?';
+        lomakeEl.requestSubmit();
+      }
+    }, () => {
+      lisaaViesti('Sijaintilupaa ei saatu — kerro paikkakuntasi nimeltä (esim. Lehtimäki tai Espoo), niin tiedän missä liikut!', 'botti');
+    }, { enableHighAccuracy: true, timeout: 10000 });
+  };
+  async function haeLahinKauppaGps(lat, lon) {
+    try {
+      const qOverpass = `[out:json][timeout:6];(node["shop"~"supermarket|convenience"](around:6000,${lat},${lon});way["shop"~"supermarket|convenience"](around:6000,${lat},${lon}););out center 5;`;
+      const res = await fetch('https://overpass-api.' + 'de/api/interpreter', { method: 'POST', body: qOverpass });
+      const data = await res.json();
+      const el = Array.isArray(data.elements) && data.elements.find(x => x.tags && x.tags.name);
+      if (!el) return null;
+      const kLat = el.lat || (el.center && el.center.lat);
+      const kLon = el.lon || (el.center && el.center.lon);
+      const R = 6371000, r = Math.PI / 180;
+      const dLat = (kLat - lat) * r, dLon = (kLon - lon) * r;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat * r) * Math.cos(kLat * r) * Math.sin(dLon / 2) ** 2;
+      const matkaM = Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+      return { nimi: el.tags.name, lat: kLat, lon: kLon, matkaM };
+    } catch (e) { return null; }
+  }
         function etsiSivustonKuvat(teksti) {
     if (typeof galleriat !== 'object' || !galleriat) return [];
-    const turhat = Array.of('mikä', 'mitä', 'missä', 'kuva', 'kuvia', 'kuvaa', 'kuvat', 'hieno', 'jossa', 'joissa', 'joka', 'jotka', 'onko', 'eikö', 'mistä', 'tämä', 'tuota', 'näytä', 'etsi', 'löytyykö', 'löytyy', 'miltä', 'näyttää', 'haluan', 'nähdä', 'piirin', 'seinäjoen', 'sipsi', 'sipsit', 'jäätelö', 'ruoka', 'raketti', 'sulla', 'sinulla', 'teillä', 'meillä', 'seuraava', 'seuraavaa', 'muita', 'lisää', 'täältä', 'tältä', 'sivustolta', 'sivulta', 'kaikki', 'kaikkia', 'siis', 'entä', 'entäs', 'mites', 'miten', 'vielä', 'toinen', 'toisia');
+        const turhat = Array.of('mikä', 'mitä', 'missä', 'kuva', 'kuvia', 'kuvaa', 'kuvat', 'hieno', 'jossa', 'joissa', 'joka', 'jotka', 'onko', 'eikö', 'mistä', 'tämä', 'tuota', 'näytä', 'etsi', 'löytyykö', 'löytyy', 'miltä', 'näyttää', 'haluan', 'nähdä', 'piirin', 'seinäjoen', 'sipsi', 'sipsit', 'jäätelö', 'ruoka', 'raketti', 'sulla', 'sinulla', 'teillä', 'meillä', 'seuraava', 'seuraavaa', 'muita', 'lisää', 'täältä', 'täälä', 'täällä', 'tältä', 'sivustolta', 'sivulta', 'kaikki', 'kaikkia', 'siis', 'entä', 'entäs', 'mites', 'miten', 'vielä', 'toinen', 'toisia', 'paljon', 'paljonko', 'kello', 'kellon', 'päivä', 'tänään');
     const sanat = teksti.toLowerCase().replace(/[^a-zåäö0-9\s]/gi, '').split(/\s+/).filter(s => s.length >= 4 && !turhat.includes(s) && !/^tarjo/i.test(s));
     if (!sanat.length) return [];
     const sallitut = ['piirintie11', 'piirintieIlta', 'ymparisto', 'ymparistoIlta', 'joulunavaus2026', 'sairaalamuseo', 'seurala', 'nukketeatteri', 'piirikehittyy', 'verstas', 'tekoaly', 'kapalikko', 'oravapolku', 'luontopolku', 'esteeton', 'talvireitti'];
@@ -6186,8 +6242,112 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
     const omaVuoro = pbViestiVuoro;
     syote.value = '';
     lisaaViesti(teksti.replace(/</g, '&lt;'), 'mina');
+        const qPieni = teksti.toLowerCase().trim();
+    const pikaNappi = (lbl, cmd) => `<button type="button" onclick="document.getElementById('pbSyote').value='${cmd.replace(/'/g, "\\'")}';document.getElementById('pbLomake').requestSubmit()" style="background:rgba(180,155,130,.2);border:1px solid #b49b82;color:#e2c9af;border-radius:999px;padding:5px 10px;font-size:.75rem;font-weight:700;cursor:pointer">${lbl}</button>`;
+    const nappiRivi = napit => `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${napit.join('')}</div>`;
+    const onMuuPaikka = (window.bottiGpsSijainti && window.bottiGpsSijainti.kmPiirilta > 15) || /(lehtimä|espoo|helsink|helsing|tampere|turku|oulu|jyväskyl|kuopio|lahti|vaasa|kokkola|lapua|ilmajo|kurik|kauhav|alavu|kuortan|kauhajo|jalasjärv|ähtär)/i.test(qPieni);
+
+    if (/(tylsä|tylsää|ei\s+ole\s+tekemist|ei\s+oo\s+tekemist|tekemisen\s+puut|mitä\s+tekis|jotain\s+hauskaa|viihdettä)/i.test(qPieni)) {
+      const html = 'No elä ny sohvalle jämähä! Mitäs laitetahan: pelataanko kuvaruudukkoa, koitetaanko Piiri-visaa vai kerronko pohojalaasen vitsin?' +
+        nappiRivi([
+          `<button type="button" onclick="document.getElementById('piiriBottiIkkuna').style.display='none';avaaSivu('tekemista');setTimeout(()=>avaaKuvaVisa(),80)" style="background:#b49b82;color:#11161d;border:none;border-radius:999px;padding:5px 10px;font-size:.75rem;font-weight:800;cursor:pointer">🖼️ Kuva-visa (10 kuvaa)</button>`,
+          `<button type="button" onclick="document.getElementById('piiriBottiIkkuna').style.display='none';avaaSivu('tekemista');setTimeout(()=>avaaPiiriVisa(),80)" style="background:rgba(180,155,130,.2);border:1px solid #b49b82;color:#e2c9af;border-radius:999px;padding:5px 10px;font-size:.75rem;font-weight:700;cursor:pointer">🧠 Piiri-visa</button>`,
+          pikaNappi('😂 Kerro vitsi', 'Kerro pohojalaanen vitsi'),
+          pikaNappi('🏖️ Ulkoilemaan Kyrkkärille', 'Mitä Kyrkösjärvellä voi tehdä?')
+        ]);
+      setTimeout(() => { if (omaVuoro === pbViestiVuoro) lisaaViesti(html, 'botti', 'No elä ny sohvalle jämähä! Pelataanko Kuva-visaa, Piiri-visaa vai kerronko pohojalaasen vitsin?'); }, 160);
+      return;
+    }
+
+    if (/(kyrkkär|kyrkösjärv)/i.test(qPieni) && !/(luontopol|esteet|talvireit|järvilaav|laavu|oravapol|ui|uima|frisbee|käpälik|kalast|patikoi|reit)/i.test(qPieni)) {
+      const html = 'Kyrkösjärvi on aivan Piirin kupeessa! Mitäs sulla oli mielessä — lähdetäänkö poluille, laavulle vai johonkin muuhun?' +
+        nappiRivi([
+          pikaNappi('🥾 Patikointi & luontopolut', 'Kyrkösjärven luontopolut'),
+          pikaNappi('🔥 Laavut & tulipaikat', 'Kyrkösjärven laavut'),
+          pikaNappi('🏊 Uinti (kesällä)', 'Kyrkösjärven uimaranta'),
+          pikaNappi('🥏 Frisbeegolf', 'Kyrkösjärven frisbeegolf'),
+          pikaNappi('🏡 Luontotalo Käpälikkö', 'Kerro Luontotalo Käpäliköstä')
+        ]);
+      setTimeout(() => { if (omaVuoro === pbViestiVuoro) lisaaViesti(html, 'botti', 'Kyrkösjärvi on aivan Piirin kupeessa! Mitäs sulla oli mielessä: patikointi, laavut, kesällä uinti, frisbeegolf vai Luontotalo Käpälikkö?'); }, 160);
+      return;
+    }
+
+        if (/(kyrkkär|kyrkösjärv).*(luontopol|patikoi|reit)|(luontopol|patikoi).*(kyrkkär|kyrkösjärv)|^kyrkösjärven luontopolut$/i.test(qPieni) && !/(esteet|talvireit|järvilaav|oravapol|3,8|6 km)/i.test(qPieni)) {
+      const html = 'Kyrkösjärvellä on tarjolla neljä erilaista reittiä. Kiinnostaako jokin näistä erityisesti, niin avaan reittikartan?' +
+        nappiRivi([
+          `<button type="button" onclick="document.getElementById('piiriBottiIkkuna').style.display='none';avaaSivu('tekemista');naytaTekemistaKohde('patikointi');setTimeout(()=>avaaReittiInfo('luontopolku'),120)" style="background:rgba(180,155,130,.2);border:1px solid #b49b82;color:#e2c9af;border-radius:999px;padding:5px 10px;font-size:.75rem;font-weight:700;cursor:pointer">🌲 Luontopolku (3,8 / 6 km)</button>`,
+          `<button type="button" onclick="document.getElementById('piiriBottiIkkuna').style.display='none';avaaSivu('tekemista');naytaTekemistaKohde('patikointi');setTimeout(()=>avaaReittiInfo('esteeton'),120)" style="background:rgba(180,155,130,.2);border:1px solid #b49b82;color:#e2c9af;border-radius:999px;padding:5px 10px;font-size:.75rem;font-weight:700;cursor:pointer">♿ Esteetön polku (2,2 km)</button>`,
+          `<button type="button" onclick="document.getElementById('piiriBottiIkkuna').style.display='none';avaaSivu('tekemista');naytaTekemistaKohde('patikointi');setTimeout(()=>avaaReittiInfo('talvireitti'),120)" style="background:rgba(180,155,130,.2);border:1px solid #b49b82;color:#e2c9af;border-radius:999px;padding:5px 10px;font-size:.75rem;font-weight:700;cursor:pointer">❄️ Talvireitti Järvilaavulle</button>`,
+          `<button type="button" onclick="document.getElementById('piiriBottiIkkuna').style.display='none';avaaSivu('tekemista');naytaTekemistaKohde('patikointi');setTimeout(()=>avaaReittiInfo('oravapolku'),120)" style="background:rgba(180,155,130,.2);border:1px solid #b49b82;color:#e2c9af;border-radius:999px;padding:5px 10px;font-size:.75rem;font-weight:700;cursor:pointer">🐿️ Oravapolku (600 m)</button>`
+        ]);
+      setTimeout(() => { if (omaVuoro === pbViestiVuoro) lisaaViesti(html, 'botti', 'Kyrkösjärvellä on tarjolla neljä erilaista reittiä: tavallinen luontopolku, esteetön luontopolku, talvireitti Järvilaavulle sekä lasten Oravapolku. Kiinnostaako jokin näistä erityisesti?'); }, 160);
+      return;
+    }
+
+    if (/(mitä\s+sitä\s+söis|mitä\s+söis|nälkä|ruokaa|syötävää|syömään)/i.test(qPieni) && !/(kauppa|koskenala|verstas|ravintola|robotti|kotiinkuljet|sipsi|jäätelö|tarjou)/i.test(qPieni)) {
+      const uvLisays = Date.now() < new Date('2027-01-07T00:00:00+02:00').getTime()
+        ? ' Nythän on vuodenvaihde, jolloin monella maistuu perinteiset nakit ja perunasalaatti tai sipsit ja dipit.'
+        : '';
+      const html = `No nythän saadaan vatsa täyteen!${uvLisays} Miten meinasit toimia — haetaanko aineksia kaupasta, mennäänkö ravintolaan vai tilataanko kotiin?` +
+        nappiRivi([
+          pikaNappi('🛒 Hakea kaupasta & kokata itse', 'Haen ruokaa lähikaupasta'),
+          pikaNappi('🍽️ Mennä ravintolaan syömään', 'Suosittele ravintolaa lähellä'),
+          pikaNappi('🤖 Tilata ruokarobotilla kotiin', 'Miten ruokarobotti toimii?')
+        ]);
+      setTimeout(() => { if (omaVuoro === pbViestiVuoro) lisaaViesti(html, 'botti', `No nythän saadaan vatsa täyteen!${uvLisays} Haetaanko aineksia kaupasta, mennäänkö ravintolaan vai tilataanko kotiin?`); }, 160);
+      return;
+    }
+
+        if (/(lähin\s+kauppa|lähikauppa|ruokakauppa|haen\s+ruokaa\s+lähikaupasta|missä\s+kauppa)/i.test(qPieni)) {
+      if (window.bottiGpsSijainti && window.bottiGpsSijainti.kmPiirilta > 15) {
+        const gps = window.bottiGpsSijainti;
+        const kauppa = await haeLahinKauppaGps(gps.lat, gps.lon);
+        if (omaVuoro !== pbViestiVuoro) return;
+        if (kauppa) {
+          const matkaTxt = kauppa.matkaM < 1000 ? `${kauppa.matkaM} m` : `${(kauppa.matkaM / 1000).toFixed(1).replace('.', ',')} km`;
+          const html = `Olet nyt kauempana Seinäjoen Piiriltä, mutta sijaintisi perusteella lähin ruokakauppa on <strong>${kauppa.nimi}</strong> (linnuntietä noin ${matkaTxt}).` +
+            `<div style="margin-top:6px"><button type="button" onclick="avaaKavelyreitti('${kauppa.nimi.replace(/'/g, "\\'")}','${kauppa.lat},${kauppa.lon}')" style="background:#b49b82;color:#11161d;border:none;border-radius:7px;padding:6px 10px;font-size:.76rem;font-weight:800;cursor:pointer">🚶 Reittiohje kauppaan ↗</button></div>`;
+          lisaaViesti(html, 'botti', `Olet nyt kauempana Seinäjoen Piiriltä, mutta sijaintisi perusteella lähin ruokakauppa on ${kauppa.nimi}, noin ${matkaTxt} päässä.`);
+        } else {
+          lisaaViesti('Olet nyt sen verran kaukana Seinäjoen Piiriltä, etten tuolta seudulta valitettavasti tarkkoja lähikauppoja tierä — oon ennen kaikkea Seinäjoen Piirin opas!', 'botti');
+        }
+        return;
+      }
+      if (onMuuPaikka && !window.bottiGpsSijainti) {
+        lisaaViesti('En ny tuolta seudulta niin tarkasti lähikauppoja tierä, ku oon Seinäjoen Piirin opas! Jos laitat puhelimen sijainnin päälle tästä alta, voin koittaa katsoa lähimmän kaupan:' +
+          `<div style="margin-top:6px"><button type="button" onclick="pyydaBottiSijainti('Missä lähin kauppa on?')" style="background:#b49b82;color:#11161d;border:none;border-radius:7px;padding:6px 10px;font-size:.76rem;font-weight:800;cursor:pointer">📍 Käytä omaa sijaintiani</button></div>`, 'botti');
+        return;
+      }
+      const onUv = Date.now() < new Date('2027-01-07T00:00:00+02:00').getTime();
+      const tarjousOsa = onUv
+        ? ' K-Supermarket Koskenalassa on muuten nyt K-Ruoka-sovelluksen mobiiliedulla <strong>Estrella-sipsit 2 kpl 3 €</strong> (31.12. asti) sekä <strong>Pingviini-jäätelötuutit 2,99 €/pkt</strong> (3.1. asti)!'
+        : '';
+      const sijaintiVinkki = !window.bottiGpsSijainti
+        ? `<div style="margin-top:6px"><button type="button" onclick="pyydaBottiSijainti('Missä lähin kauppa on?')" style="background:rgba(255,255,255,.08);border:1px solid rgba(180,155,130,.45);color:#cbd5e1;border-radius:7px;padding:5px 9px;font-size:.72rem;cursor:pointer">📍 Etkö ole Seinäjoella? Tarkista oma sijainti</button></div>`
+        : '';
+      const html = `Seinäjoen Piirintie 11:stä katsottuna lähin ruokakauppa on <strong>K-Supermarket Koskenala</strong> (Vuoromyllynkatu 2, kävelymatka n. 1,1 km).${tarjousOsa}` +
+        `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px"><button type="button" onclick="avaaKavelyreitti('K-Supermarket Koskenala','62.778040,22.833917')" style="background:#b49b82;color:#11161d;border:none;border-radius:7px;padding:6px 10px;font-size:.75rem;font-weight:800;cursor:pointer">🚶 Kävelyreitti Koskenalaan</button>${onUv ? pikaNappi('🛒 Katso tarjouskortti', 'Näytä seuraava tarjous') : ''}</div>` + sijaintiVinkki;
+      setTimeout(() => { if (omaVuoro === pbViestiVuoro) lisaaViesti(html, 'botti', `Seinäjoen Piiriltä katsottuna lähin ruokakauppa on K-Supermarket Koskenala Vuoromyllynkadulla, noin 1,1 kilometrin päässä.${tarjousOsa}`); }, 160);
+      return;
+    }
+
+    if (/(mitä|minkälaisia|millaisia|kaikki|kaikkia)\s+kuvi|onko\s+(?:täällä|täälä)?\s*kuvi|iltakuvi|ilta\s*kuvi|illalla\s+otettu/i.test(qPieni)) {
+      const html = 'Täältä löytyy vaikka kuinka palio katteltavaa! Valitse alta mikä kuvakansio avataan:' +
+        nappiRivi([
+          `<button type="button" onclick="document.getElementById('piiriBottiIkkuna').style.display='none';avaaSivu('piirintie11');vaihdaPiirintieKansio('piirintie11',true)" style="background:rgba(180,155,130,.2);border:1px solid #b49b82;color:#e2c9af;border-radius:999px;padding:5px 10px;font-size:.75rem;font-weight:700;cursor:pointer">🏠 Piirintie 11</button>`,
+          `<button type="button" onclick="document.getElementById('piiriBottiIkkuna').style.display='none';avaaSivu('piirintie11');vaihdaPiirintieKansio('ymparisto',true)" style="background:rgba(180,155,130,.2);border:1px solid #b49b82;color:#e2c9af;border-radius:999px;padding:5px 10px;font-size:.75rem;font-weight:700;cursor:pointer">🌳 Piirin ympäristö</button>`,
+          `<button type="button" onclick="document.getElementById('piiriBottiIkkuna').style.display='none';avaaSivu('piirintie11');vaihdaPiirintieKansio('ymparistoIlta',true)" style="background:rgba(180,155,130,.2);border:1px solid #b49b82;color:#e2c9af;border-radius:999px;padding:5px 10px;font-size:.75rem;font-weight:700;cursor:pointer">🌙 Iltakuvat</button>`,
+          `<button type="button" onclick="document.getElementById('piiriBottiIkkuna').style.display='none';avaaSivu('piirintie11');vaihdaPiirintieKansio('joulunavaus2026',true)" style="background:rgba(180,155,130,.2);border:1px solid #b49b82;color:#e2c9af;border-radius:999px;padding:5px 10px;font-size:.75rem;font-weight:700;cursor:pointer">🎄 Joulunavaus 2026</button>`,
+          `<button type="button" onclick="document.getElementById('piiriBottiIkkuna').style.display='none';avaaSivu('piirintie11');vaihdaPiirintieKansio('vertailu',true)" style="background:rgba(180,155,130,.2);border:1px solid #b49b82;color:#e2c9af;border-radius:999px;padding:5px 10px;font-size:.75rem;font-weight:700;cursor:pointer">🌓 Päivä vs. Ilta</button>`,
+          `<button type="button" onclick="document.getElementById('piiriBottiIkkuna').style.display='none';avaaSivu('tekoaly')" style="background:rgba(180,155,130,.2);border:1px solid #b49b82;color:#e2c9af;border-radius:999px;padding:5px 10px;font-size:.75rem;font-weight:700;cursor:pointer">🎬 Tekoälykuvia</button>`
+        ]);
+      setTimeout(() => { if (omaVuoro === pbViestiVuoro) lisaaViesti(html, 'botti', 'Täältä löytyy kuvia Piirintie yhdestätoista, Piirin ympäristöstä, iltavalaistuksesta, joulunavauksesta sekä tekoälykuvia. Valitse alta kansio!'); }, 160);
+      return;
+    }
+
     const pyytaaVitsia = /(vitsi|naura|hauska)/i.test(teksti);
     const pyytaaLisaa = window.viimeksiOliVitsi && /(lisää|toinen|vielä|uusi|\buus\b|seuraava|jatka|we want more|\bmore\b)/i.test(teksti);
+
     if (pyytaaVitsia || pyytaaLisaa) {
       window.viimeksiOliVitsi = true;
       if (!window.vitsiJono) {
@@ -6356,23 +6516,21 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
           : (uvChatKorttiHtml && aktiivinenBottiAihe === 'uv_ruoka'
               ? `<div style="margin-top:6px"><a href="https://k-ruoka.fi" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(180,155,130,.4);font-size:.69rem;color:#e2c9af;text-decoration:none">🛒 Kaikki K-Supermarket Koskenalan tarjoukset ↗</a></div>`
  : '');
-                        const jatkoNapit = saaHtml
+                                const jatkoNapit = saaHtml
           ? (/huomenna/i.test(teksti)
               ? Array.of('Entä viikonloppuna?', 'Mitkä tiet aurataan ensin?')
               : Array.of('Entä huomenna?', 'Mitkä tiet aurataan ensin?'))
           : (aktiivinenBottiAihe === 'uv_ruoka'
               ? Array.of('Näytä seuraava tarjous', 'Missä lähin kauppa on?')
-              : (karttaHtml
-                  ? Array.of('Avaa Kuva-visa', 'Kerro pohojalaanen vitsi')
-                  : (/(visa|peli|tekemistä)/i.test(teksti)
-                      ? Array.of('Avaa Kuva-visa', 'Avaa Piiri-visa')
-                      : Array.of('Näytä alueen kartta', 'Kerro pohojalaanen vitsi'))));
-        const jatkoHtml = `<div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(180,155,130,.22)"><div style="font-size:.7rem;color:#94a3b8;margin-bottom:4px">Haluatko tietää lisää?</div><div style="display:flex;flex-wrap:wrap;gap:5px">${jatkoNapit.map(n => {
+              : (/(visa|peli)/i.test(teksti)
+                  ? Array.of('Avaa Kuva-visa', 'Avaa Piiri-visa')
+                  : Array.of()));
+        const jatkoHtml = jatkoNapit.length ? `<div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(180,155,130,.22)"><div style="font-size:.7rem;color:#94a3b8;margin-bottom:4px">Haluatko tietää lisää?</div><div style="display:flex;flex-wrap:wrap;gap:5px">${jatkoNapit.map(n => {
           if (n === 'Avaa Kuva-visa') return `<button type="button" onclick="document.getElementById('piiriBottiIkkuna').style.display='none';avaaSivu('tekemista');setTimeout(()=>avaaKuvaVisa(),80)" style="background:rgba(180,155,130,.18);border:1px solid rgba(180,155,130,.45);color:#e2c9af;border-radius:999px;padding:4px 9px;font-size:.72rem;font-weight:600;cursor:pointer">🖼️ ${n}</button>`;
           if (n === 'Avaa Piiri-visa') return `<button type="button" onclick="document.getElementById('piiriBottiIkkuna').style.display='none';avaaSivu('tekemista');setTimeout(()=>avaaPiiriVisa(),80)" style="background:rgba(180,155,130,.18);border:1px solid rgba(180,155,130,.45);color:#e2c9af;border-radius:999px;padding:4px 9px;font-size:.72rem;font-weight:600;cursor:pointer">🧠 ${n}</button>`;
-          if (n === 'Näytä alueen kartta') return `<button type="button" onclick="document.getElementById('piiriBottiIkkuna').style.display='none';avaaSivu('kartat')" style="background:rgba(180,155,130,.18);border:1px solid rgba(180,155,130,.45);color:#e2c9af;border-radius:999px;padding:4px 9px;font-size:.72rem;font-weight:600;cursor:pointer">🗺️ ${n}</button>`;
           return `<button type="button" onclick="document.getElementById('pbSyote').value='${n}';document.getElementById('pbLomake').requestSubmit()" style="background:rgba(180,155,130,.18);border:1px solid rgba(180,155,130,.45);color:#e2c9af;border-radius:999px;padding:4px 9px;font-size:.72rem;font-weight:600;cursor:pointer">👉 ${n}</button>`;
-        }).join('')}</div></div>`;
+        }).join('')}</div></div>` : '';
+
         const muotoiltuTeksti = muotoileAiYhteenveto(siistiLoppu);
         const kokoHtml = (kuvaHtml
           ? (onRuuhkaVirhe ? kuvaHtml : `${kuvaHtml}<div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(180,155,130,.28)">Lisätietoa ja muita lähteitä: ${muotoiltuTeksti}</div>`)
