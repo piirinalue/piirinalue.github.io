@@ -3349,11 +3349,12 @@ function alustaPiiriKartta() {
       }
       if (omaTab) vaihdaKarttaTab(omaTab);
       const osuma = window.piiriKarttaMarkkerit.find(m => m.nimi.toLowerCase().includes(kNimi) || kNimi.includes(m.nimi.toLowerCase()));
-      if (osuma) {
+            if (osuma) {
         const karttaEl = document.getElementById('piiri-oma-kartta');
         if (karttaEl) karttaEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        piiriKartta.setView([osuma.lat, osuma.lon], omaTab === 'palvelut' ? 15 : 16, { animate: false });
-        setTimeout(() => osuma.marker.openPopup(), 60);
+        piiriKartta.invalidateSize();
+        piiriKartta.setView([osuma.lat + 0.0022, osuma.lon], 15, { animate: false });
+        setTimeout(() => osuma.marker.openPopup(), 90);
       }
     };
     setTimeout(() => yritaAvaa(0), 150);
@@ -6324,15 +6325,17 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
           : (uvChatKorttiHtml && aktiivinenBottiAihe === 'uv_ruoka'
               ? `<div style="margin-top:6px"><a href="https://k-ruoka.fi" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(180,155,130,.4);font-size:.69rem;color:#e2c9af;text-decoration:none">🛒 Kaikki K-Supermarket Koskenalan tarjoukset ↗</a></div>`
  : '');
-                const jatkoNapit = saaHtml
+                        const jatkoNapit = saaHtml
           ? (/huomenna/i.test(teksti)
               ? Array.of('Entä viikonloppuna?', 'Mitkä tiet aurataan ensin?')
               : Array.of('Entä huomenna?', 'Mitkä tiet aurataan ensin?'))
           : (aktiivinenBottiAihe === 'uv_ruoka'
               ? Array.of('Näytä seuraava tarjous', 'Missä lähin kauppa on?')
-              : (/(visa|peli|tekemistä)/i.test(teksti)
-                  ? Array.of('Avaa Kuva-visa', 'Avaa Piiri-visa')
-                  : Array.of('Näytä alueen kartta', 'Kerro pohojalaanen vitsi')));
+              : (karttaHtml
+                  ? Array.of('Avaa Kuva-visa', 'Kerro pohojalaanen vitsi')
+                  : (/(visa|peli|tekemistä)/i.test(teksti)
+                      ? Array.of('Avaa Kuva-visa', 'Avaa Piiri-visa')
+                      : Array.of('Näytä alueen kartta', 'Kerro pohojalaanen vitsi'))));
         const jatkoHtml = `<div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(180,155,130,.22)"><div style="font-size:.7rem;color:#94a3b8;margin-bottom:4px">Haluatko tietää lisää?</div><div style="display:flex;flex-wrap:wrap;gap:5px">${jatkoNapit.map(n => {
           if (n === 'Avaa Kuva-visa') return `<button type="button" onclick="document.getElementById('piiriBottiIkkuna').style.display='none';avaaSivu('tekemista');setTimeout(()=>avaaKuvaVisa(),80)" style="background:rgba(180,155,130,.18);border:1px solid rgba(180,155,130,.45);color:#e2c9af;border-radius:999px;padding:4px 9px;font-size:.72rem;font-weight:600;cursor:pointer">🖼️ ${n}</button>`;
           if (n === 'Avaa Piiri-visa') return `<button type="button" onclick="document.getElementById('piiriBottiIkkuna').style.display='none';avaaSivu('tekemista');setTimeout(()=>avaaPiiriVisa(),80)" style="background:rgba(180,155,130,.18);border:1px solid rgba(180,155,130,.45);color:#e2c9af;border-radius:999px;padding:4px 9px;font-size:.72rem;font-weight:600;cursor:pointer">🧠 ${n}</button>`;
