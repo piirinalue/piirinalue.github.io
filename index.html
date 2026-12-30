@@ -3349,12 +3349,12 @@ function alustaPiiriKartta() {
       }
       if (omaTab) vaihdaKarttaTab(omaTab);
       const osuma = window.piiriKarttaMarkkerit.find(m => m.nimi.toLowerCase().includes(kNimi) || kNimi.includes(m.nimi.toLowerCase()));
-            if (osuma) {
+                  if (osuma) {
         const karttaEl = document.getElementById('piiri-oma-kartta');
         if (karttaEl) karttaEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
         piiriKartta.invalidateSize();
-        piiriKartta.setView([osuma.lat + 0.0022, osuma.lon], 15, { animate: false });
-        setTimeout(() => osuma.marker.openPopup(), 90);
+        osuma.marker.openPopup();
+        setTimeout(() => piiriKartta.setView([osuma.lat + 0.0036, osuma.lon], 14, { animate: false }), 50);
       }
     };
     setTimeout(() => yritaAvaa(0), 150);
@@ -5304,16 +5304,42 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
         return 'Nyt pätkääsi linija hetkeksi – koitappa kysyä uurestaan!';
   }
 
+    function sovitaMobiiliChat() {
+    if (window.innerWidth > 900 || ikkuna.style.display !== 'flex') {
+      ikkuna.style.top = '';
+      ikkuna.style.height = '';
+      ikkuna.style.bottom = '';
+      return;
+    }
+    const vv = window.visualViewport;
+    if (vv) {
+      const yla = Math.max(6, Math.round(vv.offsetTop + 6));
+      const kork = Math.max(220, Math.round(vv.height - 12));
+      ikkuna.style.top = yla + 'px';
+      ikkuna.style.bottom = 'auto';
+      ikkuna.style.height = kork + 'px';
+    } else {
+      ikkuna.style.top = '58px';
+      ikkuna.style.bottom = '6px';
+      ikkuna.style.height = 'auto';
+    }
+    viestit.scrollTop = viestit.scrollHeight;
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', sovitaMobiiliChat);
+    window.visualViewport.addEventListener('scroll', sovitaMobiiliChat);
+  }
+  window.addEventListener('resize', sovitaMobiiliChat);
   nappi.addEventListener('click', () => {
     const auki = ikkuna.style.display === 'flex';
     ikkuna.style.display = auki ? 'none' : 'flex';
+    if (!auki) sovitaMobiiliChat();
     if (!auki && !tervehditty) {
       tervehditty = true;
       lisaaViesti('Moro! Oon Piiri-Botti. Voit kysyä minulta Piirin alueesta vai kerronko pohojalaasen vitsin?', 'botti');
     }
-    if (!auki) setTimeout(() => syote.focus(), 60);
+    if (!auki && window.innerWidth > 900) setTimeout(() => syote.focus(), 60);
   });
-
   sulje.addEventListener('click', () => {
     ikkuna.style.display = 'none';
     if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch (e) {}
