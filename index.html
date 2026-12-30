@@ -5282,7 +5282,21 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
       return 'Piirintie 11 on Sevas Kodit Oy:n kuusikerroksinen kerrostalo (73 asuntoa), joka valmistui vuoden 2025 lopussa.' +
         nappiHtml('Avaa Piirintie 11 -kuvat', "avaaSivu('piirintie11')");
     }
-        if (q.includes('visa') || q.includes('tietovisa') || q.includes('kuva-visa') || q.includes('kuvavisa')) {
+            if (/(mitäs\s+tekis|mitä\s+tekis|mitäs\s+tekisi|mitä\s+tekisi|tekemistä)/i.test(q)) {
+      return 'No elä ny paikallehes jämähä! Lähretäänkö ulkoilemaan Kyrkösjärvelle, pelataanko Kuva-visaa vai kerronko pohojalaasen vitsin?' +
+        nappiHtml('🏖️ Ulkoilemaan Kyrkkärille', "document.getElementById('pbSyote').value='Mitä Kyrkösjärvellä voi tehdä?';document.getElementById('pbLomake').requestSubmit()") +
+        nappiHtml('🖼️ Avaa Kuva-visa', "avaaSivu('tekemista');setTimeout(()=>avaaKuvaVisa(),80)") +
+        nappiHtml('🧠 Avaa Piiri-visa', "avaaSivu('tekemista');setTimeout(()=>avaaPiiriVisa(),80)");
+    }
+    if (q.includes('laavu') || q.includes('tulipaik') || q.includes('nuotio')) {
+      return 'Kyrkösjärven reittien varrella (lähtö Kyrkösvuorentie 26) löytyy esteetön <strong>Järvilaavu</strong> (talvireitti n. 1 km, esteetön reitti 2,2 km) sekä Kattilavuoren ja Kalajärven laavut — Paukanevalla myös pitkospuiden varrella tulipaikkoja!' +
+        nappiHtml('❄️ Avaa Talvireitti Järvilaavulle', "avaaSivu('tekemista');naytaTekemistaKohde('patikointi');setTimeout(()=>avaaReittiInfo('talvireitti'),120)");
+    }
+    if (q.includes('pokemon') || q.includes('pokémon')) {
+      return 'No jos Pokémon-maailmaa kysyt, niin vahvimmista kärkipäästä löytyy legendaarisia kuten <strong>Mewtwo</strong>, <strong>Rayquaza</strong> ja <strong>Arceus</strong> — ja täällä Piirillä ja Kyrkösjärvellä pääsee raittiiseen ilmaan PokéStoppeja kiertämään!' +
+        nappiHtml('🥾 Katso Kyrkösjärven reitit', "avaaSivu('tekemista');naytaTekemistaKohde('patikointi')");
+    }
+    if (q.includes('visa') || q.includes('tietovisa') || q.includes('kuva-visa') || q.includes('kuvavisa')) {
       return 'Meeppä koittamahan kuinka hyvin Piirin tierät! Löytyy sekä Kuva-visa (10 kuvaa Piiriltä) että juonnettu Piiri-visa.' +
         nappiHtml('🖼️ Avaa Kuva-visa', "avaaSivu('tekemista');setTimeout(()=>avaaKuvaVisa(),80)") +
         nappiHtml('🧠 Avaa Piiri-visa', "avaaSivu('tekemista');setTimeout(()=>avaaPiiriVisa(),80)");
