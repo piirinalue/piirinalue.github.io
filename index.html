@@ -5280,32 +5280,27 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
       return 'Piirintie 11 on Sevas Kodit Oy:n kuusikerroksinen kerrostalo (73 asuntoa), joka valmistui vuoden 2025 lopussa.' +
         nappiHtml('Avaa Piirintie 11 -kuvat', "avaaSivu('piirintie11')");
     }
-    if (q.includes('visa') || q.includes('tietovisa')) {
-      return 'Meeppä koittamahan kuinka hyvin Piirin tierät! Löytyy omat sarjat alle ja yli 18-vuotiaille.' +
+        if (q.includes('visa') || q.includes('tietovisa') || q.includes('kuva-visa') || q.includes('kuvavisa')) {
+      return 'Meeppä koittamahan kuinka hyvin Piirin tierät! Löytyy sekä Kuva-visa (10 kuvaa Piiriltä) että juonnettu Piiri-visa.' +
+        nappiHtml('🖼️ Avaa Kuva-visa', "avaaSivu('tekemista');setTimeout(()=>avaaKuvaVisa(),80)") +
         nappiHtml('🧠 Avaa Piiri-visa', "avaaSivu('tekemista');setTimeout(()=>avaaPiiriVisa(),80)");
     }
-
-    const haluaaKuvan = /(kuva|näytä|etsi|miltä näyttää|hieno)/.test(q);
+    if (/(mitä|minkälaisia|millaisia|kaikki|kaikkia)\s+kuvi/i.test(q) && !/(vesitorn|silt|kirk|versta|seurala|museo|oravapol|laavu|käpälik|paviljon|joulupuk|tekoäly|vili)/i.test(q)) {
+      return 'Täältä löytyy vaikka kuinka palio katteltavaa! Löytyy kuvia <strong>Piirintie 11</strong> -kotikorttelista, <strong>Piirin ympäristöstä</strong> (vesitorni, kaarisilta, kirkko, Seurala), <strong>Piirin joulunavauksesta 2026</strong>, <strong>Päivä vs. Ilta</strong> -vertailuista, <strong>Tekoälykuvista</strong> sekä <strong>Sairaalamuseosta</strong>, <strong>Ravintola Verstaasta</strong> ja <strong>Kyrkösjärven reiteiltä</strong>.' +
+        nappiHtml('📷 Avaa Piirin alue -kuvat', "avaaSivu('piirintie11')") +
+        nappiHtml('🎬 Avaa Tekoälykuvia', "avaaSivu('tekoaly')");
+    }
+    const tuoreKuvaJatko = (Date.now() - (window.viimeKuvaHakuAika || 0)) < 150000 && q.split(/\s+/).length <= 4;
+    const haluaaKuvan = /(kuva|näytä|etsi|miltä näyttää|hieno)/.test(q) || tuoreKuvaJatko;
     if (haluaaKuvan && typeof galleriat === 'object' && galleriat) {
-      const sanat = q.replace(/[^a-zåäö0-9\s]/gi, '').split(/\s+/).filter(s => s.length >= 4 && !['mikä','missä','kuva','kuvia','kuvaa','hieno','jossa','onko','mistä','tämä','tuota','näytä','etsi'].includes(s));
-      if (sanat.length) {
-        let paras = null, parasPiste = 0;
-        for (const [gal, lista] of Object.entries(galleriat)) {
-          if (!Array.isArray(lista)) continue;
-          lista.forEach((item, i) => {
-            const txt = ((item.teksti || '') + ' ' + gal).toLowerCase();
-            const piste = sanat.reduce((sum, s) => sum + (txt.includes(s.slice(0, 5)) ? 1 : 0), 0);
-            if (piste > parasPiste) { parasPiste = piste; paras = { gal, i, item }; }
-          });
-        }
-                if (paras) {
-          return `Tarkootat varmaan tätä kuvaa: <strong>${paras.item.teksti || paras.gal}</strong>` +
-            nappiHtml('Avaa kuva isoksi', `avaaLightbox('${paras.gal}',${paras.i})`);
-        }
+      const osumatVara = etsiSivustonKuvat(raaka);
+      if (osumatVara.length) {
+        window.viimeKuvaHakuAika = Date.now();
+        return teeKuvaEhdotusHtml(osumatVara);
       }
     }
 
-        return 'Nyt pätkääsi linija hetkeksi – koitappa kysyä uurestaan!';
+    return 'Nyt pätkääsi linija hetkeksi – koitappa kysyä uurestaan!';
   }
 
     function sovitaMobiiliChat() {
@@ -5667,10 +5662,9 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
 
               const BOTTIPOLKU = 'https://' + 'piiri-botti.markus-pellonpaa.workers' + '.dev/';
   const chatHistoria = [];
-    function etsiSivustonKuvat(teksti) {
+        function etsiSivustonKuvat(teksti) {
     if (typeof galleriat !== 'object' || !galleriat) return [];
-    const turhat = Array.of('mikä', 'missä', 'kuva', 'kuvia', 'kuvaa', 'hieno', 'jossa', 'joissa', 'joka', 'jotka', 'onko', 'mistä', 'tämä', 'tuota', 'näytä', 'etsi', 'löytyykö', 'löytyy', 'miltä', 'näyttää', 'haluan', 'nähdä', 'piirin', 'seinäjoen', 'sipsi', 'sipsit', 'jäätelö', 'ruoka', 'raketti', 'sulla', 'sinulla', 'teillä', 'meillä', 'seuraava', 'seuraavaa', 'muita', 'lisää');
-
+    const turhat = Array.of('mikä', 'mitä', 'missä', 'kuva', 'kuvia', 'kuvaa', 'kuvat', 'hieno', 'jossa', 'joissa', 'joka', 'jotka', 'onko', 'eikö', 'mistä', 'tämä', 'tuota', 'näytä', 'etsi', 'löytyykö', 'löytyy', 'miltä', 'näyttää', 'haluan', 'nähdä', 'piirin', 'seinäjoen', 'sipsi', 'sipsit', 'jäätelö', 'ruoka', 'raketti', 'sulla', 'sinulla', 'teillä', 'meillä', 'seuraava', 'seuraavaa', 'muita', 'lisää', 'täältä', 'tältä', 'sivustolta', 'sivulta', 'kaikki', 'kaikkia', 'siis', 'entä', 'entäs', 'mites', 'miten', 'vielä', 'toinen', 'toisia');
     const sanat = teksti.toLowerCase().replace(/[^a-zåäö0-9\s]/gi, '').split(/\s+/).filter(s => s.length >= 4 && !turhat.includes(s) && !/^tarjo/i.test(s));
     if (!sanat.length) return [];
     const sallitut = ['piirintie11', 'piirintieIlta', 'ymparisto', 'ymparistoIlta', 'joulunavaus2026', 'sairaalamuseo', 'seurala', 'nukketeatteri', 'piirikehittyy', 'verstas', 'tekoaly', 'kapalikko', 'oravapolku', 'luontopolku', 'esteeton', 'talvireitti'];
@@ -6243,10 +6237,17 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
                     ? 'KESKUSTELUN NYKYINEN AIHE: Uudenvuoden ruuat ja naposteltavat. Suosittele hakemaan herkut lähimmästä kaupasta eli K-Supermarket Koskenalasta (Vuoromyllynkatu 2) ja vinkkaa lyhyesti joko Estrella-sipseistä (2 kpl 3 €, mobiilietu 28.12.–3.1.) tai Pingviini-jäätelötuuteista (2,99 €/pkt) tai perinteisistä nakeista ja perunasalaatista — mainitse vain yksi tarjoustuote kerrallaan. '
                     : '')));
             const tuoreKonteksti = `${seinajokiMuistiOhje} ${aiheMuistiOhje}${saaTulos ? saaTulos.konteksti + ' ' : ''}Päivä ja nimipäivä: ${tuorePaiva}. Kello: ${tuoreKello}. ${omaSaaTeksti}` + konteksti;
-      const pyyntoRunko = JSON.stringify({ kysymys: teksti, konteksti: tuoreKonteksti, historia: chatHistoria.slice(-10).join('\n') });
-
-      const kuvaOsumat = /(kuva|näytä|etsi|löydän|löytyy|miltä näyttää)/i.test(teksti) ? etsiSivustonKuvat(teksti) : [];
+      const onYleisKuvaKys = /(mitä|minkälaisia|millaisia|kaikki|kaikkia)\s+kuvi/i.test(teksti) && !/(vesitorn|silt|kirk|versta|seurala|museo|oravapol|laavu|käpälik|paviljon|joulupuk|tekoäly|vili)/i.test(teksti);
+      const tuoreKuvaKetju = (Date.now() - (window.viimeKuvaHakuAika || 0)) < 150000;
+      const onKuvaHakuNyt = !onYleisKuvaKys && (/(kuva|näytä|etsi|löydän|löytyy|miltä näyttää)/i.test(teksti) || (tuoreKuvaKetju && teksti.trim().split(/\s+/).length <= 4));
+      const kuvaOsumat = onKuvaHakuNyt ? etsiSivustonKuvat(teksti) : [];
+      if (kuvaOsumat.length || onYleisKuvaKys) window.viimeKuvaHakuAika = Date.now();
       const kuvaHtml = teeKuvaEhdotusHtml(kuvaOsumat);
+      const kuvaKonteksti = kuvaOsumat.length
+        ? 'LÖYDETYT KUVAT SIVULTA (näytetään jo käyttäjälle, kommentoi näitä lyhyesti): ' + kuvaOsumat.map(o => o.item.teksti || o.gal).join('; ') + '. '
+        : '';
+      const pyyntoRunko = JSON.stringify({ kysymys: teksti, konteksti: kuvaKonteksti + tuoreKonteksti, historia: chatHistoria.slice(-10).join('\n') });
+
             const bottiOhjain = new AbortController();
             const bottiAjastin = setTimeout(() => bottiOhjain.abort(), 15500);
       let d = null;
