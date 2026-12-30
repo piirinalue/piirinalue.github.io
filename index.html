@@ -3340,24 +3340,28 @@ function alustaPiiriKartta() {
     window.piiriKohteetLayer = L.layerGroup().addTo(piiriKartta);
   window.lahipalvelutLayer = L.layerGroup();
   window.piiriKarttaMarkkerit = [];
-  window.avaaKarttaKohdeSuoraan = function(kohdeNimi, omaTab) {
+    window.avaaKarttaKohdeSuoraan = function(kohdeNimi, omaTab) {
     const kNimi = (kohdeNimi || '').toLowerCase();
     const yritaAvaa = (yritys = 0) => {
       if (!piiriKartta || !Array.isArray(window.piiriKarttaMarkkerit) || !window.piiriKarttaMarkkerit.length) {
-        if (yritys < 15) setTimeout(() => yritaAvaa(yritys + 1), 120);
+        if (yritys < 20) setTimeout(() => yritaAvaa(yritys + 1), 120);
         return;
       }
       if (omaTab) vaihdaKarttaTab(omaTab);
       const osuma = window.piiriKarttaMarkkerit.find(m => m.nimi.toLowerCase().includes(kNimi) || kNimi.includes(m.nimi.toLowerCase()));
-                  if (osuma) {
+      if (osuma) {
         const karttaEl = document.getElementById('piiri-oma-kartta');
         if (karttaEl) karttaEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
         piiriKartta.invalidateSize();
+        const popup = osuma.marker.getPopup();
+        if (popup) popup.options.autoPan = false;
+        const offsetLat = window.innerWidth <= 900 ? 0.0068 : 0.0055;
+        piiriKartta.setView([osuma.lat + offsetLat, osuma.lon], 14, { animate: false });
         osuma.marker.openPopup();
-        setTimeout(() => piiriKartta.setView([osuma.lat + 0.0036, osuma.lon], 14, { animate: false }), 50);
+        if (popup) setTimeout(() => { popup.options.autoPan = true; }, 350);
       }
     };
-    setTimeout(() => yritaAvaa(0), 150);
+    setTimeout(() => yritaAvaa(0), 260);
   };
     function luoKarttaNastaIkoni(vari, tunnus) {
     const onKeltainen = vari === 'keltainen';
