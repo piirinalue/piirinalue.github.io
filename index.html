@@ -6284,7 +6284,7 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
       return;
     }
 
-    if (/(mitä\s+sitä\s+söis|mitä\s+söis|nälkä|ruokaa|syötävää|syömään)/i.test(qPieni) && !/(kauppa|koskenala|verstas|ravintola|robotti|kotiinkuljet|sipsi|jäätelö|tarjou)/i.test(qPieni)) {
+        if (/(mitä\s+sitä\s+söis|mitä\s+söis|nälkä|ruokaa|syötävää|syömään)/i.test(qPieni) && !/(kauppa|kaupas|lähikaup|koskenala|verstas|ravintola|robotti|kotiinkuljet|sipsi|jäätelö|tarjou)/i.test(qPieni)) {
       const uvLisays = Date.now() < new Date('2027-01-07T00:00:00+02:00').getTime()
         ? ' Nythän on vuodenvaihde, jolloin monella maistuu perinteiset nakit ja perunasalaatti tai sipsit ja dipit.'
         : '';
@@ -6397,10 +6397,15 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
                     ? 'KESKUSTELUN NYKYINEN AIHE: Uudenvuoden ruuat ja naposteltavat. Suosittele hakemaan herkut lähimmästä kaupasta eli K-Supermarket Koskenalasta (Vuoromyllynkatu 2) ja vinkkaa lyhyesti joko Estrella-sipseistä (2 kpl 3 €, mobiilietu 28.12.–3.1.) tai Pingviini-jäätelötuuteista (2,99 €/pkt) tai perinteisistä nakeista ja perunasalaatista — mainitse vain yksi tarjoustuote kerrallaan. '
                     : '')));
             const tuoreKonteksti = `${seinajokiMuistiOhje} ${aiheMuistiOhje}${saaTulos ? saaTulos.konteksti + ' ' : ''}Päivä ja nimipäivä: ${tuorePaiva}. Kello: ${tuoreKello}. ${omaSaaTeksti}` + konteksti;
-      const onYleisKuvaKys = /(mitä|minkälaisia|millaisia|kaikki|kaikkia)\s+kuvi/i.test(teksti) && !/(vesitorn|silt|kirk|versta|seurala|museo|oravapol|laavu|käpälik|paviljon|joulupuk|tekoäly|vili)/i.test(teksti);
+            const onYleisKuvaKys = /(mitä|minkälaisia|millaisia|kaikki|kaikkia)\s+kuvi/i.test(teksti) && !/(vesitorn|silt|kirk|versta|seurala|museo|oravapol|laavu|käpälik|paviljon|joulupuk|tekoäly|vili)/i.test(teksti);
       const tuoreKuvaKetju = (Date.now() - (window.viimeKuvaHakuAika || 0)) < 150000;
       const onKuvaHakuNyt = !onYleisKuvaKys && (/(kuva|näytä|etsi|löydän|löytyy|miltä näyttää)/i.test(teksti) || (tuoreKuvaKetju && teksti.trim().split(/\s+/).length <= 4));
-      const kuvaOsumat = onKuvaHakuNyt ? etsiSivustonKuvat(teksti) : [];
+      let kuvaHakuTeksti = teksti;
+      if (onKuvaHakuNyt && !etsiSivustonKuvat(teksti).length) {
+        const edKayttaja = chatHistoria.slice().reverse().find(r => r.startsWith('Käyttäjä: '));
+        if (edKayttaja) kuvaHakuTeksti = edKayttaja.replace(/^Käyttäjä:\s*/, '');
+      }
+      const kuvaOsumat = onKuvaHakuNyt ? etsiSivustonKuvat(kuvaHakuTeksti) : [];
       if (kuvaOsumat.length || onYleisKuvaKys) window.viimeKuvaHakuAika = Date.now();
       const kuvaHtml = teeKuvaEhdotusHtml(kuvaOsumat);
       const kuvaKonteksti = kuvaOsumat.length
