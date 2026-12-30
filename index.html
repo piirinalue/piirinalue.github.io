@@ -298,7 +298,7 @@ h1,.alasivu-otsikko{font-family:'Playfair Display',Georgia,serif;letter-spacing:
 .pb-ala{display:flex;gap:6px;padding:8px;border-top:1px solid rgba(180,155,130,.3);background:#11161d}
 #pbSyote{flex:1;background:#1d2633;border:1px solid rgba(180,155,130,.4);border-radius:8px;color:#fff;padding:8px 10px;font-size:.85rem}
 .pb-ala button{background:#b49b82;border:none;border-radius:8px;color:#11161d;font-weight:700;padding:0 12px;cursor:pointer}
-@media(max-width:900px){#piiriBottiNappi{right:12px;bottom:12px;width:46px;height:46px}#piiriBottiIkkuna{right:12px;bottom:64px}}
+@media(max-width:900px){#piiriBottiNappi{right:12px;bottom:12px;width:46px;height:46px}#piiriBottiIkkuna{left:6px;right:6px;top:60px;bottom:6px;width:auto;max-width:none;height:auto;max-height:none;border-radius:14px}}
 
 #pbPuhekupla{position:fixed;right:20px;bottom:102px;z-index:992;max-width:250px;background:#f8fafc;color:#11161d;padding:10px 14px;border-radius:16px;font-family:'Plus Jakarta Sans','Segoe UI',sans-serif;font-size:.88rem;font-weight:700;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none;pointer-events:none}
 #pbPuhekupla::after{content:"";position:absolute;right:24px;bottom:-9px;border-width:9px 8px 0;border-style:solid;border-color:#f8fafc transparent transparent}
@@ -2427,8 +2427,9 @@ window.avaaKuvaVisa = function() {
   if (kvBtn) kvBtn.classList.remove('nappi-toinen');
   const kortti = document.getElementById('tekemista-kortti');
     kortti.innerHTML = `<h3 style="margin:0 0 8px;color:#b49b82;font-size:1.2rem">🖼️ Kuva-visa (${kuvaVisaKysymykset.length} kuvaa)</h3><p style="margin:0 0 10px;color:#e2e8f0;font-size:.94rem;line-height:1.5">Juontaja esittää kysymyksen ja kolme vaihtoehtoa. Sen jälkeen kello käynnistyy ja mustan peiton alta alkaa aueta luukku kerrallaan!</p><div style="background:rgba(255,255,255,.05);border:1px solid rgba(180,155,130,.35);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:.86rem;color:#cbd5e1;line-height:1.5">⚡ <strong>Alle 10 s:</strong> 3 pistettä &nbsp;|&nbsp; ⏱️ <strong>Alle 20 s:</strong> 2 pistettä &nbsp;|&nbsp; 🐢 <strong>Alle 30 s:</strong> 1 piste</div><button type="button" class="nappi" style="width:100%;padding:12px;font-size:.92rem" onclick="aloitaKuvaVisa()">▶ Aloita Kuva-visa (${kuvaVisaKysymykset.length} kuvaa)</button>`;
+    kortti.style.scrollMarginTop = window.innerWidth <= 900 ? '62px' : '95px';
   kortti.style.display = 'block';
-  kortti.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  kortti.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 window.aloitaKuvaVisa = function() {
   lopetaVisaAani();
@@ -2436,6 +2437,11 @@ window.aloitaKuvaVisa = function() {
   kvIdx = 0;
   kvPisteet = 0;
   naytaKuvaVisaKysymys();
+  const kortti = document.getElementById('tekemista-kortti');
+  if (kortti) {
+    kortti.style.scrollMarginTop = window.innerWidth <= 900 ? '62px' : '95px';
+    setTimeout(() => kortti.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  }
 };
 window.naytaKuvaVisaKysymys = function() {
   lopetaVisaAani();
@@ -2573,12 +2579,31 @@ function naytaTekemistaKohde(avain) {
         ${kuvaHtml}
     ${napitHtml}
   `;
+    kortti.style.scrollMarginTop = window.innerWidth <= 900 ? '62px' : '95px';
   kortti.style.display = 'block';
   if (avain === 'verstas') {
     const verstasRuudukko = kortti.querySelector('.kuva-ruudukko');
     if (verstasRuudukko) alustaPiiriKaruselli(verstasRuudukko);
   }
-  kortti.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  kortti.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const sivuTek = document.getElementById('sivu-tekemista');
+  if (window.innerWidth <= 900 && sivuTek) {
+    let koski = false;
+    const seis = () => { koski = true; };
+    sivuTek.addEventListener('pointerdown', seis, { once: true, passive: true });
+    sivuTek.addEventListener('touchstart', seis, { once: true, passive: true });
+    sivuTek.addEventListener('wheel', seis, { once: true, passive: true });
+    setTimeout(() => {
+      if (koski || kortti.style.display === 'none') return;
+      const kohdeY = Math.min(sivuTek.scrollHeight - sivuTek.clientHeight, kortti.offsetTop + kortti.offsetHeight - sivuTek.clientHeight + 24);
+      const liuku = () => {
+        if (koski || sivuTek.scrollTop >= kohdeY - 2) return;
+        sivuTek.scrollTop += 1;
+        requestAnimationFrame(liuku);
+      };
+      requestAnimationFrame(liuku);
+    }, 2200);
+  }
 }
 
 const piiriVisaKysymykset = {
@@ -3387,9 +3412,9 @@ function alustaPiiriKartta() {
   jarjestetytKohteet.forEach(k => {
     const tunnus = k.nro ? String(k.nro) : (k.merkki || '');
     const otsikko = k.nro ? `${k.nro}. ${k.nimi}` : k.nimi;
-    const marker = L.marker([k.lat, k.lon], { icon: luoKarttaNastaIkoni('sininen', tunnus) })
+        const marker = L.marker([k.lat, k.lon], { icon: luoKarttaNastaIkoni('sininen', tunnus) })
       .addTo(window.piiriKohteetLayer)
-      .bindPopup(luoPopupHtml(k, otsikko));
+      .bindPopup(luoPopupHtml(k, otsikko), { maxWidth: 225, autoPan: true, autoPanPaddingTopLeft: L.point(12, 12), autoPanPaddingBottomRight: L.point(12, 12) });
     if (listaEl) {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -3397,9 +3422,9 @@ function alustaPiiriKartta() {
       btn.innerHTML = `<span class="k-nro">${k.nro ? k.nro + '.' : (k.merkki || '📍')}</span><span class="viiva-teksti">${k.nimi}</span>`;
       btn.onclick = () => {
         const karttaEl = document.getElementById('piiri-oma-kartta');
-        if (karttaEl) karttaEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        piiriKartta.setView([k.lat, k.lon], 16, { animate: true });
-        marker.openPopup();
+        if (karttaEl) karttaEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        piiriKartta.setView([k.lat, k.lon], 16, { animate: false });
+        setTimeout(() => marker.openPopup(), 40);
       };
       listaEl.appendChild(btn);
     }
@@ -5111,15 +5136,13 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
       viestit.addEventListener('pointerdown', pysayta, { once: true, passive: true });
       viestit.addEventListener('wheel', pysayta, { once: true, passive: true });
       viestit.addEventListener('touchstart', pysayta, { once: true, passive: true });
-            const aloitaLiuku = () => {
+                  const aloitaLiuku = () => {
         if (liukuAloitettu || kayttajaKoski) return;
         liukuAloitettu = true;
         const loppuY = viestit.scrollHeight - viestit.clientHeight;
-        let ruutu = 0;
         const liuku = () => {
           if (kayttajaKoski || viestit.scrollTop >= loppuY - 2) return;
-          ruutu++;
-          if (ruutu % 2 === 0) viestit.scrollTop += 1;
+          viestit.scrollTop += 1;
           requestAnimationFrame(liuku);
         };
         requestAnimationFrame(liuku);
@@ -6261,20 +6284,46 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
           const yleinenTarjousUrl = 'https://www.k-ruoka.' + 'fi/kauppa/tarjoushaku';
           uvChatKorttiHtml = `<div style="margin-top:8px;padding:8px;background:rgba(15,20,28,.88);border:1px solid #b49b82;border-radius:9px;font-size:.75rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">🛒 K-Supermarket Koskenala – Ajankohtaiset edut</div><div style="color:#cbd5e1;margin-bottom:6px">Katso tämän viikon tarjoukset ja OmaPlussa-edut suoraan K-Ruoka-palvelusta:</div><a href="${yleinenTarjousUrl}" target="_blank" rel="noopener" style="display:inline-block;background:#b49b82;color:#11161d;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">Avaa K-Ruoka tarjoushaku ↗</a></div>`;
         }
-                const siistiLoppu = (onRuuhkaVirhe && uvChatKorttiHtml)
+                        const siistiLoppu = (onRuuhkaVirhe && uvChatKorttiHtml)
           ? (aktiivinenBottiAihe === 'uv_raketti'
               ? 'No tottakai mulla on! Tästä alta pääset kattelemmaan ilotulitusvideota.'
               : 'No nythän sattu sopivasti! Kurkkaappa tuosta alta K-Supermarket Koskenalan herkut.')
           : loppuTeksti;
+        const muotoileAiYhteenveto = htmlStr => {
+          const rivit = htmlStr.split(/\n+/).map(r => r.trim()).filter(Boolean);
+          if (rivit.length <= 1) return htmlStr;
+          return rivit.map(r => {
+            if (/^[-•*]\s+/.test(r)) {
+              const puhdas = r.replace(/^[-•*]\s+/, '').replace(/^([^.:]{2,34}[.:])\s*/, '<strong style="color:#e2c9af">$1</strong> ');
+              return `<div style="display:flex;gap:6px;margin-top:5px"><span style="color:#b49b82;font-weight:800">•</span><span style="flex:1">${puhdas}</span></div>`;
+            }
+            return `<div>${r}</div>`;
+          }).join('');
+        };
+        const lahdePilleri = saaHtml
+          ? `<span style="display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(180,155,130,.35);font-size:.69rem;color:#cbd5e1">🔗 Open-Meteo &amp; Fintraffic</span>`
+          : (uvChatKorttiHtml && aktiivinenBottiAihe === 'uv_ruoka'
+              ? `<span style="display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(180,155,130,.35);font-size:.69rem;color:#cbd5e1">🔗 K-Supermarket Koskenala</span>`
+              : '');
+        const jatkoNapit = saaHtml
+          ? Array.of('Entä huomenna?', 'Mitkä tiet aurataan ensin?')
+          : (aktiivinenBottiAihe === 'uv_ruoka'
+              ? Array.of('Näytä seuraava tarjous', 'Missä lähin kauppa on?')
+              : (/(visa|peli|tekemistä)/i.test(teksti)
+                  ? Array.of('Avaa Kuva-visa', 'Avaa Piiri-visa')
+                  : Array.of('Näytä alueen kartta', 'Kerro pohojalaanen vitsi')));
+        const jatkoHtml = `<div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(180,155,130,.22)"><div style="font-size:.7rem;color:#94a3b8;margin-bottom:4px">Haluatko tietää lisää?</div><div style="display:flex;flex-wrap:wrap;gap:5px">${jatkoNapit.map(n => {
+          if (n === 'Avaa Kuva-visa') return `<button type="button" onclick="document.getElementById('piiriBottiIkkuna').style.display='none';avaaSivu('tekemista');setTimeout(()=>avaaKuvaVisa(),80)" style="background:rgba(180,155,130,.18);border:1px solid rgba(180,155,130,.45);color:#e2c9af;border-radius:999px;padding:4px 9px;font-size:.72rem;font-weight:600;cursor:pointer">🖼️ ${n}</button>`;
+          if (n === 'Avaa Piiri-visa') return `<button type="button" onclick="document.getElementById('piiriBottiIkkuna').style.display='none';avaaSivu('tekemista');setTimeout(()=>avaaPiiriVisa(),80)" style="background:rgba(180,155,130,.18);border:1px solid rgba(180,155,130,.45);color:#e2c9af;border-radius:999px;padding:4px 9px;font-size:.72rem;font-weight:600;cursor:pointer">🧠 ${n}</button>`;
+          if (n === 'Näytä alueen kartta') return `<button type="button" onclick="document.getElementById('piiriBottiIkkuna').style.display='none';avaaSivu('kartat')" style="background:rgba(180,155,130,.18);border:1px solid rgba(180,155,130,.45);color:#e2c9af;border-radius:999px;padding:4px 9px;font-size:.72rem;font-weight:600;cursor:pointer">🗺️ ${n}</button>`;
+          return `<button type="button" onclick="document.getElementById('pbSyote').value='${n}';document.getElementById('pbLomake').requestSubmit()" style="background:rgba(180,155,130,.18);border:1px solid rgba(180,155,130,.45);color:#e2c9af;border-radius:999px;padding:4px 9px;font-size:.72rem;font-weight:600;cursor:pointer">👉 ${n}</button>`;
+        }).join('')}</div></div>`;
+        const muotoiltuTeksti = muotoileAiYhteenveto(siistiLoppu);
         const kokoHtml = (kuvaHtml
-          ? (onRuuhkaVirhe ? kuvaHtml : `${kuvaHtml}<div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(180,155,130,.28)">Lisätietoa ja muita lähteitä: ${siistiLoppu}</div>`)
-          : siistiLoppu) + uvChatKorttiHtml + gasgasHtml + mopoPoliisiHtml + saaHtml + kohdeKorttiHtml + karttaHtml + huumoriHtml;
+          ? (onRuuhkaVirhe ? kuvaHtml : `${kuvaHtml}<div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(180,155,130,.28)">Lisätietoa ja muita lähteitä: ${muotoiltuTeksti}</div>`)
+          : muotoiltuTeksti) + lahdePilleri + uvChatKorttiHtml + gasgasHtml + mopoPoliisiHtml + saaHtml + kohdeKorttiHtml + karttaHtml + huumoriHtml + jatkoHtml;
         const perusAani = kuvaHtml ? (onRuuhkaVirhe ? 'Tarkoititko jotakin näistä sivuston kuvista?' : 'Tarkoititko jotakin näistä sivuston kuvista? ' + d.vastaus) : siistiLoppu;
         lisaaViesti(kokoHtml, 'botti', huumoriHtml ? `${perusAani} Ootkos nähäny tätä kuvaa? Heh heh!` : perusAani);
-        return;
-      }
-      if (kuvaHtml) {
-        lisaaViesti(kuvaHtml, 'botti', 'Tarkoititko jotakin näistä sivuston kuvista?');
         return;
       }
         } catch (err) {}
