@@ -5509,9 +5509,10 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
   lomake.addEventListener('submit', nollaaHiljaisuus);
 
     let puhekuplaAjastin = null;
-      function naytaPuhekupla(teksti, kestoMs = 3000) {
+        function naytaPuhekupla(teksti, kestoMs = 3000) {
     if (bottiPiilotettu) return;
     let kupla = document.getElementById('pbPuhekupla');
+    if (kupla && kupla.dataset.joulu === '1' && kupla.style.display === 'block') return;
     if (!kupla) {
       kupla = document.createElement('div');
       kupla.id = 'pbPuhekupla';
@@ -5552,14 +5553,17 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
     if (('speechSynthesis' in window) && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) return true;
     return false;
   };
-  window.hiljennaBottiHeti = function() {
+    window.hiljennaBottiHeti = function() {
     lopetaVihellys();
     const kupla = document.getElementById('pbPuhekupla');
-    if (kupla) kupla.style.display = 'none';
+    if (kupla && kupla.dataset.joulu !== '1') kupla.style.display = 'none';
     if (typeof window.hiljennaJouluBotti === 'function') window.hiljennaJouluBotti();
     if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch (e) {}
   };
-  document.addEventListener('play', () => window.hiljennaBottiHeti(), true);
+  document.addEventListener('play', e => {
+    if (e.target && e.target.closest && e.target.closest('#pbPuhekupla')) return;
+    window.hiljennaBottiHeti();
+  }, true);
   function puhuBottina(teksti) {
     if (window.onkoMuuAaniKaynnissa() || bottiPiilotettu || !puhePaalla || !('speechSynthesis' in window)) return;
     try {
@@ -6945,11 +6949,24 @@ sekä lakonista käänteistä kehua (esim. ihan komia, ei ny aivan pilalle menny
       kupla.id = 'pbPuhekupla';
       document.body.appendChild(kupla);
     }
-    kupla.innerHTML = '';
-    kupla.style.pointerEvents = media ? 'auto' : 'none';
+        kupla.innerHTML = '';
+    kupla.style.pointerEvents = 'auto';
+    const suljeKuplaBtn = document.createElement('button');
+    suljeKuplaBtn.type = 'button';
+    suljeKuplaBtn.setAttribute('aria-label', 'Sulje puhekupla');
+    suljeKuplaBtn.textContent = '✕';
+    suljeKuplaBtn.style.cssText = 'float:right;margin:-4px -6px 2px 6px;background:rgba(15,20,28,.12);border:none;border-radius:50%;width:22px;height:22px;font-size:.75rem;font-weight:800;color:#334155;cursor:pointer;line-height:1';
+    suljeKuplaBtn.onclick = ev => {
+      ev.stopPropagation();
+      kupla.style.display = 'none';
+      delete kupla.dataset.joulu;
+      if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch (e) {}
+    };
+    kupla.appendChild(suljeKuplaBtn);
     const txtSpan = document.createElement('div');
     txtSpan.textContent = teksti;
     kupla.appendChild(txtSpan);
+
     if (media && media.video) {
       const btn = document.createElement('button');
       btn.type = 'button';
