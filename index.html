@@ -6270,8 +6270,8 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
         nappiRivi([
           `<button type="button" onclick="document.getElementById('piiriBottiIkkuna').style.display='none';avaaSivu('tekemista');setTimeout(()=>avaaKuvaVisa(),80)" style="background:#b49b82;color:#11161d;border:none;border-radius:999px;padding:5px 10px;font-size:.75rem;font-weight:800;cursor:pointer">🖼️ Kuva-visa (10 kuvaa)</button>`,
           `<button type="button" onclick="document.getElementById('piiriBottiIkkuna').style.display='none';avaaSivu('tekemista');setTimeout(()=>avaaPiiriVisa(),80)" style="background:rgba(180,155,130,.2);border:1px solid #b49b82;color:#e2c9af;border-radius:999px;padding:5px 10px;font-size:.75rem;font-weight:700;cursor:pointer">🧠 Piiri-visa</button>`,
-          pikaNappi('😂 Kerro vitsi', 'Kerro pohojalaanen vitsi'),
-          pikaNappi('🏖️ Ulkoilemaan Kyrkkärille', 'Mitä Kyrkösjärvellä voi tehdä?')
+          pikaNappi('😂 Pohojalaanen vitsi', 'Pohojalaanen vitsi'),
+          pikaNappi('🏖️ Ulkoilemaan Kyrkkärille', 'Kyrkösjärvi')
         ]);
       setTimeout(() => { if (omaVuoro === pbViestiVuoro) lisaaViesti(html, 'botti', 'No elä ny sohvalle jämähä! Pelataanko Kuva-visaa, Piiri-visaa vai kerronko pohojalaasen vitsin?'); }, 160);
       return;
@@ -6284,7 +6284,7 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
           pikaNappi('🔥 Laavut & tulipaikat', 'Kyrkösjärven laavut'),
           pikaNappi('🏊 Uinti (kesällä)', 'Kyrkösjärven uimaranta'),
           pikaNappi('🥏 Frisbeegolf', 'Kyrkösjärven frisbeegolf'),
-          pikaNappi('🏡 Luontotalo Käpälikkö', 'Kerro Luontotalo Käpäliköstä')
+          pikaNappi('🏡 Luontotalo Käpälikkö', 'Luontotalo Käpälikkö')
         ]);
       setTimeout(() => { if (omaVuoro === pbViestiVuoro) lisaaViesti(html, 'botti', 'Kyrkösjärvi on aivan Piirin kupeessa! Mitäs sulla oli mielessä: patikointi, laavut, kesällä uinti, frisbeegolf vai Luontotalo Käpälikkö?'); }, 160);
       return;
@@ -6306,11 +6306,11 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
       const uvLisays = Date.now() < new Date('2027-01-07T00:00:00+02:00').getTime()
         ? ' Nythän on vuodenvaihde, jolloin monella maistuu perinteiset nakit ja perunasalaatti tai sipsit ja dipit.'
         : '';
-      const html = `No nythän saadaan vatsa täyteen!${uvLisays} Miten meinasit toimia — haetaanko aineksia kaupasta, mennäänkö ravintolaan vai tilataanko kotiin?` +
+            const html = `No nythän saadaan vatsa täyteen!${uvLisays} Miten meinasit toimia — haetaanko aineksia kaupasta, mennäänkö ravintolaan vai tilataanko kotiin?` +
         nappiRivi([
-          pikaNappi('🛒 Hakea kaupasta & kokata itse', 'Haen ruokaa lähikaupasta'),
-          pikaNappi('🍽️ Mennä ravintolaan syömään', 'Suosittele ravintolaa lähellä'),
-          pikaNappi('🤖 Tilata ruokarobotilla kotiin', 'Miten ruokarobotti toimii?')
+          pikaNappi('🛒 Hakea kaupasta', 'Lähikauppa'),
+          pikaNappi('🍽️ Mennä ravintolaan', 'Ravintola lähellä'),
+          pikaNappi('🤖 Ruokarobotti', 'Ruokarobotti')
         ]);
       setTimeout(() => { if (omaVuoro === pbViestiVuoro) lisaaViesti(html, 'botti', `No nythän saadaan vatsa täyteen!${uvLisays} Haetaanko aineksia kaupasta, mennäänkö ravintolaan vai tilataanko kotiin?`); }, 160);
       return;
