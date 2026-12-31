@@ -6198,7 +6198,8 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
 
             const nytKorttiHtml = `<div style="margin-top:8px;padding:9px 10px;background:rgba(15,20,28,.88);border:1px solid rgba(180,155,130,.45);border-radius:10px;display:flex;align-items:center;gap:10px"><div style="font-size:2rem;line-height:1">${nytIkoni}</div><div style="flex:1;min-width:0"><div style="font-size:.78rem;font-weight:700;color:#e2c9af">${kohdeNimi} nyt: ${nytTemp} °C (tuntuu ${nytTuntuu}°)</div><div style="font-size:.74rem;color:#e2e8f0">${nytTeksti}, tuuli ${nytTuuli} (${nytPuuska}) m/s</div>${varoitus ? `<div style="margin-top:3px;font-size:.71rem;color:#fbbf24">${varoitus}</div>` : ''}</div></div>`;
       const korttiHtml = nytKorttiHtml + kameraHtml + fmiTaulukko;
-            const sadeHetket = [];
+                  const osaVuorokausi = h => h < 6 ? 'yöllä' : (h < 10 ? 'aamulla' : (h < 17 ? 'päivällä' : 'illalla'));
+      const sadeJaksot = [];
       d.hourly.time.forEach((iso, idx) => {
         const [pvmStr, kloStr] = iso.split('T');
         const h = parseInt(kloStr, 10);
@@ -6207,13 +6208,14 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
         const mm = d.hourly.precipitation[idx] || 0;
         const pros = d.hourly.precipitation_probability[idx] || 0;
         const k = d.hourly.weather_code[idx];
-        if (mm > 0 || pros >= 40 || [51,53,55,56,57,61,63,65,66,67,71,73,75,77,80,81,82,85,86].includes(k)) {
+        if (mm >= 0.2 || pros >= 50 || [51,53,55,56,57,61,63,65,66,67,71,73,75,77,80,81,82,85,86].includes(k)) {
           const pvNimi = pvIdx === 0 ? 'tänään' : 'huomenna';
-          sadeHetket.push(`${pvNimi} klo ${String(h).padStart(2, '0')}: ${koodiKuvaus(k)} (${pros} %, ${mm.toFixed(1).replace('.', ',')} mm)`);
+          const jakso = `${pvNimi} ${osaVuorokausi(h)} (n. klo ${h}): ${koodiKuvaus(k)}`;
+          if (!sadeJaksot.some(x => x.startsWith(`${pvNimi} ${osaVuorokausi(h)}`))) sadeJaksot.push(jakso);
         }
       });
-      const sadeTeksti = sadeHetket.length
-        ? `Tarkka sade-ennuste (tänään ja huomenna): ${sadeHetket.slice(0, 8).join('; ')}.`
+      const sadeTeksti = sadeJaksot.length
+        ? `Sade-ennuste tiivistettynä: ${sadeJaksot.slice(0, 3).join(', ')}. (ÄLÄ luettele yksittäisiä tunteja, millimetrejä tai prosentteja — ne näkyvät taulukosta!)`
         : 'Tänään ja huomenna ei ole merkittävää vesi- tai lumisadetta luvassa.';
       const sjkLampo = (document.getElementById('saaLampo')?.textContent || '').trim();
       const vertailuOhje = (kohdeNimi.toLowerCase() !== 'seinäjoki' && sjkLampo && sjkLampo !== '--°')
@@ -6407,8 +6409,8 @@ sekä lakonista käänteistä kehua (esim. ihan komia, ei ny aivan pilalle menny
       const tuoreSaa = (document.getElementById('saaLampo')?.textContent || '').trim();
       const tuorePaiva = (document.getElementById('paivaNaytto')?.textContent || '').trim();
       const tuoreKello = new Date().toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' });
-      const omaSaaTeksti = saaTulos
-        ? 'SÄÄOHJE: Käyttäjä kysyy säätä. Vastaa tarkasti yllä olevan HAETTU SÄÄTIETO -kohdan luvuilla, tuulella ja tuntikohtaisella sade-ennusteella (kerro kellonaika, jos vesi-, räntä- tai lumisadetta on luvassa, sekä liukkausvaroitus jos annettu). Jos kyseessä on muu paikkakunta kuin Seinäjoki, pidä se pääasiana ja mainitse Seinäjoki korkeintaan yhdellä lyhyellä vertailulauseella annetun vertailutiedon pohjalta. '
+            const omaSaaTeksti = saaTulos
+        ? 'SÄÄOHJE: Pidä puhe lyhyenä (enintään 2–3 lausetta)! Kerro vain nykyinen lämpötila, säätila ja yleiskuvaus milloin sää muuttuu (esim. "päivällä klo 14 tai illalla klo 20 on luvassa sadetta/lunta/tuulta") — ÄLÄ KOSKAAN luettele tuntikohtaisia millimetrejä tai prosentteja, sillä ne näkyvät jo alla olevasta taulukosta. Jos kyseessä on muu paikkakunta kuin Seinäjoki, pidä se pääasiana ja mainitse Seinäjoki korkeintaan yhdellä lyhyellä sivulauseella. '
         : `Ulkolämpötila Seinäjoella juuri nyt: ${tuoreSaa}. `;
             paivitaBottiAihe(teksti);
             const aiheMuistiOhje = aktiivinenBottiAihe === 'gasgas'
