@@ -6428,10 +6428,12 @@ sekä lakonista käänteistä kehua (esim. ihan komia, ei ny aivan pilalle menny
                     ? 'KESKUSTELUN NYKYINEN AIHE: Uudenvuoden ruuat ja naposteltavat. Suosittele hakemaan herkut lähimmästä kaupasta eli K-Supermarket Koskenalasta (Vuoromyllynkatu 2) ja vinkkaa lyhyesti joko Estrella-sipseistä (2 kpl 3 €, mobiilietu 28.12.–3.1.) tai Pingviini-jäätelötuuteista (2,99 €/pkt) tai perinteisistä nakeista ja perunasalaatista — mainitse vain yksi tarjoustuote kerrallaan. '
                     : '')));
             const tuoreKonteksti = `${seinajokiMuistiOhje} ${aiheMuistiOhje}${saaTulos ? saaTulos.konteksti + ' ' : ''}Päivä ja nimipäivä: ${tuorePaiva}. Kello: ${tuoreKello}. ${omaSaaTeksti}` + konteksti;
-                  const onYleisKuvaKys = /(mitä|minkälaisia|millaisia|kaikki|kaikkia)\s+kuvi/i.test(teksti) && !/(vesitorn|silt|kirk|versta|seurala|museo|oravapol|laavu|käpälik|paviljon|joulupuk|tekoäly|vili)/i.test(teksti);
-      const onLiikenneTaiSaa = /(aurau|aurat|aura|auroja|tie|tiet|liikenne|sää|sataa|keli)/i.test(teksti);
-      const tuoreKuvaKetju = !onLiikenneTaiSaa && (Date.now() - (window.viimeKuvaHakuAika || 0)) < 150000;
-      const onKuvaHakuNyt = !onYleisKuvaKys && !onLiikenneTaiSaa && (/(kuva|näytä|etsi|löydän|löytyy|miltä näyttää)/i.test(teksti) || (tuoreKuvaKetju && teksti.trim().split(/\s+/).length <= 4));
+      const onYleisKuvaKys = /(mitä|minkälaisia|millaisia|kaikki|kaikkia)\s+kuvi/i.test(teksti) && !/(vesitorn|silt|kirk|versta|seurala|museo|oravapol|laavu|käpälik|paviljon|joulupuk|tekoäly|vili)/i.test(teksti);
+      const onLiikenneTaiSaa = /(aurau|aurat|aura|auroja|tie|tiet|liikenne|sää|sataa|keli|tarjou|kauppa|ravintol|syöm|ruoka)/i.test(teksti);
+      const onSelvaKuvaPyynto = /(kuva|kuvia|kuvaa|valokuv|miltä näyttää)/i.test(teksti) || (/(näytä|etsi)/i.test(teksti) && !/(seuraava|tarjou|kartta|reitti|mistä)/i.test(teksti));
+      const tuoreKuvaKetju = !onLiikenneTaiSaa && (Date.now() - (window.viimeKuvaHakuAika || 0)) < 90000;
+      const onKuvaHakuNyt = !onYleisKuvaKys && !onLiikenneTaiSaa && (onSelvaKuvaPyynto || (tuoreKuvaKetju && teksti.trim().split(/\s+/).length <= 3 && !/(mitä|mikä|missä|onko|kaikkea|tarjolla)/i.test(teksti)));
+
       let kuvaHakuTeksti = teksti;
       if (onKuvaHakuNyt && !etsiSivustonKuvat(teksti).length) {
         const edKayttaja = chatHistoria.slice().reverse().find(r => r.startsWith('Käyttäjä: '));
@@ -6537,18 +6539,27 @@ sekä lakonista käänteistä kehua (esim. ihan komia, ei ny aivan pilalle menny
               korttiLista.push(`<div style="margin-top:8px;padding:8px;background:rgba(15,20,28,.88);border:1px solid #b49b82;border-radius:9px;font-size:.75rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">🍦 K-Supermarket Koskenala – Pingviini-jäätelötuutit 2,99 €</div><div style="color:#cbd5e1;margin-bottom:6px">6–8 kpl/pkt, K-Ruoka-sovelluksen mobiilietu (voimassa 3.1.2027 asti):</div><button type="button" onclick="avaaYksittainenKuva('jaatelo.jpg','Pingviini-jäätelötuutit 2,99 €/pkt (voimassa 3.1.2027 asti)')" style="display:block;width:100%;padding:0;border:1px solid rgba(180,155,130,.4);border-radius:7px;overflow:hidden;background:#fff;cursor:pointer;margin-bottom:6px"><img src="jaatelo.jpg" alt="Pingviini jäätelötuutit 2,99 €" style="width:100%;max-height:125px;object-fit:cover;display:block"></button><a href="${yleinenTarjousUrl}" target="_blank" rel="noopener" style="display:inline-block;background:#b49b82;color:#11161d;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">Kaikki K-Ruoka-tarjoukset ↗</a></div>`);
             }
             korttiLista.push(`<div style="margin-top:8px;padding:8px;background:rgba(15,20,28,.88);border:1px solid #b49b82;border-radius:9px;font-size:.75rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">🌭 Uudenvuoden klassikko: nakit, perunasalaatti & ranskalaiset</div><button type="button" onclick="avaaYksittainenKuva('iso_uvuosi.jpg','Nakit, perunasalaatti ja ranskalaiset')" style="display:block;width:100%;padding:0;border:1px solid rgba(180,155,130,.4);border-radius:7px;overflow:hidden;background:#0f172a;cursor:pointer;margin-bottom:6px"><img src="pieni_uvuosi.jpg" onerror="this.onerror=null;this.src='iso_uvuosi.jpg'" alt="Nakit ja perunasalaatti" style="width:100%;max-height:125px;object-fit:cover;display:block"></button><a href="${yleinenTarjousUrl}" target="_blank" rel="noopener" style="display:inline-block;background:#b49b82;color:#11161d;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">K-Ruoka tarjoushaku ↗</a></div>`);
-                        window.uvRuokaKorttiVuoro = (window.uvRuokaKorttiVuoro || 0);
-            uvChatKorttiHtml = korttiLista[window.uvRuokaKorttiVuoro % korttiLista.length];
+            window.uvRuokaKorttiVuoro = (window.uvRuokaKorttiVuoro || 0);
+            const valittuKorttiIdx = window.uvRuokaKorttiVuoro % korttiLista.length;
+            uvChatKorttiHtml = korttiLista[valittuKorttiIdx];
             window.uvRuokaKorttiVuoro++;
           }
         } else if (/(tarjou|alennu|mobiilietu|plussa)/i.test(teksti)) {
           const yleinenTarjousUrl = 'https://www.k-ruoka.' + 'fi/kauppa/tarjoushaku';
           uvChatKorttiHtml = `<div style="margin-top:8px;padding:8px;background:rgba(15,20,28,.88);border:1px solid #b49b82;border-radius:9px;font-size:.75rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">🛒 K-Supermarket Koskenala – Ajankohtaiset edut</div><div style="color:#cbd5e1;margin-bottom:6px">Katso tämän viikon tarjoukset ja OmaPlussa-edut suoraan K-Ruoka-palvelusta:</div><a href="${yleinenTarjousUrl}" target="_blank" rel="noopener" style="display:inline-block;background:#b49b82;color:#11161d;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">Avaa K-Ruoka tarjoushaku ↗</a></div>`;
         }
-                        const siistiLoppu = (onRuuhkaVirhe && uvChatKorttiHtml)
+                                                const korttiOnEstrella = uvChatKorttiHtml.includes('Estrella-sipsit');
+                        const korttiOnPingviini = uvChatKorttiHtml.includes('Pingviini-jäätelötuutit');
+                        const korttiOnNakit = uvChatKorttiHtml.includes('Uudenvuoden klassikko');
+                        const puheRistiriita = (korttiOnEstrella && /pingviini|jäätelö/i.test(loppuTeksti)) || (korttiOnPingviini && /estrella|sipsi|perunalastu/i.test(loppuTeksti)) || (korttiOnNakit && (/estrella|pingviini/i.test(loppuTeksti)));
+                        const siistiLoppu = ((onRuuhkaVirhe || puheRistiriita) && uvChatKorttiHtml)
           ? (aktiivinenBottiAihe === 'uv_raketti'
               ? 'No tottakai mulla on! Tästä alta pääset kattelemmaan ilotulitusvideota.'
-              : 'No nythän sattu sopivasti! Kurkkaappa tuosta alta K-Supermarket Koskenalan herkut.')
+              : (korttiOnEstrella
+                  ? 'Nappaa K-Supermarket Koskenalasta Estrella-sipsit nyt 2 pussia 3 eurolla (voimassa tänään 31.12. asti)!'
+                  : (korttiOnPingviini
+                      ? 'Käyppäs hakemassa K-Supermarket Koskenalasta Pingviini-jäätelötuutit 2,99 eurolla paketilta (voimassa 3.1. asti)!'
+                      : 'Perinteiset nakit, perunasalaatti ja ranskalaiset maistuvat nyt mainiosti — hae ainekset kätevästi K-Supermarket Koskenalasta!')))
           : loppuTeksti;
         const muotoileAiYhteenveto = htmlStr => {
           const rivit = htmlStr.split(/\n+/).map(r => r.trim()).filter(Boolean);
