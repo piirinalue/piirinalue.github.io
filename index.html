@@ -6343,8 +6343,8 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
       const sijaintiVinkki = !window.bottiGpsSijainti
         ? `<div style="margin-top:6px"><button type="button" onclick="pyydaBottiSijainti('Missä lähin kauppa on?')" style="background:rgba(255,255,255,.08);border:1px solid rgba(180,155,130,.45);color:#cbd5e1;border-radius:7px;padding:5px 9px;font-size:.72rem;cursor:pointer">📍 Etkö ole Seinäjoella? Tarkista oma sijainti</button></div>`
         : '';
-      const html = `Seinäjoen Piirintie 11:stä katsottuna lähin ruokakauppa on <strong>K-Supermarket Koskenala</strong> (Vuoromyllynkatu 2, kävelymatka n. 1,1 km).${tarjousOsa}` +
-        `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px"><button type="button" onclick="avaaKavelyreitti('K-Supermarket Koskenala','62.778040,22.833917')" style="background:#b49b82;color:#11161d;border:none;border-radius:7px;padding:6px 10px;font-size:.75rem;font-weight:800;cursor:pointer">🚶 Kävelyreitti Koskenalaan</button>${onUv ? pikaNappi('🛒 Katso tarjouskortti', 'Näytä seuraava tarjous') : ''}</div>` + sijaintiVinkki;
+            const html = `Seinäjoen Piirintie 11:stä katsottuna lähin ruokakauppa on <strong>K-Supermarket Koskenala</strong> (Vuoromyllynkatu 2, kävelymatka n. 1,1 km).${tarjousOsa}` +
+        `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px"><button type="button" onclick="avaaKavelyreitti('K-Supermarket Koskenala','62.778040,22.833917')" style="background:#b49b82;color:#11161d;border:none;border-radius:7px;padding:6px 10px;font-size:.75rem;font-weight:800;cursor:pointer">🚶 Kävelyreitti Koskenalaan</button><a href="https://k-ruoka.fi" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;background:rgba(255,255,255,.1);color:#e2c9af;border:1px solid #b49b82;text-decoration:none;border-radius:7px;padding:6px 10px;font-size:.75rem;font-weight:700">🌐 Koskenalan kauppasivu ↗</a>${onUv ? pikaNappi('🛒 Katso tarjouskortti', 'Näytä seuraava tarjous') : ''}</div>` + sijaintiVinkki;
       setTimeout(() => { if (omaVuoro === pbViestiVuoro) lisaaViesti(html, 'botti', `Seinäjoen Piiriltä katsottuna lähin ruokakauppa on K-Supermarket Koskenala Vuoromyllynkadulla, noin 1,1 kilometrin päässä.${tarjousOsa}`); }, 160);
       return;
     }
@@ -6457,21 +6457,16 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
           : siistiVastaus.replace(/</g, '&lt;').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>');
         const mopoPoliisiHtml = poimiMopoPoliisiKuva(teksti);
         const onMoottoripyoraAihe = Boolean(aktiivinenBottiAihe) || /(kaasuti|suuti|gasgas|gas\s*gas|gassu|enduro|enska|ktm|kotari|husqvarna|husse|beta|neula|mäntä|sylinteri|2t-öljy|piikki|tehari|paisari|änär|kevari|crossi|mopo|virity|poliisi|ratsia)/i.test(teksti);
-                                const poimiKohdeKortti = q => {
+                                        const poimiKohdeKortti = q => {
           const ql = q.toLowerCase();
           if (/(joupp?isk|jouppilanvuo|rinne|rinteese|laskettel)/i.test(ql)) {
-            const live1Url = 'https://joupiska-1.click2stream.' + 'com/';
-            const live2Url = 'https://www.ipcamlive.' + 'com/joupiska2';
-            return `<div style="margin-top:8px;padding:8px 10px;background:rgba(15,20,28,.88);border:1px solid rgba(180,155,130,.45);border-radius:10px;font-size:.76rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">🎿 Joupiskan rinnekamerat (Live 1 & 2)</div><div style="color:#cbd5e1;margin-bottom:6px">Katso rinteiden ja hissialueen lumitilanne suoraan kameroista:</div><div style="display:flex;gap:6px;flex-wrap:wrap"><a href="${live1Url}" target="_blank" rel="noopener" style="background:#b49b82;color:#11161d;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">📹 Live 1 ↗</a><a href="${live2Url}" target="_blank" rel="noopener" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid #b49b82;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">📹 Live 2 ↗</a></div></div>`;
+            return `<div style="margin-top:8px;padding:8px 10px;background:rgba(15,20,28,.88);border:1px solid rgba(180,155,130,.45);border-radius:10px;font-size:.76rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">🎿 Joupiskan rinnekamerat & aukioloajat</div><div style="color:#cbd5e1;margin-bottom:6px">Katso rinteiden lumitilanne ja aukioloajat suoraan:</div><div style="display:flex;gap:6px;flex-wrap:wrap"><a href="https://joupiska.fi" target="_blank" rel="noopener" style="background:#b49b82;color:#11161d;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">🕒 Aukioloajat ↗</a><a href="https://click2stream.com" target="_blank" rel="noopener" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid #b49b82;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">📹 Live 1 ↗</a><a href="https://ipcamlive.com" target="_blank" rel="noopener" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid #b49b82;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">📹 Live 2 ↗</a></div></div>`;
           }
           if (/(ruuhikosk|golf)/i.test(ql)) {
-            const ruuhiUrl = 'https://www.vision-environnement.' + 'com/en/webcam/finland/ostrobotnie-du-sud/19468-seinajoki-ruuhikoski-golf/';
-            return `<div style="margin-top:8px;padding:8px 10px;background:rgba(15,20,28,.88);border:1px solid rgba(180,155,130,.45);border-radius:10px;font-size:.76rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">⛳ Ruuhikoski Golf – Live-maisemakamera</div><a href="${ruuhiUrl}" target="_blank" rel="noopener" style="display:inline-block;background:#b49b82;color:#11161d;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">Avaa HD-kamera ↗</a></div>`;
+            return `<div style="margin-top:8px;padding:8px 10px;background:rgba(15,20,28,.88);border:1px solid rgba(180,155,130,.45);border-radius:10px;font-size:.76rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">⛳ Ruuhikoski Golf – Live-maisemakamera</div><a href="https://vision-environnement.com" target="_blank" rel="noopener" style="display:inline-block;background:#b49b82;color:#11161d;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">Avaa HD-kamera ↗</a></div>`;
           }
-                    if (/(aurau|aurat|aura|lumipyry|kinos|fintraffic|kunnossapit)/i.test(ql)) {
-            const ftAurausUrl = 'https://liikennetilanne.fintraffic.' + 'fi/tie/kunnossapito_ja_auraus/';
-            const sjkAurausUrl = 'https://www.seinajoki.' + 'fi/asuminen-ja-ymparisto/kadut-ja-liikenne/katujen-kunnossapito/';
-            return `<div style="margin-top:8px;padding:8px 10px;background:rgba(15,20,28,.88);border:1px solid rgba(180,155,130,.45);border-radius:10px;font-size:.76rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">🚜 Seuraa aurausautoja & katujen hoitoa</div><div style="color:#cbd5e1;margin-bottom:6px;line-height:1.35">Fintraffic näyttää valtion teiden aurausautot livenä (valitse tarvittaessa yläpalkista <strong>Kunnossapito ja auraus</strong>):</div><div style="display:flex;gap:6px;flex-wrap:wrap"><a href="${ftAurausUrl}" target="_blank" rel="noopener" style="background:#b49b82;color:#11161d;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">Fintraffic aurauskartta ↗</a><a href="${sjkAurausUrl}" target="_blank" rel="noopener" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid #b49b82;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">Kaupungin katujen hoito ↗</a></div></div>`;
+          if (/(aurau|aurat|aura|lumipyry|kinos|fintraffic|kunnossapit)/i.test(ql)) {
+            return `<div style="margin-top:8px;padding:8px 10px;background:rgba(15,20,28,.88);border:1px solid rgba(180,155,130,.45);border-radius:10px;font-size:.76rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">🚜 Seuraa aurausautoja & katujen hoitoa (Seinäjoki)</div><div style="color:#cbd5e1;margin-bottom:6px;line-height:1.35">Kartta on keskitetty suoraan Seinäjoen ja Piirintie 11:n kohdalle:</div><div style="display:flex;gap:6px;flex-wrap:wrap"><a href="https://fintraffic.fi" target="_blank" rel="noopener" style="background:#b49b82;color:#11161d;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">Fintraffic aurauskartta ↗</a><a href="https://seinajoki.fi" target="_blank" rel="noopener" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid #b49b82;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">Kaupungin katujen hoito ↗</a></div></div>`;
           }
           const vaarat = [
             { ehto: /(ideapark|jouppi|jouppiin|suupohjantie)/i, nimi: 'Törnäväntien & Suupohjantien risteys', lat: 62.7858, lon: 22.8364, tilasto: '⚠️ Kolaririski ruuhkassa (klo 15.15–17.00): yleisin kolari on vasemmalle kääntyvän ja suoraan ajavan törmäys sekä peräänajot. Lisäksi 25–30 % taajaman peltikolareista sattuu markettien parkkipaikoilla.' },
@@ -6482,11 +6477,26 @@ Vanha vesitorni (1928). Seurala (Seuralantie 1, 1928, Axel Mörne; älä sekoita
           if (!v) return '';
           return piirraPieniKarttaKortti(v.nimi, v.lat, v.lon, `<span style="color:#fbbf24;font-weight:700">${v.nimi}</span><div style="color:#cbd5e1;margin-top:3px;line-height:1.35">${v.tilasto}</div>`);
         };
-        const kohdeKorttiHtml = poimiKohdeKortti(teksti);
+        const kohdeSivut = [
+          { ehto: /(verstas|vertas|verstaan|verstaalle|verstaalla)/i, nimi: 'Ravintola Verstas – Lounas & aukioloajat', url: 'https://ravintolaverstas.fi' },
+          { ehto: /(hysteria|nukketeatteri)/i, nimi: 'Teatteri Hysteria – Ohjelmisto', url: 'https://teatterihysteria.fi' },
+          { ehto: /(koskenala)/i, nimi: 'K-Supermarket Koskenala – Oma sivu', url: 'https://k-ruoka.fi' },
+          { ehto: /(käpälikkö|käpälikön|käpälikölle|sirius)/i, nimi: 'Luontotalo Käpälikkö – Lisätiedot', url: 'https://elamysliikunta.fi' },
+          { ehto: /(sairaalamuseo)/i, nimi: 'Törnävän Sairaalamuseo – Seinäjoen museot', url: 'https://seinajoki.fi' },
+          { ehto: /(sevas|piirintie 11)/i, nimi: 'Sevas Kodit Oy', url: 'https://sevas.fi' }
+        ];
+        const kokoTekstiNyt = teksti + ' ' + d.vastaus;
+        const osumaSivut = kohdeSivut.filter(s => s.ehto.test(kokoTekstiNyt));
+        const kohdeSivutHtml = osumaSivut.length
+          ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">${osumaSivut.map(s => `<a href="${s.url}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:7px;background:rgba(180,155,130,.2);border:1px solid #b49b82;font-size:.73rem;font-weight:700;color:#e2c9af;text-decoration:none">🌐 ${s.nimi} ↗</a>`).join('')}</div>`
+          : '';
+        const kysyySijaintiaTaiReittia = /(missä|mis\s+on|mistä\s+(?:löydän|löytää|sen\s+löytää)|kuinka\s+(?:sinne|pääsee|menen|pääsen)|miten\s+(?:sinne|pääsee|menen|pääsen)|onko\s+(?:sinne\s+)?pitkä\s+matka|kuinka\s+kaukana|kaukana|reitti|opastus|osoite|kartta|kartalla|suunta)/i.test(teksti);
+        const kohdeKorttiHtml = poimiKohdeKortti(teksti) + kohdeSivutHtml;
         const onRinnekamera = /(joupp?isk|jouppilanvuo|rinne|rinteese|laskettel|ruuhikosk|golf)/i.test(teksti);
         const saaHtml = (saaTulos && !onMoottoripyoraAihe && !onRinnekamera) ? saaTulos.korttiHtml : '';
         const gasgasHtml = poimiGasgasKuva(teksti);
-        const karttaHtml = (kuvaHtml || saaHtml || gasgasHtml || mopoPoliisiHtml || kohdeKorttiHtml) ? '' : await teePiiriKarttaKortti(teksti, d.vastaus);
+        const karttaHtml = (saaHtml || gasgasHtml || mopoPoliisiHtml || !kysyySijaintiaTaiReittia) ? '' : await teePiiriKarttaKortti(teksti, d.vastaus);
+
         if (omaVuoro !== pbViestiVuoro) return;
         const huumoriEstetty = Boolean(kuvaHtml) || Boolean(saaHtml) || Boolean(gasgasHtml) || Boolean(mopoPoliisiHtml) || Boolean(karttaHtml) || Boolean(kohdeKorttiHtml) || /(kuva|näytä|etsi|löydän|löytyy|miltä näyttää)/i.test(teksti);
         const huumoriHtml = poimiHuumoriKuva(teksti, huumoriEstetty);
