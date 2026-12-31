@@ -5261,11 +5261,11 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
       return 'Etkö ny kesän isointa juhlaa muista? Provinssi jytisee Seinäjoen Törnävänsaaressa kesäkuun lopussa. Tarkat päivät ja bändit löydät tuosta:' +
         linkkiHtml('🎸 Provinssin viralliset sivut ↗', 'https://provinssi.fi');
     }
-    if (q.includes('koskenala') || q.includes('lähikauppa') || q.includes('supermarket')) {
+        if (q.includes('koskenala') || q.includes('lähikauppa') || q.includes('supermarket')) {
       const h = new Date().getHours();
-      const tila = (h >= 7 && h < 21) ? 'normaaliaukiolon (klo 7–21) mukaan ny auki' : 'normaaliaukiolon (klo 7–21) mukaan ny kiinni';
+      const tila = (h >= 7 && h < 23) ? 'normaaliaukiolon (klo 7–23) mukaan ny auki' : 'normaaliaukiolon (klo 7–23) mukaan ny kiinni';
       return `K-Supermarket Koskenala on ${tila}. Pyhäpäivien poikkeusajat kannattaa varmistaa kaupan omalta sivulta:` +
-        linkkiHtml('🛒 K-Supermarket Koskenala ↗', 'https://k-ruoka.fi');
+        linkkiHtml('🛒 K-Supermarket Koskenala ↗', 'https://www.k-ruoka.' + 'fi/kauppa/k-supermarket-koskenala');
     }
         if (q.includes('hysteria') || q.includes('verstas') || q.includes('esitys') || q.includes('lounas') || q.includes('ravintol')) {
       if (q.includes('keskust')) {
@@ -6489,13 +6489,13 @@ sekä lakonista käänteistä kehua (esim. ihan komia, ei ny aivan pilalle menny
           if (!v) return '';
           return piirraPieniKarttaKortti(v.nimi, v.lat, v.lon, `<span style="color:#fbbf24;font-weight:700">${v.nimi}</span><div style="color:#cbd5e1;margin-top:3px;line-height:1.35">${v.tilasto}</div>`);
         };
-        const kohdeSivut = [
-          { ehto: /(verstas|vertas|verstaan|verstaalle|verstaalla)/i, nimi: 'Ravintola Verstas – Lounas & aukioloajat', url: 'https://ravintolaverstas.fi' },
-          { ehto: /(hysteria|nukketeatteri)/i, nimi: 'Teatteri Hysteria – Ohjelmisto', url: 'https://teatterihysteria.fi' },
-          { ehto: /(koskenala)/i, nimi: 'K-Supermarket Koskenala – Oma sivu', url: 'https://k-ruoka.fi' },
-          { ehto: /(käpälikkö|käpälikön|käpälikölle|sirius)/i, nimi: 'Luontotalo Käpälikkö – Lisätiedot', url: 'https://elamysliikunta.fi' },
-          { ehto: /(sairaalamuseo)/i, nimi: 'Törnävän Sairaalamuseo – Seinäjoen museot', url: 'https://seinajoki.fi' },
-          { ehto: /(sevas|piirintie 11)/i, nimi: 'Sevas Kodit Oy', url: 'https://sevas.fi' }
+                const kohdeSivut = [
+          { ehto: /(verstas|vertas|verstaan|verstaalle|verstaalla)/i, nimi: 'Ravintola Verstas – Lounas & aukioloajat', url: 'https://ravintolaverstas.' + 'fi/lounas/' },
+          { ehto: /(hysteria|nukketeatteri)/i, nimi: 'Teatteri Hysteria – Ohjelmisto', url: 'https://teatterihysteria.' + 'fi/' },
+          { ehto: /(koskenala)/i, nimi: 'K-Supermarket Koskenala – Oma sivu', url: 'https://www.k-ruoka.' + 'fi/kauppa/k-supermarket-koskenala' },
+          { ehto: /(käpälikkö|käpälikön|käpälikölle|sirius)/i, nimi: 'Luontotalo Käpälikkö – Lisätiedot', url: 'https://elamysliikunta.' + 'fi/luontotalo-kapalikko/' },
+          { ehto: /(sairaalamuseo)/i, nimi: 'Törnävän Sairaalamuseo – Seinäjoen museot', url: 'https://www.seinajoki.' + 'fi/kulttuuri-ja-liikunta/museot/sairaalamuseo/' },
+          { ehto: /(sevas|piirintie 11)/i, nimi: 'Sevas Kodit Oy', url: 'https://sevas.' + 'fi/' }
         ];
         const kokoTekstiNyt = teksti + ' ' + d.vastaus;
         const osumaSivut = kohdeSivut.filter(s => s.ehto.test(kokoTekstiNyt));
