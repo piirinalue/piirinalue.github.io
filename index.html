@@ -6309,7 +6309,11 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
       return;
     }
 
-            if (/(mitä\s+sitä\s+söis|mitä\s+söis|nälkä|ruokaa|syötävää|syömään)/i.test(qPieni) && !/(kauppa|kaupas|lähikaup|koskenala|verstas|ravintola|keskust|robotti|kotiinkuljet|sipsi|jäätelö|tarjou)/i.test(qPieni)) {
+                if (onMuuPaikka && /(syömään|syömis|ravintol|ruokapaik|nälkä|ruokaa|mitä\s+söis)/i.test(qPieni)) {
+      setTimeout(() => { if (omaVuoro === pbViestiVuoro) lisaaViesti('En ny tuolta seudulta niin tarkasti ravintoloita tai ruokapaikkoja tierä, ku oon ennen kaikkea Seinäjoen Piirin opas!', 'botti'); }, 160);
+      return;
+    }
+    if (/(mitä\s+sitä\s+söis|mitä\s+söis|nälkä|ruokaa|syötävää|syömään)/i.test(qPieni) && !/(kauppa|kaupas|lähikaup|koskenala|verstas|ravintola|keskust|robotti|kotiinkuljet|sipsi|jäätelö|tarjou)/i.test(qPieni)) {
       const uvLisays = Date.now() < new Date('2027-01-07T00:00:00+02:00').getTime()
         ? ' Nythän on vuodenvaihde, jolloin monella maistuu perinteiset nakit ja perunasalaatti tai sipsit ja dipit.'
         : '';
@@ -6350,8 +6354,9 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
       const sijaintiVinkki = !window.bottiGpsSijainti
         ? `<div style="margin-top:6px"><button type="button" onclick="pyydaBottiSijainti('Missä lähin kauppa on?')" style="background:rgba(255,255,255,.08);border:1px solid rgba(180,155,130,.45);color:#cbd5e1;border-radius:7px;padding:5px 9px;font-size:.72rem;cursor:pointer">📍 Etkö ole Seinäjoella? Tarkista oma sijainti</button></div>`
         : '';
-            const html = `Seinäjoen Piirintie 11:stä katsottuna lähin ruokakauppa on <strong>K-Supermarket Koskenala</strong> (Vuoromyllynkatu 2, kävelymatka n. 1,1 km).${tarjousOsa}` +
-        `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px"><button type="button" onclick="avaaKavelyreitti('K-Supermarket Koskenala','62.778040,22.833917')" style="background:#b49b82;color:#11161d;border:none;border-radius:7px;padding:6px 10px;font-size:.75rem;font-weight:800;cursor:pointer">🚶 Kävelyreitti Koskenalaan</button><a href="https://k-ruoka.fi" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;background:rgba(255,255,255,.1);color:#e2c9af;border:1px solid #b49b82;text-decoration:none;border-radius:7px;padding:6px 10px;font-size:.75rem;font-weight:700">🌐 Koskenalan kauppasivu ↗</a>${onUv ? pikaNappi('🛒 Katso tarjouskortti', 'Näytä seuraava tarjous') : ''}</div>` + sijaintiVinkki;
+                  const koskenalaKauppaUrl = 'https://www.k-ruoka.' + 'fi/kauppa/k-supermarket-koskenala';
+      const html = `Seinäjoen Piirintie 11:stä katsottuna lähin ruokakauppa on <strong>K-Supermarket Koskenala</strong> (Vuoromyllynkatu 2, kävelymatka n. 1,1 km).${tarjousOsa}` +
+        `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px"><button type="button" onclick="avaaKavelyreitti('K-Supermarket Koskenala','62.778040,22.833917')" style="background:#b49b82;color:#11161d;border:none;border-radius:7px;padding:6px 10px;font-size:.75rem;font-weight:800;cursor:pointer">🚶 Kävelyreitti Koskenalaan</button><a href="${koskenalaKauppaUrl}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;background:rgba(255,255,255,.1);color:#e2c9af;border:1px solid #b49b82;text-decoration:none;border-radius:7px;padding:6px 10px;font-size:.75rem;font-weight:700">🌐 Koskenalan kauppasivu ↗</a>${onUv ? pikaNappi('🛒 Katso tarjouskortti', 'Näytä seuraava tarjous') : ''}</div>` + sijaintiVinkki;
       setTimeout(() => { if (omaVuoro === pbViestiVuoro) lisaaViesti(html, 'botti', `Seinäjoen Piiriltä katsottuna lähin ruokakauppa on K-Supermarket Koskenala Vuoromyllynkadulla, noin 1,1 kilometrin päässä.${tarjousOsa}`); }, 160);
       return;
     }
@@ -6466,9 +6471,9 @@ sekä lakonista käänteistä kehua (esim. ihan komia, ei ny aivan pilalle menny
           : siistiVastaus.replace(/</g, '&lt;').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>');
         const mopoPoliisiHtml = poimiMopoPoliisiKuva(teksti);
         const onMoottoripyoraAihe = Boolean(aktiivinenBottiAihe) || /(kaasuti|suuti|gasgas|gas\s*gas|gassu|enduro|enska|ktm|kotari|husqvarna|husse|beta|neula|mäntä|sylinteri|2t-öljy|piikki|tehari|paisari|änär|kevari|crossi|mopo|virity|poliisi|ratsia)/i.test(teksti);
-                                        const poimiKohdeKortti = q => {
+          const poimiKohdeKortti = q => {
           const ql = q.toLowerCase();
-          if (/(joupp?isk|jouppilanvuo|rinne|rinteese|laskettel)/i.test(ql)) {
+          if (/(joupp?isk|jouppilanvuo|\brinne\b|\brinteet\b|\brinteeseen\b|laskettel)/i.test(ql)) {
             return `<div style="margin-top:8px;padding:8px 10px;background:rgba(15,20,28,.88);border:1px solid rgba(180,155,130,.45);border-radius:10px;font-size:.76rem"><div style="font-weight:700;color:#e2c9af;margin-bottom:4px">🎿 Joupiskan rinnekamerat & aukioloajat</div><div style="color:#cbd5e1;margin-bottom:6px">Katso rinteiden lumitilanne ja aukioloajat suoraan:</div><div style="display:flex;gap:6px;flex-wrap:wrap"><a href="https://joupiska.fi" target="_blank" rel="noopener" style="background:#b49b82;color:#11161d;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">🕒 Aukioloajat ↗</a><a href="https://click2stream.com" target="_blank" rel="noopener" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid #b49b82;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">📹 Live 1 ↗</a><a href="https://ipcamlive.com" target="_blank" rel="noopener" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid #b49b82;text-decoration:none;border-radius:6px;padding:5px 8px;font-weight:700">📹 Live 2 ↗</a></div></div>`;
           }
           if (/(ruuhikosk|golf)/i.test(ql)) {
@@ -6503,7 +6508,7 @@ sekä lakonista käänteistä kehua (esim. ihan komia, ei ny aivan pilalle menny
           ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">${osumaSivut.map(s => `<a href="${s.url}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:7px;background:rgba(180,155,130,.2);border:1px solid #b49b82;font-size:.73rem;font-weight:700;color:#e2c9af;text-decoration:none">🌐 ${s.nimi} ↗</a>`).join('')}</div>`
           : '';
         const kysyySijaintiaTaiReittia = /(missä|mis\s+on|mistä\s+(?:löydän|löytää|sen\s+löytää)|kuinka\s+(?:sinne|pääsee|menen|pääsen)|miten\s+(?:sinne|pääsee|menen|pääsen)|onko\s+(?:sinne\s+)?pitkä\s+matka|kuinka\s+kaukana|kaukana|reitti|opastus|osoite|kartta|kartalla|suunta)/i.test(teksti);
-        const kohdeKorttiHtml = poimiKohdeKortti(teksti + ' ' + d.vastaus) + kohdeSivutHtml;
+        const kohdeKorttiHtml = poimiKohdeKortti(teksti) + kohdeSivutHtml;
         const onRinnekamera = /(joupp?isk|jouppilanvuo|rinne|rinteese|laskettel|ruuhikosk|golf)/i.test(teksti);
         const saaHtml = (saaTulos && !onMoottoripyoraAihe && !onRinnekamera) ? saaTulos.korttiHtml : '';
         const gasgasHtml = poimiGasgasKuva(teksti);
