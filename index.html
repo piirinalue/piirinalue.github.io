@@ -5560,8 +5560,8 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
     if (typeof window.hiljennaJouluBotti === 'function') window.hiljennaJouluBotti();
     if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch (e) {}
   };
-  document.addEventListener('play', e => {
-    if (e.target && e.target.closest && e.target.closest('#pbPuhekupla')) return;
+    document.addEventListener('play', e => {
+    if (e.target && (e.target.muted || (e.target.closest && e.target.closest('#pbPuhekupla')))) return;
     window.hiljennaBottiHeti();
   }, true);
   function puhuBottina(teksti) {
