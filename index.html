@@ -437,14 +437,33 @@ img[loading="lazy"]{aspect-ratio:16/9}
                     const tyyli = document.createElement('style');
     tyyli.textContent = 'footer,.alapalkki{display:none!important}body:not(.etusivu-aktiivinen) .ylapalkki,body:not(.etusivu-aktiivinen) nav,body:not(.etusivu-aktiivinen) header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:none!important;box-shadow:none!important}html.etusivu-lukittu,body.etusivu-aktiivinen{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important}body.etusivu-aktiivinen main{height:100dvh!important;overflow:hidden!important}@media(max-width:900px){.ylapalkki,nav,header{align-items:center!important}main{padding-top:0!important}#etusivu{height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;padding-top:4.15rem!important;padding-bottom:4.4rem!important;align-items:flex-start!important}#etusivu .hero-sisalto,#etusivu>div{padding-top:.85rem!important;padding-bottom:.85rem!important}section:not(#etusivu){padding-top:5.5rem!important}}';
     document.head.appendChild(tyyli);
+        const sekoitaVari = (pohja, paalla) => {
+      const m1 = pohja.match(/[\d.]+/g), m2 = paalla.match(/[\d.]+/g);
+      if (!m1 || !m2) return pohja;
+      const r1 = +m1[0], g1 = +m1[1], b1 = +m1[2];
+      const r2 = +m2[0], g2 = +m2[1], b2 = +m2[2], a2 = m2.length > 3 ? +m2[3] : 1;
+      if (a2 <= 0) return pohja;
+      const r = Math.round(r2 * a2 + r1 * (1 - a2));
+      const g = Math.round(g2 * a2 + g1 * (1 - a2));
+      const b = Math.round(b2 * a2 + b1 * (1 - a2));
+      return `rgb(${r}, ${g}, ${b})`;
+    };
     const haeTodellinenTausta = el => {
+      const ketju = [];
       let cur = el;
-      while (cur) {
-        const bg = getComputedStyle(cur).backgroundColor;
-        if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') return bg;
-        cur = cur.parentElement;
-      }
-      return '#181d25';
+      while (cur) { ketju.unshift(cur); cur = cur.parentElement; }
+      let tulos = 'rgb(24, 29, 37)';
+      ketju.forEach(node => {
+        const st = getComputedStyle(node);
+        if (st.backgroundColor && st.backgroundColor !== 'rgba(0, 0, 0, 0)' && st.backgroundColor !== 'transparent') {
+          tulos = sekoitaVari(tulos, st.backgroundColor);
+        }
+        if (st.backgroundImage && st.backgroundImage.includes('gradient')) {
+          const osumat = st.backgroundImage.match(/rgba?\([^)]+\)/g);
+          if (osumat && osumat.length) tulos = sekoitaVari(tulos, osumat[0]);
+        }
+      });
+      return tulos;
     };
     const paivitaPalkkiSavy = () => {
       const etu = document.getElementById('etusivu');
