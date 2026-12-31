@@ -7103,12 +7103,49 @@ sekä lakonista käänteistä kehua (esim. ihan komia, ei ny aivan pilalle menny
   sSvg.appendChild(sTahti);
   sadetikkuBtn.appendChild(sSvg);
   document.body.appendChild(sadetikkuBtn);
-  let sadetikkuAjastin = null, sadetikkuKipinaAjastin = null;
+    let sadetikkuAjastin = null, sadetikkuKipinaAjastin = null, sadetikkuAaniSolmu = null;
+  function lopetaSadetikkuAani() {
+    if (!sadetikkuAaniSolmu) return;
+    try { sadetikkuAaniSolmu.stop(); } catch (e) {}
+    try { sadetikkuAaniSolmu.disconnect(); } catch (e) {}
+    sadetikkuAaniSolmu = null;
+  }
+  function soitaSadetikkuRatina(kestoSek = 4.0) {
+    lopetaSadetikkuAani();
+    if (!uvAaniPaalla) return;
+    const ctx = varmistaUvAudioCtx();
+    if (!ctx) return;
+    try {
+      const len = Math.floor(ctx.sampleRate * kestoSek);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const pohja = (Math.random() * 2 - 1) * 0.14;
+        const ratina = Math.random() < 0.032 ? (Math.random() * 2 - 1) * (0.55 + Math.random() * 0.45) : 0;
+        const vaimennus = i > len - ctx.sampleRate * 0.35 ? (len - i) / (ctx.sampleRate * 0.35) : 1;
+        ch[i] = (pohja + ratina) * vaimennus;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const suodin = ctx.createBiquadFilter();
+      suodin.type = 'bandpass';
+      suodin.frequency.value = 3400;
+      suodin.Q.value = 0.75;
+      const gain = ctx.createGain();
+      gain.gain.value = 0.72;
+      src.connect(suodin);
+      suodin.connect(gain);
+      gain.connect(ctx.destination);
+      src.start();
+      sadetikkuAaniSolmu = src;
+    } catch (e) {}
+  }
   sadetikkuBtn.addEventListener('click', () => {
     kayttajaKlikannut = true;
     clearTimeout(sadetikkuAjastin);
     clearInterval(sadetikkuKipinaAjastin);
     sTahti.style.opacity = '1';
+    soitaSadetikkuRatina(4.0);
     const r = sadetikkuBtn.getBoundingClientRect();
     const kx = r.left + r.width / 2;
     const ky = r.top + 20;
@@ -7128,6 +7165,7 @@ sekä lakonista käänteistä kehua (esim. ihan komia, ei ny aivan pilalle menny
     }, 110);
     sadetikkuAjastin = setTimeout(() => {
       clearInterval(sadetikkuKipinaAjastin);
+      lopetaSadetikkuAani();
       sTahti.style.opacity = '0';
     }, 4000);
   });
