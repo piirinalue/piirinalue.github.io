@@ -434,8 +434,8 @@ img[loading="lazy"]{aspect-ratio:16/9}
     svg.appendChild(t2);
         btn.innerHTML = '';
     btn.appendChild(svg);
-    const tyyli = document.createElement('style');
-    tyyli.textContent = '@media(max-width:900px){.ylapalkki,nav,header{align-items:center!important}.sivu,main{padding-top:5.6rem!important}}';
+        const tyyli = document.createElement('style');
+    tyyli.textContent = '@media(max-width:900px){.ylapalkki,nav,header{align-items:center!important}main{padding-top:0!important}#etusivu{padding-top:4.15rem!important;padding-bottom:4.8rem!important;align-items:flex-start!important}#etusivu .hero-sisalto,#etusivu>div{padding-top:.85rem!important;padding-bottom:.85rem!important}section:not(#etusivu){padding-top:5.5rem!important}}';
     document.head.appendChild(tyyli);
   })();
   </script>
