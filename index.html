@@ -5842,9 +5842,9 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
       aktiivinenBottiAihe = 'muu_pyora';
     } else if (Date.now() < new Date('2027-01-07T00:00:00+02:00').getTime() && /(raket|pommi|ilotulit|tähtisäde|paukku|paukut)/i.test(q)) {
       aktiivinenBottiAihe = 'uv_raketti';
-        } else if (/(ravintol|versta|lounas|illalli)/i.test(q)) {
+            } else if (/(ravintol|versta|lounas|illalli|syömään|syömäs)/i.test(q)) {
       aktiivinenBottiAihe = '';
-    } else if (Date.now() < new Date('2027-01-07T00:00:00+02:00').getTime() && /(ruoka|ruokaa|ruuat|söis|syö|nälkä|pöperö|herkku|herkkuja|sipsi|sipsej|jäätelö|nakki|nakit|perunasalaat|skumppa|sisätil|illanistujais|tarjou|alennu|mobiilietu)/i.test(q)) {
+    } else if (Date.now() < new Date('2027-01-07T00:00:00+02:00').getTime() && /(ruoka|ruokaa|ruuat|söis|nälkä|pöperö|herkku|herkkuja|sipsi|sipsej|jäätelö|nakki|nakit|perunasalaat|skumppa|sisätil|illanistujais|tarjou|alennu|mobiilietu)/i.test(q)) {
       aktiivinenBottiAihe = 'uv_ruoka';
     }
     return aktiivinenBottiAihe;
