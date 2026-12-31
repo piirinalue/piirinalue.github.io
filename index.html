@@ -434,26 +434,38 @@ img[loading="lazy"]{aspect-ratio:16/9}
     svg.appendChild(t2);
         btn.innerHTML = '';
     btn.appendChild(svg);
-                const tyyli = document.createElement('style');
-    tyyli.textContent = 'body:not(.etusivu-aktiivinen) .ylapalkki,body:not(.etusivu-aktiivinen) nav,body:not(.etusivu-aktiivinen) header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:none!important;box-shadow:none!important}body.etusivu-aktiivinen{height:100dvh!important;overflow:hidden!important}body.etusivu-aktiivinen main{height:100dvh!important;overflow:hidden!important}@media(max-width:900px){footer,.alapalkki{display:none!important}.ylapalkki,nav,header{align-items:center!important}main{padding-top:0!important}#etusivu{height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;padding-top:4.15rem!important;padding-bottom:4.4rem!important;align-items:flex-start!important}#etusivu .hero-sisalto,#etusivu>div{padding-top:.85rem!important;padding-bottom:.85rem!important}section:not(#etusivu){padding-top:5.5rem!important}}';
+                    const tyyli = document.createElement('style');
+    tyyli.textContent = 'footer,.alapalkki{display:none!important}body:not(.etusivu-aktiivinen) .ylapalkki,body:not(.etusivu-aktiivinen) nav,body:not(.etusivu-aktiivinen) header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:none!important;box-shadow:none!important}html.etusivu-lukittu,body.etusivu-aktiivinen{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important}body.etusivu-aktiivinen main{height:100dvh!important;overflow:hidden!important}@media(max-width:900px){.ylapalkki,nav,header{align-items:center!important}main{padding-top:0!important}#etusivu{height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;padding-top:4.15rem!important;padding-bottom:4.4rem!important;align-items:flex-start!important}#etusivu .hero-sisalto,#etusivu>div{padding-top:.85rem!important;padding-bottom:.85rem!important}section:not(#etusivu){padding-top:5.5rem!important}}';
     document.head.appendChild(tyyli);
+    const haeTodellinenTausta = el => {
+      let cur = el;
+      while (cur) {
+        const bg = getComputedStyle(cur).backgroundColor;
+        if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') return bg;
+        cur = cur.parentElement;
+      }
+      return '#181d25';
+    };
     const paivitaPalkkiSavy = () => {
       const etu = document.getElementById('etusivu');
       const onEtu = etu && etu.offsetParent !== null && getComputedStyle(etu).display !== 'none';
       document.body.classList.toggle('etusivu-aktiivinen', !!onEtu);
+      document.documentElement.classList.toggle('etusivu-lukittu', !!onEtu);
       const palkit = document.querySelectorAll('.ylapalkki, nav, header');
       if (onEtu) {
         palkit.forEach(p => { p.style.removeProperty('background'); p.style.removeProperty('background-color'); });
       } else {
         const akt = Array.from(document.querySelectorAll('section:not(#etusivu)')).find(s => s.offsetParent !== null && getComputedStyle(s).display !== 'none');
-        let vari = akt ? getComputedStyle(akt).backgroundColor : '';
-        if (!vari || vari === 'rgba(0, 0, 0, 0)' || vari === 'transparent') vari = getComputedStyle(document.body).backgroundColor || '#181d25';
+        const vari = haeTodellinenTausta(akt || document.querySelector('main') || document.body);
         palkit.forEach(p => { p.style.setProperty('background', vari, 'important'); p.style.setProperty('background-color', vari, 'important'); });
       }
     };
     paivitaPalkkiSavy();
+    setTimeout(paivitaPalkkiSavy, 120);
     window.addEventListener('hashchange', () => setTimeout(paivitaPalkkiSavy, 20));
     document.addEventListener('click', () => setTimeout(paivitaPalkkiSavy, 40));
+    const tarkkailija = new MutationObserver(() => paivitaPalkkiSavy());
+    tarkkailija.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
   })();
   </script>
 
