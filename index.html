@@ -434,17 +434,26 @@ img[loading="lazy"]{aspect-ratio:16/9}
     svg.appendChild(t2);
         btn.innerHTML = '';
     btn.appendChild(svg);
-            const tyyli = document.createElement('style');
-    tyyli.textContent = 'body:not(.etusivu-aktiivinen) .ylapalkki,body:not(.etusivu-aktiivinen) nav,body:not(.etusivu-aktiivinen) header{background:var(--bg,#161b23)!important;background-color:var(--bg,#161b23)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom-color:transparent!important;box-shadow:none!important}@media(max-width:900px){.ylapalkki,nav,header{align-items:center!important}main{padding-top:0!important}#etusivu{padding-top:4.15rem!important;padding-bottom:4.8rem!important;align-items:flex-start!important}#etusivu .hero-sisalto,#etusivu>div{padding-top:.85rem!important;padding-bottom:.85rem!important}section:not(#etusivu){padding-top:5.5rem!important}}';
+                const tyyli = document.createElement('style');
+    tyyli.textContent = 'body:not(.etusivu-aktiivinen) .ylapalkki,body:not(.etusivu-aktiivinen) nav,body:not(.etusivu-aktiivinen) header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:none!important;box-shadow:none!important}body.etusivu-aktiivinen{height:100dvh!important;overflow:hidden!important}body.etusivu-aktiivinen main{height:100dvh!important;overflow:hidden!important}@media(max-width:900px){footer,.alapalkki{display:none!important}.ylapalkki,nav,header{align-items:center!important}main{padding-top:0!important}#etusivu{height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;padding-top:4.15rem!important;padding-bottom:4.4rem!important;align-items:flex-start!important}#etusivu .hero-sisalto,#etusivu>div{padding-top:.85rem!important;padding-bottom:.85rem!important}section:not(#etusivu){padding-top:5.5rem!important}}';
     document.head.appendChild(tyyli);
     const paivitaPalkkiSavy = () => {
       const etu = document.getElementById('etusivu');
       const onEtu = etu && etu.offsetParent !== null && getComputedStyle(etu).display !== 'none';
       document.body.classList.toggle('etusivu-aktiivinen', !!onEtu);
+      const palkit = document.querySelectorAll('.ylapalkki, nav, header');
+      if (onEtu) {
+        palkit.forEach(p => { p.style.removeProperty('background'); p.style.removeProperty('background-color'); });
+      } else {
+        const akt = Array.from(document.querySelectorAll('section:not(#etusivu)')).find(s => s.offsetParent !== null && getComputedStyle(s).display !== 'none');
+        let vari = akt ? getComputedStyle(akt).backgroundColor : '';
+        if (!vari || vari === 'rgba(0, 0, 0, 0)' || vari === 'transparent') vari = getComputedStyle(document.body).backgroundColor || '#181d25';
+        palkit.forEach(p => { p.style.setProperty('background', vari, 'important'); p.style.setProperty('background-color', vari, 'important'); });
+      }
     };
     paivitaPalkkiSavy();
-    window.addEventListener('hashchange', paivitaPalkkiSavy);
-    document.addEventListener('click', () => setTimeout(paivitaPalkkiSavy, 30));
+    window.addEventListener('hashchange', () => setTimeout(paivitaPalkkiSavy, 20));
+    document.addEventListener('click', () => setTimeout(paivitaPalkkiSavy, 40));
   })();
   </script>
 
@@ -1070,7 +1079,7 @@ const galleriat = {
     { tiedosto: 'piirintie12.JPG', teksti: 'Opastekyltti' },
     { tiedosto: 'sairaalamuseo4.JPG', teksti: 'Sairaalamuseo – kätilöiden työhön liittyvä huone' },
     { tiedosto: 'joulu2026_11.JPG', teksti: 'Seuralassa oli Piirin joulupuodin avajaiset' },
-    { tiedosto: 'seurala1.JPG', teksti: 'Seurala on vuonna 1928 valmistunut, arkkitehti Axel Mörnen suunnittelema historiallinen puurakennus Seinäjoella entisen Törnävän piirimielisairaalan alueella' },
+    { tiedosto: 'seurala1.JPG', teksti: 'Seurala (1928) – arkkitehti Axel Mörnen suunnittelema historiallinen puurakennus' },
     { tiedosto: 'nukketeatteri1.JPG', teksti: 'Teatteri Hysteria – Kettumetsän joulutarinan (Jenna Varismäki) alkamisen odottelu tuntui lapsista pitkältä' },
     { tiedosto: 'piirikehittyy1.JPG', teksti: 'Iina Åman avasi puheenvuorollaan Piiri kehittyy -keskustelutilaisuuden' },
     { tiedosto: 'oravapolku_kansi_2026-12-11.jpg', teksti: 'Lastenreitti Oravapolku – opaste ja reitin tunnelmaa' },
