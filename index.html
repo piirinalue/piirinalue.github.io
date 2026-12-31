@@ -377,8 +377,8 @@ img[loading="lazy"]{aspect-ratio:16/9}
     const el = (t, a) => { const n = document.createElementNS(ns, t); Object.entries(a).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
     const mob = window.innerWidth <= 900;
     const svg = el('svg', { viewBox: '0 0 360 218', style: `width:${mob ? 96 : 128}px;height:${mob ? 58 : 78}px;display:block;overflow:visible`, 'aria-label': 'Seinäjoen Piiri logo' });
-    // Yläteksti SEINÄJOEN PIIRI heti vesitornin huipun vieressä oikealla (kuusen, Piirintie 11:n ja Seuralan yläpuolella)
-    const t1 = el('text', { x: '220', y: '58', 'text-anchor': 'middle', fill: '#ffffff', 'font-family': 'Plus Jakarta Sans, Segoe UI, sans-serif', 'font-size': '26', 'font-weight': '800', 'letter-spacing': '1.2' });
+        // Yläteksti SEINÄJOEN PIIRI heti vesitornin huipun vieressä oikealla (kuusen, Piirintie 11:n ja Seuralan yläpuolella)
+    const t1 = el('text', { x: '220', y: '58', 'text-anchor': 'middle', fill: '#e2c9af', 'font-family': 'Plus Jakarta Sans, Segoe UI, sans-serif', 'font-size': '26', 'font-weight': '800', 'letter-spacing': '1.2' });
     t1.textContent = 'SEINÄJOEN PIIRI';
     svg.appendChild(t1);
     // Vasen puu
@@ -428,15 +428,17 @@ img[loading="lazy"]{aspect-ratio:16/9}
     });
     // Maaviiva
     svg.appendChild(el('rect', { x: '16', y: '155', width: '332', height: '4', rx: '2', fill: '#e2c9af' }));
-    // Alateksti PIIRINALUE.GITHUB.IO yhtä suurena kuin yläteksti
-    const t2 = el('text', { x: '180', y: '193', 'text-anchor': 'middle', fill: '#e2c9af', 'font-family': 'Plus Jakarta Sans, Segoe UI, sans-serif', 'font-size': '26', 'font-weight': '800', 'letter-spacing': '0.9' });
+        // Alateksti PIIRINALUE.GITHUB.IO yhtä suurena kuin yläteksti
+    const t2 = el('text', { x: '180', y: '193', 'text-anchor': 'middle', fill: '#ffffff', 'font-family': 'Plus Jakarta Sans, Segoe UI, sans-serif', 'font-size': '26', 'font-weight': '800', 'letter-spacing': '0.9' });
     t2.textContent = 'PIIRINALUE.GITHUB.IO';
     svg.appendChild(t2);
-    btn.innerHTML = '';
+        btn.innerHTML = '';
     btn.appendChild(svg);
+    const tyyli = document.createElement('style');
+    tyyli.textContent = '@media(max-width:900px){.ylapalkki,nav,header{align-items:center!important}.sivu,main{padding-top:5.6rem!important}}';
+    document.head.appendChild(tyyli);
   })();
   </script>
-
 
   <button type="button" class="hampurilainen" onclick="document.getElementById('navLista').classList.toggle('mobiili-auki')" aria-label="Valikko">☰ Valikko</button>
 
