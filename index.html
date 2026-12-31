@@ -6188,7 +6188,7 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
                   const kameraPerusUrl = 'https://weathercam.digitraffic.' + 'fi/' + valittuKamera.id + '.jpg';
       const kameraUrl = kameraPerusUrl + '?t=' + Math.floor(Date.now() / 60000);
       const kameraTurvaNimi = ('Kelikamera: ' + valittuKamera.nimi).replace(/'/g, "\\'");
-      const kaikkiKameratUrl = 'https://liikennetilanne.fintraffic.' + 'fi/kelikamerat/';
+      const kaikkiKameratUrl = 'https://liikennetilanne.fintraffic.' + 'fi/share/?31591IPbMF';
       const haettuAika = new Date().toLocaleString('fi-FI', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
       const kameraHtml = `<div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(180,155,130,.3)"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;font-size:.73rem;color:#cbd5e1"><span>📷 ${valittuKamera.nimi}</span><a href="${kaikkiKameratUrl}" target="_blank" rel="noopener" style="color:#e2c9af;text-decoration:underline;white-space:nowrap">Kaikki kamerat ↗</a></div><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;font-size:.69rem;color:#94a3b8"><span class="pb-cam-aika">Haettu ${haettuAika} (päivittyy n. 5–10 min välein)</span><button type="button" onclick="const w=this.closest('div').parentElement;const im=w.querySelector('img');im.src='${kameraPerusUrl}?t='+Date.now();w.querySelector('.pb-cam-aika').textContent='Päivitetty '+new Date().toLocaleString('fi-FI',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});" style="background:rgba(255,255,255,.1);border:1px solid rgba(180,155,130,.5);color:#e2c9af;border-radius:5px;padding:2px 6px;font-size:.67rem;font-weight:700;cursor:pointer;white-space:nowrap">🔄 Päivitä</button></div><button type="button" onclick="avaaYksittainenKuva(this.querySelector('img').src,'${kameraTurvaNimi}')" style="display:block;width:100%;padding:0;background:#0f172a;border:1px solid rgba(180,155,130,.45);border-radius:8px;overflow:hidden;cursor:pointer"><img src="${kameraUrl}" alt="${kameraTurvaNimi}" loading="lazy" onerror="this.closest('div').style.display='none'" style="width:100%;max-height:135px;object-fit:cover;display:block"></button></div>`;
 
@@ -6220,7 +6220,8 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
       const suoraPuhe = onTulevaKys
         ? `${kohdeNimi === 'Seinäjoki' ? 'Seinäjoen' : kohdeNimi + 'n'} lähipäivien ennuste: ${paivat.slice(1, 5).map(pv => `${pv.vp} ${pv.kuvaus}, ${pv.min}–${pv.max} astetta`).join('. ')}.`
         : `${kohdeNimi === 'Seinäjoki' ? 'Seinäjoella' : kohdeNimi + 'ssa'} on nyt ${nytTemp} astetta (tuntuu kuin ${nytTuntuu} astetta) ja ${nytTeksti}. Tuuli puhaltaa ${nytTuuli} metriä sekunnissa, puuskissa ${nytPuuska} metriä sekunnissa. ${varoitus}`;
-      return {
+            return {
+        kohdeNimi,
         korttiHtml,
         suoraPuhe,
         konteksti: `HAETTU SÄÄTIETO (${kohdeNimi}): Nyt ${nytTemp} °C (tuntuu kuin ${nytTuntuu} °C), ${nytTeksti}, tuuli ${nytTuuli} m/s (puuskat ${nytPuuska} m/s). ${varoitus} ${sadeTeksti} Lähipäivien ennuste: ${ennusteTeksti}. ${vertailuOhje}`
@@ -6549,11 +6550,16 @@ sekä lakonista käänteistä kehua (esim. ihan komia, ei ny aivan pilalle menny
             return `<div>${r}</div>`;
           }).join('');
         };
-                const lahdePilleri = saaHtml
-          ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px"><a href="https://foreca.fi" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(180,155,130,.4);font-size:.69rem;color:#e2c9af;text-decoration:none">🌦️ Lisää säästä (Foreca) ↗</a><a href="https://fintraffic.fi" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(180,155,130,.4);font-size:.69rem;color:#e2c9af;text-decoration:none">📷 Lisää kelikameroita (Fintraffic) ↗</a></div>`
+                        const saaPaikka = (saaTulos && saaTulos.kohdeNimi) || 'Seinäjoki';
+        const forecaSlug = saaPaikka.toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/å/g, 'a').replace(/[^a-z0-9\-]/g, '');
+        const forecaUrl = 'https://www.foreca.' + 'fi/finland/' + (forecaSlug || 'seinajoki');
+        const ftCamUrl = 'https://liikennetilanne.fintraffic.' + 'fi/share/?31591IPbMF';
+        const koskenalaPilleriUrl = 'https://www.k-ruoka.' + 'fi/kauppa/k-supermarket-koskenala';
+        const lahdePilleri = saaHtml
+          ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px"><a href="${forecaUrl}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(180,155,130,.4);font-size:.69rem;color:#e2c9af;text-decoration:none">🌦️ Lisää säästä (Foreca – ${saaPaikka}) ↗</a><a href="${ftCamUrl}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(180,155,130,.4);font-size:.69rem;color:#e2c9af;text-decoration:none">📷 Kelikamerat (Fintraffic) ↗</a></div>`
           : (uvChatKorttiHtml && aktiivinenBottiAihe === 'uv_ruoka'
-              ? `<div style="margin-top:6px"><a href="https://k-ruoka.fi" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(180,155,130,.4);font-size:.69rem;color:#e2c9af;text-decoration:none">🛒 Kaikki K-Supermarket Koskenalan tarjoukset ↗</a></div>`
- : '');
+              ? `<div style="margin-top:6px"><a href="${koskenalaPilleriUrl}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(180,155,130,.4);font-size:.69rem;color:#e2c9af;text-decoration:none">🛒 K-Supermarket Koskenala – Tarjoukset ↗</a></div>`
+              : '');
                                 const jatkoNapit = saaHtml
           ? (/huomenna/i.test(teksti)
               ? Array.of('Entä viikonloppuna?', 'Mitkä tiet aurataan ensin?')
