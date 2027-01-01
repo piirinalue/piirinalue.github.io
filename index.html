@@ -4068,8 +4068,42 @@ function mittaaNumeroKartta(e) {
 function suljeNumeroKartta() {
   const m = document.getElementById('numeroKarttaModal');
   if (m) m.remove();
+  const kortti = document.getElementById('nkSuoraKorttiTausta');
+  if (kortti) kortti.remove();
 }
-
+function naytaNumeroKarttaKortti(nro) {
+  const k = numeroKarttaKohteet[nro];
+  if (!k) return;
+  const vanha = document.getElementById('nkSuoraKorttiTausta');
+  if (vanha) vanha.remove();
+  const tausta = document.createElement('div');
+  tausta.id = 'nkSuoraKorttiTausta';
+  tausta.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.68);display:flex;align-items:center;justify-content:center;padding:16px';
+  tausta.onclick = e => { if (e.target === tausta) tausta.remove(); };
+  const nkMaara = (k.gal && Array.isArray(galleriat[k.gal])) ? ` (${galleriat[k.gal].length})` : '';
+  const nkMaara1 = k.galleriaTeksti === '🍽️ Verstas' && Array.isArray(galleriat.verstas)
+    ? ` (${galleriat.verstas.length})`
+    : (k.galleriaToiminto === "avaaSivu('seurala')" && Array.isArray(galleriat.seurala) ? ` (${galleriat.seurala.length})` : nkMaara);
+  const nkMaara2 = k.galleriaTeksti2 === '🎭 Hysteria' && Array.isArray(galleriat.nukketeatteri) ? ` (${galleriat.nukketeatteri.length})` : '';
+  const g1 = k.galleriaToiminto
+    ? `<button type="button" onclick="suljeNumeroKartta();${k.galleriaToiminto}" style="flex:1;padding:6px 5px;background:#334155;color:#f8fafc;border:1px solid #94a3b8;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap">${(k.galleriaTeksti || '📷 Galleria') + nkMaara1}</button>`
+    : '';
+  const g2 = k.galleriaToiminto2
+    ? `<button type="button" onclick="suljeNumeroKartta();${k.galleriaToiminto2}" style="flex:1;padding:6px 5px;background:#334155;color:#f8fafc;border:1px solid #94a3b8;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap">${(k.galleriaTeksti2 || '📷 Galleria') + nkMaara2}</button>`
+    : '';
+  const box = document.createElement('div');
+  box.style.cssText = 'position:relative;width:295px;max-width:92vw;background:#fff;color:#0f172a;border-radius:12px;padding:14px;text-align:left;box-shadow:0 16px 40px rgba(0,0,0,.85)';
+  box.innerHTML =
+    `<button type="button" aria-label="Sulje" onclick="document.getElementById('nkSuoraKorttiTausta').remove()" style="position:absolute;top:6px;right:6px;width:32px;height:32px;border:none;border-radius:50%;background:#e2e8f0;color:#0f172a;font-size:20px;font-weight:700;cursor:pointer;line-height:1">&times;</button>` +
+    `<b style="display:block;padding-right:32px;line-height:1.25;margin-bottom:4px;font-size:15px">${k.nimi.replace(/\s*\([^)]*\d+[^)]*\)/g, '')} (rakennus ${nro})</b>` +
+    `<span style="display:block;font-size:13px;line-height:1.35;color:#334155">${k.teksti}</span>` +
+    `<img src="${k.esiKuva}" alt="${k.nimi}" onerror="this.onerror=null;this.src='${k.kuva}'" onclick="const gi=(galleriat['${k.gal}']||[]).findIndex(x=>x.tiedosto==='${k.kuva}');if(gi>=0){avaaLightbox('${k.gal}',gi,true,false);}else{avaaYksittainenKuva('${k.kuva}','${k.nimi}');}" style="width:100%;height:130px;object-fit:cover;border-radius:6px;margin-top:8px;cursor:pointer;display:block">` +
+    `<span style="font-size:11px;color:#64748b">Klikkaa kuvaa suurentaaksesi</span>` +
+    `<div style="display:flex;gap:4px;margin-top:8px">${k.audio ? `<button type="button" onclick="soitaAaniOpas('${k.nimi}','${k.audio}',this)" style="flex:1;padding:6px 5px;background:#1e293b;color:#e2c9af;border:1px solid #b49b82;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap">🎧 Esittely</button>` : ''}${g1}${g2}</div>` +
+    `<button type="button" onclick="avaaKavelyreitti('${k.nimi}','${k.lat},${k.lon}')" style="margin-top:6px;width:100%;padding:7px 8px;background:#b49b82;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer">🚶 Kävelyreitti kohteeseen</button>`;
+  tausta.appendChild(box);
+  document.body.appendChild(tausta);
+}
 function avaaNumeroKartta() {
   suljeNumeroKartta();
   const onMobiili = window.innerWidth <= 900;
@@ -4084,42 +4118,31 @@ function avaaNumeroKartta() {
     `<div style="flex:1;overflow:auto;display:flex;align-items:${onMobiili ? 'flex-start' : 'center'};justify-content:${onMobiili ? 'flex-start' : 'center'};padding:4px">` +
     `<div id="nkKuvaKangas" style="position:relative;flex-shrink:0;${onMobiili ? 'width:980px;' : 'width:min(98vw,calc(91dvh * 1.414));'}">` +
     `<img id="nkKuvaImg" src="piiri_ilmakuvakartta.jpg" alt="Numerokartta 1–17" draggable="false" style="width:100%;height:auto;display:block">` +
-    `<div id="numeroKarttaInfo" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2495;width:280px;max-width:92vw;background:#fff;color:#0f172a;border-radius:12px;padding:12px 14px;text-align:left;box-shadow:0 12px 32px rgba(0,0,0,.75)"></div>` +
     `</div></div>`;
   document.body.appendChild(m);
   const kangas = document.getElementById('nkKuvaKangas');
   const kuvaEl = document.getElementById('nkKuvaImg');
-  const infoEl = document.getElementById('numeroKarttaInfo');
-  kuvaEl.onclick = e => {
-    if (e.shiftKey) { mittaaNumeroKartta(e); return; }
-    infoEl.style.display = 'none';
-  };
-  const pisteet = [
+  kuvaEl.onclick = e => { if (e.shiftKey) mittaaNumeroKartta(e); };
+  const pallot = [
     { nro: 1, x: 16.2, y: 51.8 }, { nro: 2, x: 27.2, y: 27.5 }, { nro: 3, x: 11.4, y: 26.0 },
     { nro: 5, x: 94.3, y: 20.6 }, { nro: 6, x: 78.8, y: 19.4 }, { nro: 7, x: 57.0, y: 19.0 },
     { nro: 9, x: 16.1, y: 17.2 }, { nro: 11, x: 67.5, y: 11.8 }, { nro: 12, x: 55.9, y: 11.6 },
     { nro: 13, x: 37.2, y: 10.6 }, { nro: 14, x: 55.3, y: 5.0 }, { nro: 15, x: 30.3, y: 3.4 },
     { nro: 16, x: 73.1, y: 40.3 }, { nro: 17, x: 86.8, y: 3.4 }
   ];
-  pisteet.forEach((a, i) => {
-    const b = document.createElement('div');
-    b.setAttribute('role', 'button');
-    b.setAttribute('tabindex', '0');
+  pallot.forEach(a => {
+    const b = document.createElement('button');
+    b.type = 'button';
     b.dataset.nro = String(a.nro);
-    b.style.cssText = `position:absolute;left:${a.x}%;top:${a.y}%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:rgba(250,204,21,0.18);border:2px solid rgba(250,204,21,0.75);z-index:50;cursor:pointer;box-sizing:border-box`;
-    b.onmouseenter = () => { b.style.background = 'rgba(250,204,21,0.45)'; };
-    b.onmouseleave = () => { b.style.background = 'rgba(250,204,21,0.18)'; };
+    b.setAttribute('aria-label', 'Rakennus ' + a.nro);
+    b.style.cssText = `position:absolute;left:${a.x}%;top:${a.y}%;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;background:transparent;border:none;z-index:50;cursor:pointer;padding:0`;
+    b.onmouseenter = () => { b.style.background = 'rgba(15,23,42,0.28)'; };
+    b.onmouseleave = () => { b.style.background = 'transparent'; };
     b.onclick = e => {
+      e.preventDefault();
       e.stopPropagation();
       if (e.shiftKey) { mittaaNumeroKartta(e); return; }
-      if (typeof avaaNumeroKarttaInfo === 'function') avaaNumeroKarttaInfo(a.nro, i);
-      infoEl.style.position = 'fixed';
-      infoEl.style.left = '50%';
-      infoEl.style.top = '50%';
-      infoEl.style.bottom = 'auto';
-      infoEl.style.transform = 'translate(-50%,-50%)';
-      infoEl.style.zIndex = '2495';
-      infoEl.style.display = 'block';
+      naytaNumeroKarttaKortti(a.nro);
     };
     kangas.appendChild(b);
   });
