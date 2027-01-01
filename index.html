@@ -508,9 +508,14 @@ img[loading="lazy"]{aspect-ratio:16/9}
       if (!id || id === viimeMobiiliSivuId) return;
       viimeMobiiliSivuId = id;
       document.querySelectorAll('.ylapalkki, nav, header').forEach(p => p.classList.remove('palkki-piilossa'));
-      if (window.innerWidth <= 900) {
+        if (window.innerWidth <= 900) {
         if (/tekoaly/i.test(id)) {
-          setTimeout(() => window.scrollTo({ top: 155, behavior: 'smooth' }), 280);
+          setTimeout(() => {
+            try { window.scrollTo({ top: 165, behavior: 'smooth' }); } catch (e) {}
+            [document.documentElement, document.body, document.querySelector('main'), akt].forEach(el => {
+              if (el && typeof el.scrollTo === 'function') try { el.scrollTo({ top: 165, behavior: 'smooth' }); } catch (e) {}
+            });
+          }, 300);
         } else if (/kartat/i.test(id)) {
           setTimeout(naytaKarttaVieritysVihje, 220);
         }
@@ -528,21 +533,35 @@ img[loading="lazy"]{aspect-ratio:16/9}
     };
     document.addEventListener('scroll', kasitteleScroll, { capture: true, passive: true });
     window.addEventListener('scroll', kasitteleScroll, { passive: true });
+        const varjaaNewMerkki = () => {
+      document.querySelectorAll('span, small, em, b, strong, div').forEach(el => {
+        if (el.children.length === 0 && /^(new|uusi)$/i.test((el.textContent || '').trim())) {
+          el.style.setProperty('background', 'linear-gradient(135deg,#f59e0b,#ea580c)', 'important');
+          el.style.setProperty('color', '#ffffff', 'important');
+          el.style.setProperty('border', '1px solid #fbbf24', 'important');
+        }
+      });
+    };
+    varjaaNewMerkki();
     const avaaAluekarttaPdf = () => {
-      const karttaImg = Array.from(document.querySelectorAll('#kartat img, img')).find(im => /kartta/i.test((im.src || '') + ' ' + (im.alt || '')));
-      if (!karttaImg) return alert('Aluekarttaa ei löytynyt.');
-      const lataaJaAvaa = () => {
-        const w = karttaImg.naturalWidth || 1600;
-        const h = karttaImg.naturalHeight || 1130;
+      const ehdokkaat = Array.from(document.querySelectorAll('#kartat img, [data-sivu="kartat"] img, img')).filter(im => /kartta/i.test((im.getAttribute('src') || '') + ' ' + (im.alt || '')));
+      const kohdeImg = ehdokkaat.sort((a, b) => (b.naturalWidth || 0) - (a.naturalWidth || 0))[0] || ehdokkaat[0];
+      const lahdeSrc = kohdeImg ? (kohdeImg.currentSrc || kohdeImg.getAttribute('src') || 'kartta.jpg') : 'kartta.jpg';
+      const pdfWin = window.open('', '_blank');
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        const w = img.naturalWidth || 1600;
+        const h = img.naturalHeight || 1130;
         const c = document.createElement('canvas');
         c.width = w;
         c.height = h;
-        c.getContext('2d').drawImage(karttaImg, 0, 0, w, h);
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
         const jpegDataUrl = c.toDataURL('image/jpeg', 0.92);
         const binStr = atob(jpegDataUrl.split(',')[1]);
         const imgBytes = new Uint8Array(binStr.length);
         for (let i = 0; i < binStr.length; i++) imgBytes[i] = binStr.charCodeAt(i);
-        const pdfW = 842, pdfH = 595;
+        const pdfW = 842, pdfH = Math.round(842 * (h / w));
         const enc = new TextEncoder();
         const osat = [];
         let pituus = 0;
@@ -564,10 +583,13 @@ img[loading="lazy"]{aspect-ratio:16/9}
         lisaa(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
         const pdfBlob = new Blob(osat, { type: 'application/pdf' });
         const pdfUrl = URL.createObjectURL(pdfBlob);
-        window.open(pdfUrl, '_blank', 'noopener');
+        if (pdfWin) pdfWin.location.href = pdfUrl;
+        else window.open(pdfUrl, '_blank');
       };
-      if (karttaImg.complete && karttaImg.naturalWidth) lataaJaAvaa();
-      else { karttaImg.onload = lataaJaAvaa; }
+      img.onerror = () => {
+        if (pdfWin) pdfWin.location.href = lahdeSrc;
+      };
+      img.src = lahdeSrc;
     };
     const luoInfoValikko = () => {
       if (document.getElementById('pbInfoValikkoWrap')) return;
