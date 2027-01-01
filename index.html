@@ -598,13 +598,13 @@ img[loading="lazy"]{aspect-ratio:16/9}
       trigger.onclick = ev => { ev.stopPropagation(); wrap.classList.toggle('auki'); };
       const menu = document.createElement('div');
       menu.className = 'pb-info-menu';
-      const linkitBtn = document.createElement('button');
+            const linkitBtn = document.createElement('button');
       linkitBtn.type = 'button';
-      linkitBtn.innerHTML = '<span>LINKIT</span><span>›</span>';
-      linkitBtn.onclick = () => {
-        wrap.classList.remove('auki');
-        if (typeof suljeValikot === 'function') suljeValikot();
-        if (typeof avaaUuttaModal === 'function') avaaUuttaModal('julkinen');
+      linkitBtn.style.opacity = '0.75';
+      linkitBtn.style.cursor = 'default';
+      linkitBtn.innerHTML = '<span>LINKIT</span><span style="font-size:.68rem;opacity:.85">Tulossa pian</span>';
+      linkitBtn.onclick = e => {
+        e.stopPropagation();
       };
       const pdfBtn = document.createElement('button');
       pdfBtn.type = 'button';
