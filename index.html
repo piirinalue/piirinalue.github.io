@@ -4025,11 +4025,17 @@ function avaaNumeroKarttaInfo(nro, idx) {
     ab.onclick = () => soitaAaniOpas(k.nimi, k.audio, ab);
     rivi.appendChild(ab);
   }
-  const lisaaGal = (t, fn) => {
+    const lisaaGal = (t, fn) => {
     if (!fn) return;
+    const nkMaara = (k.gal && Array.isArray(galleriat[k.gal])) ? ' (' + galleriat[k.gal].length + ')' : '';
+    const maara = t === '🍽️ Verstas' && Array.isArray(galleriat.verstas)
+      ? ' (' + galleriat.verstas.length + ')'
+      : (fn === "avaaSivu('seurala')" && Array.isArray(galleriat.seurala)
+          ? ' (' + galleriat.seurala.length + ')'
+          : (t === '🎭 Hysteria' && Array.isArray(galleriat.nukketeatteri) ? ' (' + galleriat.nukketeatteri.length + ')' : nkMaara));
     const gb = document.createElement('button');
     gb.type = 'button';
-    gb.textContent = t || '📷 Galleria';
+    gb.textContent = (t || '📷 Galleria') + maara;
     gb.style.cssText = 'flex:1;padding:5px 4px;background:#334155;color:#f8fafc;border:1px solid #94a3b8;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer';
     gb.onclick = () => { if (!/^avaaLightbox/.test(fn)) suljeNumeroKartta(); new Function(fn)(); };
     rivi.appendChild(gb);
@@ -5822,9 +5828,10 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
     if (e.target && (e.target.muted || (e.target.closest && e.target.closest('#pbPuhekupla')))) return;
     window.hiljennaBottiHeti();
   }, true);
-    function puhuBottina(teksti) {
-    if (window.onkoMuuAaniKaynnissa() || bottiPiilotettu || !puhePaalla || !('speechSynthesis' in window)) return;
+      function puhuBottina(teksti) {
+    if (bottiPiilotettu || !puhePaalla || !('speechSynthesis' in window)) return;
     try {
+      window.speechSynthesis.resume();
       const u = new SpeechSynthesisUtterance(teksti);
       u.lang = 'fi-FI';
       u.pitch = 1.28;
@@ -5834,7 +5841,6 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
       window.speechSynthesis.speak(u);
     } catch (e) {}
   }
-
   let isoKuvaLaskuri = 0;
   let kuvaKommenttiVuoro = 0;
   let viimeLbKuva = '';
