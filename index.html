@@ -4083,35 +4083,40 @@ function avaaNumeroKartta() {
     `</div>` +
     `<div style="flex:1;overflow:auto;display:flex;align-items:${onMobiili ? 'flex-start' : 'center'};justify-content:${onMobiili ? 'flex-start' : 'center'};padding:4px">` +
     `<div id="nkKuvaKangas" style="position:relative;flex-shrink:0;${onMobiili ? 'width:980px;' : 'width:min(98vw,calc(91dvh * 1.414));'}">` +
-    `<img src="piiri_ilmakuvakartta.jpg" alt="Numerokartta 1–17" draggable="false" style="width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y pinch-zoom">` +
-    `<div id="numeroKarttaInfo" style="display:none;position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:2490;width:250px;max-width:92vw;background:#fff;color:#0f172a;border-radius:12px;padding:10px 12px;text-align:left;box-shadow:0 10px 28px rgba(0,0,0,.65)"></div>` +
+    `<img id="nkKuvaImg" src="piiri_ilmakuvakartta.jpg" alt="Numerokartta 1–17" draggable="false" style="width:100%;height:auto;display:block">` +
+    `<div id="numeroKarttaInfo" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2495;width:280px;max-width:92vw;background:#fff;color:#0f172a;border-radius:12px;padding:12px 14px;text-align:left;box-shadow:0 12px 32px rgba(0,0,0,.75)"></div>` +
     `</div></div>`;
   document.body.appendChild(m);
   const kangas = document.getElementById('nkKuvaKangas');
-  const kuvaEl = kangas.querySelector('img');
-  kuvaEl.addEventListener('click', e => {
+  const kuvaEl = document.getElementById('nkKuvaImg');
+  const infoEl = document.getElementById('numeroKarttaInfo');
+  kuvaEl.onclick = e => {
     if (e.shiftKey) { mittaaNumeroKartta(e); return; }
-    const nk = document.getElementById('numeroKarttaInfo');
-    if (nk) nk.style.display = 'none';
-  });
+    infoEl.style.display = 'none';
+  };
   numeroKarttaAlueet.forEach((a, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
+    const b = document.createElement('div');
+    b.setAttribute('role', 'button');
+    b.setAttribute('tabindex', '0');
     b.dataset.nro = String(a.nro);
-    b.setAttribute('aria-label', 'Kohde ' + a.nro);
-    b.style.cssText = `position:absolute;left:${a.x}%;top:${a.y}%;transform:translate(-50%,-50%);width:${Math.max(a.w, 3.2)}%;height:${Math.max(a.h, 4.4)}%;background:transparent;border:none;outline:none;box-sizing:content-box;padding:${onMobiili ? '14px' : '4px'};border-radius:50%;z-index:30;display:block;transition:background .15s ease;touch-action:manipulation;cursor:pointer`;
-    b.addEventListener('mouseenter', () => korostaNumeroKartta(a.nro, true));
-    b.addEventListener('mouseleave', () => korostaNumeroKartta(a.nro, false));
-    b.addEventListener('click', e => {
-      e.preventDefault();
+    b.style.cssText = `position:absolute;left:${a.x}%;top:${a.y}%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:rgba(250,204,21,0.18);border:2px solid rgba(250,204,21,0.75);z-index:50;cursor:pointer;box-sizing:border-box`;
+    b.onmouseenter = () => { b.style.background = 'rgba(250,204,21,0.45)'; };
+    b.onmouseleave = () => { b.style.background = 'rgba(250,204,21,0.18)'; };
+    b.onclick = e => {
       e.stopPropagation();
       if (e.shiftKey) { mittaaNumeroKartta(e); return; }
       avaaNumeroKarttaInfo(a.nro, i);
-    });
+      infoEl.style.position = 'fixed';
+      infoEl.style.left = '50%';
+      infoEl.style.top = '50%';
+      infoEl.style.bottom = 'auto';
+      infoEl.style.transform = 'translate(-50%,-50%)';
+      infoEl.style.zIndex = '2495';
+      infoEl.style.display = 'block';
+    };
     kangas.appendChild(b);
   });
 }
-
 
 function vaihdaKarttaTab(tab) {
   const kSis = document.getElementById('tabSisaltoKohteet');
