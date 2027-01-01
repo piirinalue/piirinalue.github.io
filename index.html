@@ -434,8 +434,10 @@ img[loading="lazy"]{aspect-ratio:16/9}
     svg.appendChild(t2);
         btn.innerHTML = '';
     btn.appendChild(svg);
-                    const tyyli = document.createElement('style');
-    tyyli.textContent = 'footer,.alapalkki{display:none!important}body:not(.etusivu-aktiivinen) .ylapalkki,body:not(.etusivu-aktiivinen) nav,body:not(.etusivu-aktiivinen) header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:none!important;box-shadow:none!important}html.etusivu-lukittu,body.etusivu-aktiivinen{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important}body.etusivu-aktiivinen main{height:100dvh!important;overflow:hidden!important}@media(max-width:900px){.ylapalkki,nav,header{align-items:center!important}main{padding-top:0!important}#etusivu{height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;padding-top:4.15rem!important;padding-bottom:4.4rem!important;align-items:flex-start!important}#etusivu .hero-sisalto,#etusivu>div{padding-top:.85rem!important;padding-bottom:.85rem!important}section:not(#etusivu){padding-top:5.5rem!important}}';
+                        const onUvRaketit = Date.now() < new Date('2027-01-07T00:00:00+02:00').getTime();
+    const etusivuYla = onUvRaketit ? '4.15rem' : '5.85rem';
+    const tyyli = document.createElement('style');
+    tyyli.textContent = `footer,.alapalkki{display:none!important}body:not(.etusivu-aktiivinen) .ylapalkki,body:not(.etusivu-aktiivinen) nav,body:not(.etusivu-aktiivinen) header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:none!important;box-shadow:none!important}html.etusivu-lukittu,body.etusivu-aktiivinen{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important}body.etusivu-aktiivinen main{height:100dvh!important;overflow:hidden!important;touch-action:none!important}@keyframes pbNuoliPomppu{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}@media(max-width:900px){.ylapalkki,nav,header{align-items:center!important}main{padding-top:0!important}#etusivu,#etusivu *{overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important}#etusivu{height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;padding-top:${etusivuYla}!important;padding-bottom:4.4rem!important;align-items:flex-start!important}#etusivu .hero-sisalto,#etusivu>div{padding-top:.85rem!important;padding-bottom:.85rem!important}section:not(#etusivu){padding-top:5.5rem!important}}`;
     document.head.appendChild(tyyli);
         const sekoitaVari = (pohja, paalla) => {
       const m1 = pohja.match(/[\d.]+/g), m2 = paalla.match(/[\d.]+/g);
@@ -479,11 +481,37 @@ img[loading="lazy"]{aspect-ratio:16/9}
         palkit.forEach(p => { p.style.setProperty('background', vari, 'important'); p.style.setProperty('background-color', vari, 'important'); });
       }
     };
+        let viimeMobiiliSivuId = '';
+    const naytaKarttaVieritysVihje = () => {
+      if (window.innerWidth > 900) return;
+      const vanha = document.getElementById('pbKarttaVihjeNuoli');
+      if (vanha) vanha.remove();
+      const nuoli = document.createElement('div');
+      nuoli.id = 'pbKarttaVihjeNuoli';
+      nuoli.innerHTML = '↕';
+      nuoli.style.cssText = 'position:fixed;right:10px;top:56%;z-index:9998;width:34px;height:34px;border-radius:50%;background:rgba(17,22,29,.88);border:1.5px solid #e2c9af;color:#e2c9af;display:flex;align-items:center;justify-content:center;font-size:1.15rem;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.45);pointer-events:none;animation:pbNuoliPomppu .65s ease-in-out infinite;transition:opacity .35s';
+      document.body.appendChild(nuoli);
+      setTimeout(() => { nuoli.style.opacity = '0'; setTimeout(() => nuoli.remove(), 360); }, 1800);
+    };
+    const tarkistaMobiiliSivuToiminnot = () => {
+      const akt = Array.from(document.querySelectorAll('section')).find(s => s.offsetParent !== null && getComputedStyle(s).display !== 'none');
+      const id = akt ? (akt.id || '') : '';
+      if (!id || id === viimeMobiiliSivuId) return;
+      viimeMobiiliSivuId = id;
+      if (window.innerWidth <= 900) {
+        if (/tekoaly/i.test(id)) {
+          setTimeout(() => window.scrollTo({ top: 155, behavior: 'smooth' }), 260);
+        } else if (/kartat/i.test(id)) {
+          setTimeout(naytaKarttaVieritysVihje, 220);
+        }
+      }
+    };
     paivitaPalkkiSavy();
-    setTimeout(paivitaPalkkiSavy, 120);
-    window.addEventListener('hashchange', () => setTimeout(paivitaPalkkiSavy, 20));
-    document.addEventListener('click', () => setTimeout(paivitaPalkkiSavy, 40));
-    const tarkkailija = new MutationObserver(() => paivitaPalkkiSavy());
+    tarkistaMobiiliSivuToiminnot();
+    setTimeout(() => { paivitaPalkkiSavy(); tarkistaMobiiliSivuToiminnot(); }, 120);
+    window.addEventListener('hashchange', () => setTimeout(() => { paivitaPalkkiSavy(); tarkistaMobiiliSivuToiminnot(); }, 20));
+    document.addEventListener('click', () => setTimeout(() => { paivitaPalkkiSavy(); tarkistaMobiiliSivuToiminnot(); }, 40));
+    const tarkkailija = new MutationObserver(() => { paivitaPalkkiSavy(); tarkistaMobiiliSivuToiminnot(); });
     tarkkailija.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
   })();
   </script>
