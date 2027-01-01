@@ -3981,7 +3981,8 @@ function korostaNumeroKartta(nro, paalla) {
 function avaaNumeroKarttaInfo(nro, idx) {
   const k = numeroKarttaKohteet[nro];
   const a = numeroKarttaAlueet[idx];
-  const laatikko = document.getElementById('numeroKarttaInfo');
+  const modaali = document.getElementById('numeroKarttaModal');
+  const laatikko = modaali ? modaali.querySelector('#numeroKarttaInfo') : document.getElementById('numeroKarttaInfo');
   if (!k || !laatikko) return;
   if (window.innerWidth <= 900) {
     laatikko.style.cssText = 'display:block;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:280px;max-width:92vw;z-index:200;background:#fff;color:#0f172a;border-radius:12px;padding:12px;text-align:left;box-shadow:0 14px 36px rgba(0,0,0,.85)';
@@ -4105,11 +4106,12 @@ function avaaNumeroKartta() {
     '<img id="nkKuvaImg" src="piiri_ilmakuvakartta.jpg" alt="Numerokartta 1–17" draggable="false" style="width:100%;height:auto;display:block">' +
     '<div id="numeroKarttaInfo" style="display:none;z-index:200;background:#fff;color:#0f172a;border-radius:12px;padding:12px;text-align:left;box-shadow:0 14px 36px rgba(0,0,0,.85)"></div>' +
     '</div></div>';
-  document.body.appendChild(m);
-  const kangas = document.getElementById('nkKuvaKangas');
-  document.getElementById('nkKuvaImg').onclick = e => {
+    document.body.appendChild(m);
+  const kangas = m.querySelector('#nkKuvaKangas');
+  const infoLaatikko = m.querySelector('#numeroKarttaInfo');
+  m.querySelector('#nkKuvaImg').onclick = e => {
     if (e.shiftKey) { mittaaNumeroKartta(e); return; }
-    document.getElementById('numeroKarttaInfo').style.display = 'none';
+    if (infoLaatikko) infoLaatikko.style.display = 'none';
   };
     const sijainnit = [
     [1, 16.2, 51.8], [2, 27.2, 27.5], [3, 11.4, 26.0], [5, 94.3, 20.6],
