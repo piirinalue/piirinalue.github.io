@@ -4035,12 +4035,13 @@ function avaaNumeroKarttaInfo(nro, idx) {
   };
   lisaaGal(k.galleriaTeksti, k.galleriaToiminto);
   lisaaGal(k.galleriaTeksti2, k.galleriaToiminto2);
-  const rb = document.createElement('button');
+   const rb = document.createElement('button');
   rb.type = 'button';
   rb.textContent = '🚶 Kävelyreitti kohteeseen';
   rb.style.cssText = 'margin-top:5px;width:100%;padding:6px 8px;background:#b49b82;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer';
   rb.onclick = () => avaaKavelyreitti(k.nimi, k.lat + ',' + k.lon);
   laatikko.append(sulje, ots, txt, img, rivi, rb);
+  laatikko.style.display = 'block';
 }
 function mittaaNumeroKartta(e) {
   const img = document.querySelector('#numeroKarttaModal img');
