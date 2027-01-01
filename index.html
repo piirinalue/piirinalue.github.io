@@ -546,7 +546,7 @@ img[loading="lazy"]{aspect-ratio:16/9}
         const enc = new TextEncoder();
         const osat = [];
         let pituus = 0;
-        const offsets =;
+        const offsets = new Array(6).fill(0);
         const lisaa = str => { const b = enc.encode(str); osat.push(b); pituus += b.length; };
         const aloitaObj = nr => { offsets[nr] = pituus; lisaa(`${nr} 0 obj\n`); };
         lisaa('%PDF-1.4\n');
