@@ -434,11 +434,16 @@ img[loading="lazy"]{aspect-ratio:16/9}
     svg.appendChild(t2);
         btn.innerHTML = '';
     btn.appendChild(svg);
-                        const onUvRaketit = Date.now() < new Date('2027-01-07T00:00:00+02:00').getTime();
+                            const onUvRaketit = Date.now() < new Date('2027-01-07T00:00:00+02:00').getTime();
     const etusivuYla = onUvRaketit ? '4.15rem' : '5.85rem';
-        const tyyli = document.createElement('style');
-    tyyli.textContent = `footer,.alapalkki{display:none!important}body:not(.etusivu-aktiivinen) .ylapalkki,body:not(.etusivu-aktiivinen) nav,body:not(.etusivu-aktiivinen) header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:none!important;box-shadow:none!important}html.etusivu-lukittu,body.etusivu-aktiivinen{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important}body.etusivu-aktiivinen main{height:100dvh!important;overflow:hidden!important;touch-action:none!important}@keyframes pbNuoliPomppu{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}.pb-info-wrap{position:relative;display:inline-flex;align-items:center}.pb-info-menu{display:none;position:absolute;top:calc(100% + 8px);right:0;min-width:230px;background:#181d25;border:1px solid rgba(180,155,130,.45);border-radius:10px;padding:6px;box-shadow:0 12px 28px rgba(0,0,0,.55);z-index:10060;flex-direction:column;gap:2px}.pb-info-wrap.auki .pb-info-menu{display:flex}.pb-info-menu a{display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-radius:7px;color:#e2e8f0;text-decoration:none;font-size:.82rem;font-weight:600;transition:background .15s}.pb-info-menu a:hover{background:rgba(180,155,130,.22);color:#fff}@media(max-width:900px){.ylapalkki,nav,header{align-items:center!important;transition:transform .26s ease!important}.ylapalkki.palkki-piilossa,nav.palkki-piilossa,header.palkki-piilossa{transform:translateY(-105%)!important}main{padding-top:0!important}#etusivu,#etusivu *{overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important}#etusivu{height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;padding-top:${etusivuYla}!important;padding-bottom:4.4rem!important;align-items:flex-start!important}#etusivu .hero-sisalto,#etusivu>div{padding-top:.85rem!important;padding-bottom:.85rem!important}.sivu:not(#etusivu),section:not(#etusivu){padding-top:5.5rem!important}.pb-info-wrap{width:100%;flex-direction:column;align-items:stretch}.pb-info-menu{position:static;box-shadow:none;margin-top:4px;background:rgba(255,255,255,.04);min-width:0}}`;
+    const tyyli = document.createElement('style');
+    tyyli.textContent = `footer,.alapalkki{display:none!important}body:not(.etusivu-aktiivinen) .ylapalkki,body:not(.etusivu-aktiivinen) nav,body:not(.etusivu-aktiivinen) header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:none!important;box-shadow:none!important}html.etusivu-lukittu,body.etusivu-aktiivinen{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important}body.etusivu-aktiivinen main{height:100dvh!important;overflow:hidden!important;touch-action:none!important}.uusi-merkki,.new-badge,[class*="uusi"],[class*="new"]{background:linear-gradient(135deg,#f59e0b,#ea580c)!important;color:#ffffff!important;border-color:#fbbf24!important}@keyframes pbNuoliPomppu{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}.pb-info-wrap{position:relative;display:inline-flex;align-items:center}.pb-info-menu{display:none;position:absolute;top:calc(100% + 8px);right:0;min-width:210px;background:#181d25;border:1px solid rgba(180,155,130,.45);border-radius:10px;padding:6px;box-shadow:0 12px 28px rgba(0,0,0,.55);z-index:10060;flex-direction:column;gap:3px}.pb-info-wrap.auki .pb-info-menu{display:flex}.pb-info-menu button{display:flex;align-items:center;justify-content:space-between;width:100%;background:transparent;border:none;padding:9px 11px;border-radius:7px;color:#e2e8f0;text-align:left;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;transition:background .15s}.pb-info-menu button:hover{background:rgba(180,155,130,.22);color:#fff}@media(max-width:900px){.ylapalkki,nav,header{align-items:center!important;transition:transform .26s ease!important}.ylapalkki.palkki-piilossa,nav.palkki-piilossa,header.palkki-piilossa{transform:translateY(-105%)!important}main{padding-top:0!important}#etusivu,#etusivu *{overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important}#etusivu{height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;padding-top:${etusivuYla}!important;padding-bottom:4.4rem!important;align-items:flex-start!important}#etusivu .hero-sisalto,#etusivu>div{padding-top:.85rem!important;padding-bottom:.85rem!important}.sivu:not(#etusivu),section:not(#etusivu){padding-top:5.5rem!important}.pb-info-wrap{width:100%;flex-direction:column;align-items:stretch}.pb-info-menu{position:static;box-shadow:none;margin-top:4px;background:rgba(255,255,255,.04);min-width:0}}`;
     document.head.appendChild(tyyli);
+    document.addEventListener('touchmove', e => {
+      if (window.innerWidth <= 900 && document.body.classList.contains('etusivu-aktiivinen') && !e.target.closest('#pbChatIkkuna')) {
+        e.preventDefault();
+      }
+    }, { passive: false });
         const sekoitaVari = (pohja, paalla) => {
       const m1 = pohja.match(/[\d.]+/g), m2 = paalla.match(/[\d.]+/g);
       if (!m1 || !m2) return pohja;
@@ -511,25 +516,61 @@ img[loading="lazy"]{aspect-ratio:16/9}
         }
       }
     };
-    let viimeScrollY = window.scrollY || 0;
-    window.addEventListener('scroll', () => {
+        let viimeScrollY = 0;
+    const kasitteleScroll = e => {
       if (window.innerWidth > 900 || document.body.classList.contains('etusivu-aktiivinen')) return;
-      const y = window.scrollY || 0;
+      const kohde = e && e.target && e.target !== document && typeof e.target.scrollTop === 'number' ? e.target : null;
+      const y = kohde ? kohde.scrollTop : (window.scrollY || document.documentElement.scrollTop || 0);
       const palkit = document.querySelectorAll('.ylapalkki, nav, header');
-      if (y > 65 && y > viimeScrollY + 6) palkit.forEach(p => p.classList.add('palkki-piilossa'));
-      else if (y < viimeScrollY - 4 || y <= 30) palkit.forEach(p => p.classList.remove('palkki-piilossa'));
+      if (y > 55 && y > viimeScrollY + 5) palkit.forEach(p => p.classList.add('palkki-piilossa'));
+      else if (y < viimeScrollY - 4 || y <= 25) palkit.forEach(p => p.classList.remove('palkki-piilossa'));
       viimeScrollY = y;
-    }, { passive: true });
+    };
+    document.addEventListener('scroll', kasitteleScroll, { capture: true, passive: true });
+    window.addEventListener('scroll', kasitteleScroll, { passive: true });
+    const avaaAluekarttaPdf = () => {
+      const karttaImg = Array.from(document.querySelectorAll('#kartat img, img')).find(im => /kartta/i.test((im.src || '') + ' ' + (im.alt || '')));
+      if (!karttaImg) return alert('Aluekarttaa ei löytynyt.');
+      const lataaJaAvaa = () => {
+        const w = karttaImg.naturalWidth || 1600;
+        const h = karttaImg.naturalHeight || 1130;
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        c.getContext('2d').drawImage(karttaImg, 0, 0, w, h);
+        const jpegDataUrl = c.toDataURL('image/jpeg', 0.92);
+        const binStr = atob(jpegDataUrl.split(',')[1]);
+        const imgBytes = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i++) imgBytes[i] = binStr.charCodeAt(i);
+        const pdfW = 842, pdfH = 595;
+        const enc = new TextEncoder();
+        const osat = [];
+        let pituus = 0;
+        const offsets =;
+        const lisaa = str => { const b = enc.encode(str); osat.push(b); pituus += b.length; };
+        const aloitaObj = nr => { offsets[nr] = pituus; lisaa(`${nr} 0 obj\n`); };
+        lisaa('%PDF-1.4\n');
+        aloitaObj(1); lisaa('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+        aloitaObj(2); lisaa('<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+        aloitaObj(3); lisaa(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pdfW} ${pdfH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+        aloitaObj(4); lisaa(`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
+        osat.push(imgBytes); pituus += imgBytes.length;
+        lisaa('\nendstream\nendobj\n');
+        const virta = `q\n${pdfW} 0 0 ${pdfH} 0 0 cm\n/Im0 Do\nQ\n`;
+        aloitaObj(5); lisaa(`<< /Length ${virta.length} >>\nstream\n${virta}endstream\nendobj\n`);
+        const xrefPos = pituus;
+        lisaa('xref\n0 6\n0000000000 65535 f \n');
+        for (let i = 1; i <= 5; i++) lisaa(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+        lisaa(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+        const pdfBlob = new Blob(osat, { type: 'application/pdf' });
+        const pdfUrl = URL.createObjectURL(pdfBlob);
+        window.open(pdfUrl, '_blank', 'noopener');
+      };
+      if (karttaImg.complete && karttaImg.naturalWidth) lataaJaAvaa();
+      else { karttaImg.onload = lataaJaAvaa; }
+    };
     const luoInfoValikko = () => {
       if (document.getElementById('pbInfoValikkoWrap')) return;
-      const linkit = Array.of(
-        { nimi: '🏛️ Virallinen Piiri-sivusto (piirille.fi)', url: 'https://piirille.' + 'fi/' },
-        { nimi: '📅 Tapahtumat & palvelut', url: 'https://piirille.' + 'fi/tapahtumat/' },
-        { nimi: '🗺️ Lataa aluekartta (PDF)', url: 'https://piirille.' + 'fi/info/#lataa-kartta' },
-        { nimi: '🚌 Liikenneyhteydet & pysäköinti', url: 'https://piirille.' + 'fi/info/#liikenneyhteydet' },
-        { nimi: '🏢 Sevas Kodit (Piirintie 11)', url: 'https://sevas.' + 'fi/' },
-        { nimi: '📜 Piirin Perinneyhdistys', url: 'https://piirille.' + 'fi/info/#piirin-perinneyhdistys' }
-      );
       const kohdeBtn = Array.from(document.querySelectorAll('button, a')).find(el => /henkilökohtaiset|henk\.?\s*koht/i.test(el.textContent || ''));
       if (!kohdeBtn || !kohdeBtn.parentElement) return;
       const wrap = document.createElement('div');
@@ -542,14 +583,24 @@ img[loading="lazy"]{aspect-ratio:16/9}
       trigger.onclick = ev => { ev.stopPropagation(); wrap.classList.toggle('auki'); };
       const menu = document.createElement('div');
       menu.className = 'pb-info-menu';
-      linkit.forEach(l => {
-        const a = document.createElement('a');
-        a.href = l.url;
-        a.target = '_blank';
-        a.rel = 'noopener';
-        a.innerHTML = `<span>${l.nimi}</span><span style="opacity:.7">↗</span>`;
-        menu.appendChild(a);
-      });
+      const linkitBtn = document.createElement('button');
+      linkitBtn.type = 'button';
+      linkitBtn.innerHTML = '<span>🔗 Linkit</span><span>›</span>';
+      linkitBtn.onclick = () => {
+        wrap.classList.remove('auki');
+        const linkitKohde = Array.from(document.querySelectorAll('button, a')).find(el => el !== linkitBtn && /\blinkit\b/i.test(el.textContent || ''));
+        if (linkitKohde) linkitKohde.click();
+        else if (typeof window.naytaSivu === 'function') window.naytaSivu('linkit');
+      };
+      const pdfBtn = document.createElement('button');
+      pdfBtn.type = 'button';
+      pdfBtn.innerHTML = '<span>🗺️ Lataa kartta (PDF)</span><span>⤓</span>';
+      pdfBtn.onclick = () => {
+        wrap.classList.remove('auki');
+        avaaAluekarttaPdf();
+      };
+      menu.appendChild(linkitBtn);
+      menu.appendChild(pdfBtn);
       wrap.appendChild(trigger);
       wrap.appendChild(menu);
       kohdeBtn.insertAdjacentElement('afterend', wrap);
