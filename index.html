@@ -4111,15 +4111,20 @@ function avaaNumeroKartta() {
     if (e.shiftKey) { mittaaNumeroKartta(e); return; }
     document.getElementById('numeroKarttaInfo').style.display = 'none';
   };
-  numeroKarttaAlueet.forEach((a, idx) => {
-    if (!numeroKarttaKohteet[a.nro]) return;
+    const sijainnit = [
+    [1, 16.2, 51.8], [2, 27.2, 27.5], [3, 11.4, 26.0], [5, 94.3, 20.6],
+    [6, 78.8, 19.4], [7, 57.0, 19.0], [9, 16.1, 17.2], [11, 67.5, 11.8],
+    [12, 55.9, 11.6], [13, 37.2, 10.6], [14, 55.3, 5.0], [15, 30.3, 3.4],
+    [16, 73.1, 40.3], [17, 86.8, 3.4]
+  ];
+  sijainnit.forEach(([nro, x, y], idx) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.dataset.nro = String(a.nro);
-    b.style.cssText = 'position:absolute;left:' + a.x + '%;top:' + a.y + '%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:transparent;border:none;outline:none;z-index:120;cursor:pointer;padding:0';
-    b.onmouseenter = () => korostaNumeroKartta(a.nro, true);
-    b.onmouseleave = () => korostaNumeroKartta(a.nro, false);
-    b.onclick = e => { e.preventDefault(); e.stopPropagation(); avaaNumeroKarttaInfo(a.nro, idx); };
+    b.dataset.nro = String(nro);
+    b.style.cssText = 'position:absolute;left:' + x + '%;top:' + y + '%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:transparent;border:none;outline:none;z-index:120;cursor:pointer;padding:0';
+    b.onmouseenter = () => korostaNumeroKartta(nro, true);
+    b.onmouseleave = () => korostaNumeroKartta(nro, false);
+    b.onclick = e => { e.preventDefault(); e.stopPropagation(); avaaNumeroKarttaInfo(nro, idx); };
     kangas.appendChild(b);
   });
 }
