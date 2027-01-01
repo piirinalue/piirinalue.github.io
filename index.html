@@ -5820,10 +5820,9 @@ document.querySelectorAll('header nav > a, header nav > button, header nav > div
     if (e.target && (e.target.muted || (e.target.closest && e.target.closest('#pbPuhekupla')))) return;
     window.hiljennaBottiHeti();
   }, true);
-  function puhuBottina(teksti) {
+    function puhuBottina(teksti) {
     if (window.onkoMuuAaniKaynnissa() || bottiPiilotettu || !puhePaalla || !('speechSynthesis' in window)) return;
     try {
-      window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(teksti);
       u.lang = 'fi-FI';
       u.pitch = 1.28;
