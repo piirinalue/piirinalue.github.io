@@ -434,58 +434,32 @@ img[loading="lazy"]{aspect-ratio:16/9}
     svg.appendChild(t2);
         btn.innerHTML = '';
     btn.appendChild(svg);
-                            const onUvRaketit = Date.now() < new Date('2027-01-07T00:00:00+02:00').getTime();
-    const etusivuYla = onUvRaketit ? '4.15rem' : '5.85rem';
+                                    const onUvRaketit = Date.now() < new Date('2027-01-07T00:00:00+02:00').getTime();
+    const etusivuTop = onUvRaketit ? '72px' : '96px';
     const tyyli = document.createElement('style');
-    tyyli.textContent = `footer,.alapalkki{display:none!important}body:not(.etusivu-aktiivinen) .ylapalkki,body:not(.etusivu-aktiivinen) nav,body:not(.etusivu-aktiivinen) header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:none!important;box-shadow:none!important}html.etusivu-lukittu,body.etusivu-aktiivinen{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important}body.etusivu-aktiivinen main{height:100dvh!important;overflow:hidden!important;touch-action:none!important}.uusi-merkki,.new-badge,[class*="uusi"],[class*="new"]{background:linear-gradient(135deg,#f59e0b,#ea580c)!important;color:#ffffff!important;border-color:#fbbf24!important}@keyframes pbNuoliPomppu{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}.pb-info-wrap{position:relative;display:inline-flex;align-items:center}.pb-info-menu{display:none;position:absolute;top:calc(100% + 8px);right:0;min-width:210px;background:#181d25;border:1px solid rgba(180,155,130,.45);border-radius:10px;padding:6px;box-shadow:0 12px 28px rgba(0,0,0,.55);z-index:10060;flex-direction:column;gap:3px}.pb-info-wrap.auki .pb-info-menu{display:flex}.pb-info-menu button{display:flex;align-items:center;justify-content:space-between;width:100%;background:transparent;border:none;padding:9px 11px;border-radius:7px;color:#e2e8f0;text-align:left;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;transition:background .15s}.pb-info-menu button:hover{background:rgba(180,155,130,.22);color:#fff}@media(max-width:900px){.ylapalkki,nav,header{align-items:center!important;transition:transform .26s ease!important}.ylapalkki.palkki-piilossa,nav.palkki-piilossa,header.palkki-piilossa{transform:translateY(-105%)!important}main{padding-top:0!important}#etusivu,#etusivu *{overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important}#etusivu{height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;padding-top:${etusivuYla}!important;padding-bottom:4.4rem!important;align-items:flex-start!important}#etusivu .hero-sisalto,#etusivu>div{padding-top:.85rem!important;padding-bottom:.85rem!important}.sivu:not(#etusivu),section:not(#etusivu){padding-top:5.5rem!important}.pb-info-wrap{width:100%;flex-direction:column;align-items:stretch}.pb-info-menu{position:static;box-shadow:none;margin-top:4px;background:rgba(255,255,255,.04);min-width:0}}`;
+    tyyli.textContent = `.alatunniste{display:none!important}html.etusivu-lukittu,body.etusivu-aktiivinen{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important}body.etusivu-aktiivinen main.sisalto{position:fixed!important;top:${etusivuTop}!important;left:0!important;right:0!important;padding-top:0!important;padding-bottom:0!important;overflow:hidden!important;touch-action:none!important}body.etusivu-aktiivinen #etusivuNakyma{touch-action:none!important;overflow:hidden!important}.pb-uusi-pilleri{display:inline-block!important;margin-left:5px!important;padding:1px 6px!important;border-radius:5px!important;background:linear-gradient(135deg,#f59e0b,#ea580c)!important;color:#fff!important;font-size:.66rem!important;font-weight:800!important;vertical-align:middle!important;line-height:1.35!important}@keyframes pbNuoliPomppu{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}.pb-info-wrap{position:relative;display:inline-flex;align-items:center}.pb-info-menu{display:none;position:absolute;top:100%;left:0;min-width:210px;background:#b49b82!important;box-shadow:0 10px 25px rgba(0,0,0,.6);border-radius:6px;overflow:hidden;z-index:60;flex-direction:column}.pb-info-wrap.auki .pb-info-menu{display:flex}@media(hover:hover){.pb-info-wrap:hover .pb-info-menu{display:flex}}.pb-info-menu button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:13px 18px;color:#fff!important;background:none!important;border:none!important;border-bottom:1px solid rgba(255,255,255,.18)!important;font-family:inherit;font-size:.88rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;text-align:left;cursor:pointer}.pb-info-menu button:last-child{border-bottom:none!important}@media(min-width:901px){.pb-info-menu button:hover{background:#4a3b2c!important}}@media(max-width:900px){.ylapalkki{align-items:center!important}.nav-lista.mobiili-auki{background:#b49b82!important;border-bottom:none!important}.nav-lista.mobiili-auki .nav-nappi{color:#fff!important;border-bottom:1px solid rgba(255,255,255,.18)!important}.nav-lista.mobiili-auki .alavalikko{background:rgba(74,59,44,.45)!important}.alasivu{padding-top:86px!important}.pb-info-wrap{width:100%;flex-direction:column;align-items:stretch}.pb-info-menu{position:static;box-shadow:none;background:rgba(74,59,44,.45)!important;margin-top:4px;min-width:0}}`;
     document.head.appendChild(tyyli);
-    document.addEventListener('touchmove', e => {
-      if (window.innerWidth <= 900 && document.body.classList.contains('etusivu-aktiivinen') && !e.target.closest('#pbChatIkkuna')) {
-        e.preventDefault();
-      }
-    }, { passive: false });
-        const sekoitaVari = (pohja, paalla) => {
-      const m1 = pohja.match(/[\d.]+/g), m2 = paalla.match(/[\d.]+/g);
-      if (!m1 || !m2) return pohja;
-      const r1 = +m1[0], g1 = +m1[1], b1 = +m1[2];
-      const r2 = +m2[0], g2 = +m2[1], b2 = +m2[2], a2 = m2.length > 3 ? +m2[3] : 1;
-      if (a2 <= 0) return pohja;
-      const r = Math.round(r2 * a2 + r1 * (1 - a2));
-      const g = Math.round(g2 * a2 + g1 * (1 - a2));
-      const b = Math.round(b2 * a2 + b1 * (1 - a2));
-      return `rgb(${r}, ${g}, ${b})`;
-    };
-    const haeTodellinenTausta = el => {
-      const ketju = [];
-      let cur = el;
-      while (cur) { ketju.unshift(cur); cur = cur.parentElement; }
-      let tulos = 'rgb(24, 29, 37)';
-      ketju.forEach(node => {
-        const st = getComputedStyle(node);
-        if (st.backgroundColor && st.backgroundColor !== 'rgba(0, 0, 0, 0)' && st.backgroundColor !== 'transparent') {
-          tulos = sekoitaVari(tulos, st.backgroundColor);
-        }
-        if (st.backgroundImage && st.backgroundImage.includes('gradient')) {
-          const osumat = st.backgroundImage.match(/rgba?\([^)]+\)/g);
-          if (osumat && osumat.length) tulos = sekoitaVari(tulos, osumat[0]);
-        }
+    const siistiNewEmojit = () => {
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const osumat = new Array(); let n;
+      while ((n = w.nextNode())) if (n.nodeValue && n.nodeValue.includes('🆕')) osumat.push(n);
+      osumat.forEach(tn => {
+        const sp = document.createElement('span');
+        sp.innerHTML = tn.nodeValue.replace(/🆕/g, '<span class="pb-uusi-pilleri">UUSI</span>');
+        tn.parentNode.replaceChild(sp, tn);
       });
-      return tulos;
     };
-    const paivitaPalkkiSavy = () => {
-      const etu = document.getElementById('etusivu');
-      const onEtu = etu && etu.offsetParent !== null && getComputedStyle(etu).display !== 'none';
-      document.body.classList.toggle('etusivu-aktiivinen', !!onEtu);
-      document.documentElement.classList.toggle('etusivu-lukittu', !!onEtu);
-      const palkit = document.querySelectorAll('.ylapalkki, nav, header');
-      if (onEtu) {
-        palkit.forEach(p => { p.style.removeProperty('background'); p.style.removeProperty('background-color'); });
-      } else {
-        const akt = Array.from(document.querySelectorAll('section:not(#etusivu)')).find(s => s.offsetParent !== null && getComputedStyle(s).display !== 'none');
-        const vari = haeTodellinenTausta(akt || document.querySelector('main') || document.body);
-        palkit.forEach(p => { p.style.setProperty('background', vari, 'important'); p.style.setProperty('background-color', vari, 'important'); });
-      }
+    siistiNewEmojit();
+    window.addEventListener('touchmove', e => {
+      if (window.innerWidth <= 900 && document.body.classList.contains('etusivu-aktiivinen') && !e.target.closest('#piiriBottiIkkuna') && !e.target.closest('#navLista')) e.preventDefault();
+    }, { passive: false });
+    const paivitaSivuLukitus = () => {
+      const onEtu = !document.querySelector('.alasivu.aktiivinen');
+      document.body.classList.toggle('etusivu-aktiivinen', onEtu);
+      document.documentElement.classList.toggle('etusivu-lukittu', onEtu);
+      if (onEtu && window.scrollY !== 0) window.scrollTo(0, 0);
     };
+
             let viimeMobiiliSivuId = '';
     const naytaKarttaVieritysVihje = () => {
       if (window.innerWidth > 900) return;
@@ -498,58 +472,43 @@ img[loading="lazy"]{aspect-ratio:16/9}
       document.body.appendChild(nuoli);
       setTimeout(() => { nuoli.style.opacity = '0'; setTimeout(() => nuoli.remove(), 360); }, 1800);
     };
-    const haeAktiivinenSivu = () => {
-      return document.querySelector('.sivu.aktiivinen, section.aktiivinen, [data-sivu].aktiivinen')
-        || Array.from(document.querySelectorAll('.sivu, section')).find(s => s.offsetParent !== null && getComputedStyle(s).display !== 'none');
-    };
-    const tarkistaMobiiliSivuToiminnot = () => {
-      const akt = haeAktiivinenSivu();
-      const id = akt ? (akt.id || akt.dataset.sivu || akt.className || '') : '';
-      if (!id || id === viimeMobiiliSivuId) return;
+        const tarkistaMobiiliSivuToiminnot = () => {
+      paivitaSivuLukitus();
+      const akt = document.querySelector('.alasivu.aktiivinen');
+      const id = akt ? akt.id : 'etusivu';
+      if (id === viimeMobiiliSivuId) return;
       viimeMobiiliSivuId = id;
-      document.querySelectorAll('.ylapalkki, nav, header').forEach(p => p.classList.remove('palkki-piilossa'));
-        if (window.innerWidth <= 900) {
-        if (/tekoaly/i.test(id)) {
-          setTimeout(() => {
-            try { window.scrollTo({ top: 165, behavior: 'smooth' }); } catch (e) {}
-            [document.documentElement, document.body, document.querySelector('main'), akt].forEach(el => {
-              if (el && typeof el.scrollTo === 'function') try { el.scrollTo({ top: 165, behavior: 'smooth' }); } catch (e) {}
-            });
-          }, 300);
-        } else if (/kartat/i.test(id)) {
+      const palkki = document.getElementById('ylaPalkki');
+      if (palkki) palkki.classList.remove('piilossa');
+      if (window.innerWidth <= 900 && akt) {
+        if (id === 'sivu-tekoaly') {
+          setTimeout(() => akt.scrollTo({ top: 190, behavior: 'smooth' }), 320);
+        } else if (id === 'sivu-kartat') {
           setTimeout(naytaKarttaVieritysVihje, 220);
         }
       }
     };
-        let viimeScrollY = 0;
-    const kasitteleScroll = e => {
-      if (window.innerWidth > 900 || document.body.classList.contains('etusivu-aktiivinen')) return;
-      const kohde = e && e.target && e.target !== document && typeof e.target.scrollTop === 'number' ? e.target : null;
-      const y = kohde ? kohde.scrollTop : (window.scrollY || document.documentElement.scrollTop || 0);
-      const palkit = document.querySelectorAll('.ylapalkki, nav, header');
-      if (y > 55 && y > viimeScrollY + 5) palkit.forEach(p => p.classList.add('palkki-piilossa'));
-      else if (y < viimeScrollY - 4 || y <= 25) palkit.forEach(p => p.classList.remove('palkki-piilossa'));
-      viimeScrollY = y;
-    };
-    document.addEventListener('scroll', kasitteleScroll, { capture: true, passive: true });
-    window.addEventListener('scroll', kasitteleScroll, { passive: true });
-        const varjaaNewMerkki = () => {
-      document.querySelectorAll('span, small, em, b, strong, div').forEach(el => {
-        if (el.children.length === 0 && /^(new|uusi)$/i.test((el.textContent || '').trim())) {
-          el.style.setProperty('background', 'linear-gradient(135deg,#f59e0b,#ea580c)', 'important');
-          el.style.setProperty('color', '#ffffff', 'important');
-          el.style.setProperty('border', '1px solid #fbbf24', 'important');
-        }
-      });
-    };
-    varjaaNewMerkki();
-    const avaaAluekarttaPdf = () => {
-      const ehdokkaat = Array.from(document.querySelectorAll('#kartat img, [data-sivu="kartat"] img, img')).filter(im => /kartta/i.test((im.getAttribute('src') || '') + ' ' + (im.alt || '')));
-      const kohdeImg = ehdokkaat.sort((a, b) => (b.naturalWidth || 0) - (a.naturalWidth || 0))[0] || ehdokkaat[0];
-      const lahdeSrc = kohdeImg ? (kohdeImg.currentSrc || kohdeImg.getAttribute('src') || 'kartta.jpg') : 'kartta.jpg';
+    let viimeAlasivuScroll = 0;
+    document.addEventListener('scroll', e => {
+      if (window.innerWidth > 900) return;
+      const sivu = e.target && e.target.classList && e.target.classList.contains('alasivu') ? e.target : null;
+      if (!sivu) return;
+      const y = sivu.scrollTop;
+      const palkki = document.getElementById('ylaPalkki');
+      if (!palkki) return;
+      if (y > 60 && y > viimeAlasivuScroll + 5) {
+        palkki.classList.add('piilossa');
+        const nl = document.getElementById('navLista');
+        if (nl) nl.classList.remove('mobiili-auki');
+      } else if (y < viimeAlasivuScroll - 4 || y <= 25) {
+        palkki.classList.remove('piilossa');
+      }
+      viimeAlasivuScroll = y;
+    }, { capture: true, passive: true });
+
+        const avaaAluekarttaPdf = () => {
       const pdfWin = window.open('', '_blank');
       const img = new Image();
-      img.crossOrigin = 'anonymous';
       img.onload = () => {
         const w = img.naturalWidth || 1600;
         const h = img.naturalHeight || 1130;
@@ -586,39 +545,37 @@ img[loading="lazy"]{aspect-ratio:16/9}
         if (pdfWin) pdfWin.location.href = pdfUrl;
         else window.open(pdfUrl, '_blank');
       };
-      img.onerror = () => {
-        if (pdfWin) pdfWin.location.href = lahdeSrc;
-      };
-      img.src = lahdeSrc;
+            img.onerror = () => { if (pdfWin) pdfWin.location.href = 'piirin alue kartta.jpg'; };
+      img.src = 'piirin alue kartta.jpg';
     };
     const luoInfoValikko = () => {
       if (document.getElementById('pbInfoValikkoWrap')) return;
-      const kohdeBtn = Array.from(document.querySelectorAll('button, a')).find(el => /henkilökohtaiset|henk\.?\s*koht/i.test(el.textContent || ''));
+      const kohdeBtn = document.getElementById('henkValikko');
       if (!kohdeBtn || !kohdeBtn.parentElement) return;
       const wrap = document.createElement('div');
       wrap.id = 'pbInfoValikkoWrap';
-      wrap.className = 'pb-info-wrap';
+      wrap.className = 'pudotus pb-info-wrap';
       const trigger = document.createElement('button');
       trigger.type = 'button';
-      trigger.className = kohdeBtn.className;
-      trigger.innerHTML = 'ℹ️ INFO ▾';
+      trigger.className = 'nav-nappi';
+      trigger.innerHTML = '<span class="viiva-teksti">INFO</span> ▾';
       trigger.onclick = ev => { ev.stopPropagation(); wrap.classList.toggle('auki'); };
       const menu = document.createElement('div');
       menu.className = 'pb-info-menu';
       const linkitBtn = document.createElement('button');
       linkitBtn.type = 'button';
-      linkitBtn.innerHTML = '<span>🔗 Linkit</span><span>›</span>';
+      linkitBtn.innerHTML = '<span>LINKIT</span><span>›</span>';
       linkitBtn.onclick = () => {
         wrap.classList.remove('auki');
-        const linkitKohde = Array.from(document.querySelectorAll('button, a')).find(el => el !== linkitBtn && /\blinkit\b/i.test(el.textContent || ''));
-        if (linkitKohde) linkitKohde.click();
-        else if (typeof window.naytaSivu === 'function') window.naytaSivu('linkit');
+        if (typeof suljeValikot === 'function') suljeValikot();
+        if (typeof avaaUuttaModal === 'function') avaaUuttaModal('julkinen');
       };
       const pdfBtn = document.createElement('button');
       pdfBtn.type = 'button';
-      pdfBtn.innerHTML = '<span>🗺️ Lataa kartta (PDF)</span><span>⤓</span>';
+      pdfBtn.innerHTML = '<span>LATAA KARTTA (PDF)</span><span>⤓</span>';
       pdfBtn.onclick = () => {
         wrap.classList.remove('auki');
+        if (typeof suljeValikot === 'function') suljeValikot();
         avaaAluekarttaPdf();
       };
       menu.appendChild(linkitBtn);
@@ -629,13 +586,11 @@ img[loading="lazy"]{aspect-ratio:16/9}
       document.addEventListener('click', e => { if (!wrap.contains(e.target)) wrap.classList.remove('auki'); });
     };
     luoInfoValikko();
-    paivitaPalkkiSavy();
     tarkistaMobiiliSivuToiminnot();
-    setTimeout(() => { luoInfoValikko(); paivitaPalkkiSavy(); tarkistaMobiiliSivuToiminnot(); }, 120);
-    window.addEventListener('hashchange', () => setTimeout(() => { paivitaPalkkiSavy(); tarkistaMobiiliSivuToiminnot(); }, 20));
-    document.addEventListener('click', () => setTimeout(() => { paivitaPalkkiSavy(); tarkistaMobiiliSivuToiminnot(); }, 40));
-    const tarkkailija = new MutationObserver(() => { paivitaPalkkiSavy(); tarkistaMobiiliSivuToiminnot(); });
-    tarkkailija.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+    setTimeout(() => { siistiNewEmojit(); luoInfoValikko(); tarkistaMobiiliSivuToiminnot(); }, 150);
+    document.addEventListener('click', () => setTimeout(() => { siistiNewEmojit(); tarkistaMobiiliSivuToiminnot(); }, 40));
+    const tarkkailija = new MutationObserver(() => tarkistaMobiiliSivuToiminnot());
+    tarkkailija.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
   })();
   </script>
 
@@ -5079,8 +5034,8 @@ function paivitaUuttaNapit() {
   const hNappi = document.getElementById('henkValikkoNappi');
   if (hNappi) hNappi.textContent = salatut.length > 0 ? 'HENK.KOHT. KUVAT 🆕 ▾' : 'HENK.KOHT. KUVAT ▾';
 
-  const sNappi = document.getElementById('uuttaSalattuNappi');
-  if (sNappi) sNappi.style.display = (henkAvattu && salatut.length > 0) ? 'block' : 'none';
+    const hNappi = document.getElementById('henkValikkoNappi');
+  if (hNappi) hNappi.innerHTML = salatut.length > 0 ? '<span class="viiva-teksti">HENK.KOHT. KUVAT</span> <span class="pb-uusi-pilleri">UUSI</span> ▾' : '<span class="viiva-teksti">HENK.KOHT. KUVAT</span> ▾';
 }
 
 function avaaUuttaModal(tyyppi) {
