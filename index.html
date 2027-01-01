@@ -4087,7 +4087,7 @@ function avaaNumeroKartta() {
         `width:${a.w}%;height:${a.h}%;background:transparent;` +
     `border:none;outline:none;box-sizing:content-box;` +
     `padding:${onMobiili ? '14px' : '0'};` +
-    `border-radius:${a.pyorea ? '50%' : '6px'};` +
+        `border-radius:${a.pyorea ? '50%' : '6px'};z-index:10;display:block;` +
     `transition:background .15s ease;touch-action:manipulation;` +
     `cursor:pointer"></button>`
   ).join('');
@@ -4099,10 +4099,10 @@ function avaaNumeroKartta() {
       `font-weight:700;white-space:nowrap;transition:opacity .45s ease">` +
       `← Siirrä kuvaa →</div>`
     : '';
-  const m = document.createElement('div');
+    const m = document.createElement('div');
   m.id = 'numeroKarttaModal';
   m.style.cssText =
-    'position:fixed;inset:0;z-index:2400;background:#06080c;' +
+    'position:fixed;inset:0;z-index:2450;background:#06080c;' +
     'display:flex;flex-direction:column';
   m.innerHTML =
     `<div style="display:flex;align-items:center;` +
