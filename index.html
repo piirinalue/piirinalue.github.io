@@ -4117,32 +4117,32 @@ function avaaNumeroKartta() {
     `</div>` +
     `<div style="flex:1;overflow:auto;display:flex;align-items:${onMobiili ? 'flex-start' : 'center'};justify-content:${onMobiili ? 'flex-start' : 'center'};padding:4px">` +
     `<div id="nkKuvaKangas" style="position:relative;flex-shrink:0;${onMobiili ? 'width:980px;' : 'width:min(98vw,calc(91dvh * 1.414));'}">` +
-    `<img id="nkKuvaImg" src="piiri_ilmakuvakartta.jpg" alt="Numerokartta 1–17" draggable="false" style="width:100%;height:auto;display:block">` +
-    `<div id="numeroKarttaInfo" style="display:none;z-index:100;background:#fff;color:#0f172a;border-radius:12px;padding:12px;text-align:left;box-shadow:0 14px 36px rgba(0,0,0,.85)"></div>` +
+    `<img id="nkKuvaImg" src="piiri_ilmakuvakartta.jpg" alt="Numerokartta 1–17" draggable="false" style="width:100%;height:auto;display:block;pointer-events:auto">` +
+    `<div id="numeroKarttaInfo" style="display:none;z-index:200;background:#fff;color:#0f172a;border-radius:12px;padding:12px;text-align:left;box-shadow:0 14px 36px rgba(0,0,0,.85)"></div>` +
     `</div></div>`;
   document.body.appendChild(m);
   const kangas = document.getElementById('nkKuvaKangas');
   const kuvaEl = document.getElementById('nkKuvaImg');
-  kuvaEl.onclick = e => {
+  kuvaEl.addEventListener('click', e => {
     if (e.shiftKey) { mittaaNumeroKartta(e); return; }
     const info = document.getElementById('numeroKarttaInfo');
     if (info) info.style.display = 'none';
-  };
+  });
   numeroKarttaAlueet.forEach((a, idx) => {
     if (!numeroKarttaKohteet[a.nro]) return;
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.nro = String(a.nro);
     b.setAttribute('aria-label', 'Rakennus ' + a.nro);
-    b.style.cssText = `position:absolute;left:${a.x}%;top:${a.y}%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:transparent;border:none;outline:none;box-shadow:none;-webkit-tap-highlight-color:transparent;z-index:50;cursor:pointer;padding:0`;
-    b.onmouseenter = () => korostaNumeroKartta(a.nro, true);
-    b.onmouseleave = () => korostaNumeroKartta(a.nro, false);
-    b.onclick = e => {
+    b.style.cssText = `position:absolute;left:${a.x}%;top:${a.y}%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:transparent;border:none;outline:none;box-shadow:none;-webkit-tap-highlight-color:transparent;z-index:120;cursor:pointer;padding:0;pointer-events:auto`;
+    b.addEventListener('mouseenter', () => korostaNumeroKartta(a.nro, true));
+    b.addEventListener('mouseleave', () => korostaNumeroKartta(a.nro, false));
+    b.addEventListener('click', e => {
       e.preventDefault();
       e.stopPropagation();
       if (e.shiftKey) { mittaaNumeroKartta(e); return; }
       avaaNumeroKarttaInfo(a.nro, idx);
-    };
+    });
     kangas.appendChild(b);
   });
 }
