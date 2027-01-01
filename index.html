@@ -4094,7 +4094,14 @@ function avaaNumeroKartta() {
     if (e.shiftKey) { mittaaNumeroKartta(e); return; }
     infoEl.style.display = 'none';
   };
-  numeroKarttaAlueet.forEach((a, i) => {
+  const pisteet = [
+    { nro: 1, x: 16.2, y: 51.8 }, { nro: 2, x: 27.2, y: 27.5 }, { nro: 3, x: 11.4, y: 26.0 },
+    { nro: 5, x: 94.3, y: 20.6 }, { nro: 6, x: 78.8, y: 19.4 }, { nro: 7, x: 57.0, y: 19.0 },
+    { nro: 9, x: 16.1, y: 17.2 }, { nro: 11, x: 67.5, y: 11.8 }, { nro: 12, x: 55.9, y: 11.6 },
+    { nro: 13, x: 37.2, y: 10.6 }, { nro: 14, x: 55.3, y: 5.0 }, { nro: 15, x: 30.3, y: 3.4 },
+    { nro: 16, x: 73.1, y: 40.3 }, { nro: 17, x: 86.8, y: 3.4 }
+  ];
+  pisteet.forEach((a, i) => {
     const b = document.createElement('div');
     b.setAttribute('role', 'button');
     b.setAttribute('tabindex', '0');
@@ -4105,7 +4112,7 @@ function avaaNumeroKartta() {
     b.onclick = e => {
       e.stopPropagation();
       if (e.shiftKey) { mittaaNumeroKartta(e); return; }
-      avaaNumeroKarttaInfo(a.nro, i);
+      if (typeof avaaNumeroKarttaInfo === 'function') avaaNumeroKarttaInfo(a.nro, i);
       infoEl.style.position = 'fixed';
       infoEl.style.left = '50%';
       infoEl.style.top = '50%';
