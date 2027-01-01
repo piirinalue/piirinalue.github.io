@@ -5031,9 +5031,6 @@ function paivitaUuttaNapit() {
   const jNappi = document.getElementById('uuttaJulkinenNappi');
   if (jNappi) jNappi.style.display = julkiset.length > 0 ? 'inline-flex' : 'none';
 
-  const hNappi = document.getElementById('henkValikkoNappi');
-  if (hNappi) hNappi.textContent = salatut.length > 0 ? 'HENK.KOHT. KUVAT 🆕 ▾' : 'HENK.KOHT. KUVAT ▾';
-
     const hNappi = document.getElementById('henkValikkoNappi');
   if (hNappi) hNappi.innerHTML = salatut.length > 0 ? '<span class="viiva-teksti">HENK.KOHT. KUVAT</span> <span class="pb-uusi-pilleri">UUSI</span> ▾' : '<span class="viiva-teksti">HENK.KOHT. KUVAT</span> ▾';
 }
