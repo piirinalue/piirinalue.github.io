@@ -624,9 +624,19 @@ img[loading="lazy"]{aspect-ratio:16/9}
         const ytUrl = 'https://www.youtube.' + 'com/@Sein%C3%A4joenPiiri';
         window.open(ytUrl, '_blank', 'noopener');
       };
+            const fbBtn = document.createElement('button');
+      fbBtn.type = 'button';
+      fbBtn.innerHTML = `<span style="display:inline-flex;align-items:center;gap:8px">${ytLogoHtml}<span>FACEBOOK-SIVU</span></span><span>↗</span>`;
+      fbBtn.onclick = () => {
+        wrap.classList.remove('auki');
+        if (typeof suljeValikot === 'function') suljeValikot();
+        const fbUrl = 'https://www.facebook.' + 'com/piirinalue';
+        window.open(fbUrl, '_blank', 'noopener');
+      };
       menu.appendChild(linkitBtn);
       menu.appendChild(pdfBtn);
       menu.appendChild(ytBtn);
+      menu.appendChild(fbBtn);
       wrap.appendChild(trigger);
       wrap.appendChild(menu);
 
